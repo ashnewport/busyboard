@@ -17,6 +17,8 @@ export interface Song {
 export const SONGS: Song[] = [
 	{ id: 'twinkle', label: 'Twinkle Twinkle', emoji: '⭐', notes: [0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0] },
 	{ id: 'lamb', label: 'Mary Had a Little Lamb', emoji: '🐑', notes: [2, 1, 0, 1, 2, 2, 2, 1, 1, 1, 2, 4, 4, 2, 1, 0, 1, 2, 2, 2, 2, 1, 1, 2, 1, 0] },
+	// "Baby shark, doo doo doo doo doo doo" three times, then "Baby shark!": G A C C C C C C C.
+	{ id: 'shark', label: 'Baby Shark', emoji: '🦈', notes: [...[4, 5, 7, 7, 7, 7, 7, 7, 7], ...[4, 5, 7, 7, 7, 7, 7, 7, 7], ...[4, 5, 7, 7, 7, 7, 7, 7, 7], 4, 5, 7, 6] },
 	{ id: 'scale', label: 'Up the stairs', emoji: '🪜', notes: [0, 1, 2, 3, 4, 5, 6, 7] }
 ];
 
