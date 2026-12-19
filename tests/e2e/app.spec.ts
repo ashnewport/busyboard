@@ -256,3 +256,48 @@ test('the 3D shape sorter loads and takes shapes', async ({ page }) => {
 	await page.waitForTimeout(1500);
 	expect(errors).toEqual([]);
 });
+
+test('zoom buttons enlarge the board, and the view can be moved by arrows and by dragging', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('pageerror', (e) => errors.push(e.message));
+
+	await page.goto('/#/board');
+	const box = page.locator('.zoomable');
+	await expect(page.getByRole('button', { name: 'Zoom out' })).toBeDisabled();
+	await expect(page.getByRole('button', { name: 'Move right' })).toHaveCount(0);
+	await page.getByRole('button', { name: 'Zoom in' }).click();
+	await page.getByRole('button', { name: 'Zoom in' }).click();
+	await expect(page.getByRole('button', { name: 'Zoom in' })).toBeDisabled();
+	const before = await box.evaluate((el) => el.scrollLeft);
+	await page.getByRole('button', { name: 'Move right' }).click();
+	await expect.poll(() => box.evaluate((el) => el.scrollLeft)).toBeGreaterThan(before);
+	await page.waitForTimeout(800); // let the smooth scroll finish
+	// Dragging from a tap-only widget moves the view instead of pressing it.
+	const [x, y] = await page.evaluate(() => {
+		for (const b of document.querySelectorAll('.board button:not([data-nopan])')) {
+			const r = b.getBoundingClientRect();
+			const [cx, cy] = [r.left + r.width / 2, r.top + r.height / 2];
+			if (cx > 100 && cx < innerWidth - 200 && cy > 120 && cy < innerHeight - 50) return [cx, cy];
+		}
+		return [0, 0];
+	});
+	expect(x).toBeGreaterThan(0);
+	const left = await box.evaluate((el) => el.scrollLeft);
+	await page.mouse.move(x, y);
+	await page.mouse.down();
+	await page.mouse.move(x + 100, y, { steps: 6 });
+	await page.mouse.up();
+	expect(await box.evaluate((el) => el.scrollLeft)).toBeLessThan(left);
+
+	// The 3D boards zoom too.
+	await page.getByRole('button', { name: '3D' }).click();
+	await expect(page.locator('.stage canvas')).toHaveCount(1);
+	await page.getByRole('button', { name: 'Zoom in' }).click();
+	await page.getByRole('button', { name: 'Move left' }).click();
+	await page.mouse.move(640, 650);
+	await page.mouse.down();
+	await page.mouse.move(500, 600, { steps: 5 });
+	await page.mouse.up();
+	await page.getByRole('button', { name: 'Zoom out' }).click();
+	expect(errors).toEqual([]);
+});

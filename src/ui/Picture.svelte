@@ -11,16 +11,19 @@
 		picture,
 		fills = {},
 		strokes = [],
+		live,
 		svg = $bindable()
-	}: { picture: Picture; fills?: Record<string, string>; strokes?: Stroke[]; svg?: SVGSVGElement } = $props();
+	}: { picture: Picture; fills?: Record<string, string>; strokes?: Stroke[]; live?: Stroke; svg?: SVGSVGElement } = $props();
 
 	const uid = `pic${next++}`;
 	// Each region is drawn with its own strokes, then its outline, so a later region covers both.
-	const byRegion = $derived.by(() => {
+	// The stroke being drawn is kept apart, so each brush move redraws only that stroke.
+	const saved = $derived.by(() => {
 		const groups: Record<string, Stroke[]> = {};
 		for (const s of strokes) (groups[s.region] ??= []).push(s);
 		return groups;
 	});
+	const byRegion = $derived(live ? { ...saved, [live.region]: [...(saved[live.region] ?? []), live] } : saved);
 </script>
 
 <svg bind:this={svg} viewBox="0 0 400 400" aria-hidden="true">

@@ -5,6 +5,8 @@
 	import type { BoardContent } from '../three/boards/types.ts';
 	import { burst, party } from './confetti.ts';
 	import { buzz } from './state.svelte.ts';
+	import ZoomControls from './ZoomControls.svelte';
+	import type { Stage } from '../three/stage.ts';
 
 	let {
 		which,
@@ -20,6 +22,8 @@
 
 	let container: HTMLDivElement;
 	let content: BoardContent | undefined = $state();
+	let stage: Stage | undefined = $state();
+	let zoom = $state(0);
 
 	onMount(() => {
 		let disposed = false;
@@ -28,10 +32,11 @@
 		Promise.all([import('../three/stage.ts'), import('../three/boards/index.ts')])
 			.then(([{ createStage }, { builders }]) => {
 				if (disposed) return;
-				const stage = createStage(container);
-				dispose = stage.dispose;
+				const s = createStage(container);
+				stage = s;
+				dispose = s.dispose;
 				content = builders[which]({
-					stage,
+					stage: s,
 					onPress: onpress,
 					sound: (id) => (void play(id), buzz()),
 					celebrate: (kind) => (kind === 'party' ? party() : burst(24))
@@ -50,6 +55,9 @@
 </script>
 
 <div class="stage" bind:this={container} role="img" aria-label="3D board"></div>
+{#if stage}
+	<ZoomControls {zoom} max={2} lift onzoom={(step) => (stage!.zoomBy(step), (zoom = stage!.zoom))} onpan={(fx, fy) => stage!.panBy(fx, fy)} />
+{/if}
 {#if which === 'classic'}
 	<!-- The same widgets as plain buttons, for keyboards and screen readers. -->
 	<ul class="sr-only">

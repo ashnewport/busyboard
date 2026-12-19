@@ -1,26 +1,34 @@
 <script lang="ts">
 	import { play } from '../audio/engine.ts';
-	import { isComplete, loadFills, loadStrokes, MAX_STROKES, saveFills, saveStrokes, strokePath, type Fills, type Stroke, type Strokes } from '../core/colouring.ts';
+	import { isComplete, loadFills, loadStrokes, MAX_STROKES, saveFillsSoon, saveStrokesSoon, strokePath, type Fills, type Stroke, type Strokes } from '../core/colouring.ts';
 	import { SPECIALS, special } from '../core/paints.ts';
 	import { BLANK, colourables, PALETTE } from '../core/pictures.ts';
 	import { burst, party } from './confetti.ts';
 	import HomeButton from './HomeButton.svelte';
 	import { popIn } from './motion.ts';
+	import Paints from './Paints.svelte';
 	import Picture from './Picture.svelte';
+	import Zoomable from './Zoomable.svelte';
 	import { buzz, route } from './state.svelte.ts';
 
 	const fills: Fills = $state(loadFills(localStorage));
-	const strokes: Strokes = $state(loadStrokes(localStorage));
+	// Strokes are many and never change once drawn, so they are kept raw: replaced, not proxied.
+	let strokes: Strokes = $state.raw(loadStrokes(localStorage));
 	let paint = $state(PALETTE[0]);
 	/** 0 is fill; otherwise the brush width in picture units. */
 	let tool = $state(0);
 	let svg: SVGSVGElement | undefined = $state();
-	let live: { stroke: Stroke; points: [number, number][]; id: number; travel: number } | undefined = $state();
+	// The stroke being drawn. Raw: each move swaps in a new stroke, and the points are never proxied.
+	let live: { stroke: Stroke; points: [number, number][]; id: number; travel: number } | undefined = $state.raw();
 
 	const BRUSHES = [8, 18, 36];
 	const paints = [...PALETTE, ...SPECIALS.map((s) => s.id), BLANK];
 	const picture = $derived(colourables.find((p) => route.path === `colour/${p.id}`));
-	const shown = $derived(picture ? [...(strokes[picture.id] ?? []), ...(live ? [live.stroke] : [])] : []);
+
+	function save() {
+		saveFillsSoon(() => $state.snapshot(fills));
+		saveStrokesSoon(() => strokes);
+	}
 
 	function feedback() {
 		const s = special(paint);
@@ -47,9 +55,8 @@
 		const wasComplete = isComplete(picture, mine);
 		mine[id] = paint;
 		// The rubber clears scribbles too.
-		if (paint === BLANK && strokes[picture.id]) strokes[picture.id] = strokes[picture.id].filter((s) => s.region !== id);
-		saveFills(localStorage, fills);
-		saveStrokes(localStorage, strokes);
+		if (paint === BLANK && strokes[picture.id]) strokes = { ...strokes, [picture.id]: strokes[picture.id].filter((s) => s.region !== id) };
+		save();
 		feedback();
 		if (picture.id !== 'blank' && !wasComplete && isComplete(picture, mine)) {
 			party();
@@ -77,7 +84,7 @@
 		const [lx, ly] = live.points[live.points.length - 1];
 		live.travel += Math.hypot(point[0] - lx, point[1] - ly);
 		live.points.push(point);
-		live.stroke.d = strokePath(live.points);
+		live = { ...live, stroke: { ...live.stroke, d: strokePath(live.points) } };
 		if (live.travel > 90) {
 			live.travel = 0;
 			void play('brush');
@@ -89,17 +96,16 @@
 		removeEventListener('pointermove', move);
 		removeEventListener('pointerup', up);
 		removeEventListener('pointercancel', up);
-		strokes[picture.id] = [...(strokes[picture.id] ?? []), { ...live.stroke }].slice(-MAX_STROKES);
+		strokes = { ...strokes, [picture.id]: [...(strokes[picture.id] ?? []), live.stroke].slice(-MAX_STROKES) };
 		live = undefined;
-		saveStrokes(localStorage, strokes);
+		save();
 	}
 
 	function clear() {
 		if (!picture) return;
 		fills[picture.id] = {};
-		strokes[picture.id] = [];
-		saveFills(localStorage, fills);
-		saveStrokes(localStorage, strokes);
+		strokes = { ...strokes, [picture.id]: [] };
+		save();
 		void play('swoosh');
 		buzz();
 	}
@@ -109,6 +115,9 @@
 	}
 </script>
 
+<!-- The special paints' gradients and glitter live only on this page, so their animations
+	do not run elsewhere. -->
+<Paints />
 <HomeButton />
 {#if picture}
 	<div class="tools" role="radiogroup" aria-label="Tools" use:popIn>
@@ -121,8 +130,12 @@
 	</div>
 	<button class="clear" aria-label="Start again" onclick={clear}>🔄</button>
 	<main class="editor">
-		<div class="canvas" class:brush={tool} onpointerdown={down} role="application" aria-label="{picture.label} picture to colour">
-			<Picture {picture} fills={fills[picture.id]} strokes={shown} bind:svg />
+		<div class="canvas">
+			<Zoomable fill>
+				<div class="paper" class:brush={tool} data-nopan onpointerdown={down} role="application" aria-label="{picture.label} picture to colour">
+					<Picture {picture} fills={fills[picture.id]} strokes={strokes[picture.id]} live={live?.stroke} bind:svg />
+				</div>
+			</Zoomable>
 		</div>
 		<div class="palette" role="radiogroup" aria-label="Paints" use:popIn>
 			{#each paints as p (p)}
@@ -199,12 +212,20 @@
 	}
 
 	.canvas {
+		flex: none;
 		width: min(100%, calc(100dvh - 120px));
 		aspect-ratio: 1;
+		/* Without this, zoomed content would stretch the box instead of scrolling inside it. */
+		overflow: hidden;
+		border-radius: 24px;
 		touch-action: none;
 	}
 
-	.canvas.brush {
+	.paper {
+		height: 100%;
+	}
+
+	.paper.brush {
 		cursor: crosshair;
 	}
 

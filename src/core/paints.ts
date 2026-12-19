@@ -97,7 +97,19 @@ const BAND = 8;
  * Splits a stroke path into short pieces, each with its colour, so the paint changes as the brush
  * moves rather than showing a fixed gradient underneath.
  */
+const cache = new Map<string, { d: string; colour: string }[]>();
+
 export function bands(d: string, paint: string): { d: string; colour: string }[] {
+	const key = `${paint}|${d}`;
+	const hit = cache.get(key);
+	if (hit) return hit;
+	const out = split(d, paint);
+	if (cache.size > 1500) cache.clear();
+	cache.set(key, out);
+	return out;
+}
+
+function split(d: string, paint: string): { d: string; colour: string }[] {
 	const c = cycle(paint);
 	const nums = d.match(/-?[\d.]+/g)?.map(Number) ?? [];
 	const points: [number, number][] = [];

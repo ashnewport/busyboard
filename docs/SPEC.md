@@ -77,6 +77,7 @@ src/assets/sounds  Optional CC0 samples named by sound id
 10. ✅ **Colouring v2:** five more pictures (dinosaur, cat, butterfly, castle, train) and a blank page; a fill/brush toggle with three brush sizes, where a stroke stays inside the area it starts in; gold, silver and copper metallics, three glitters and rainbow. Strokes are saved per picture.
 11. ✅ **Gestures:** the 3D camera is fixed (no rotation). Switches and the lever slide, the bolt and zip slide only, the crank turns with a drag round, and the doors and marble-run button take a long press. A keyboard click still works everything.
 12. ✅ **Phase E:** Shape sorter (2D and 3D): drag six shapes into matching holes; a wrong hole bounces the shape back; all six is a party and a new shuffled round.
+13. ✅ **Zoom and battery:** + / − buttons zoom every game (busy board 2D and 3D, colouring, jigsaw, shapes); once zoomed, arrows or a drag on anything not itself draggable move the view. The browser's own pinch and double-tap zoom are off. The 3D scene draws only while something moves; brush strokes are stored raw and drawn without redrawing older strokes; saves are batched; paint animations run only on the colouring page. Loose jigsaw pieces have a rim and shadow so a pile reads as many pieces.
 
 ## Deferred
 

@@ -29,6 +29,7 @@ export function build({ stage, onPress }: BoardContext): BoardContent {
 			if (current.get(id) === state) return;
 			current.set(id, state);
 			models.get(id)?.set(state);
+			stage.wake();
 		}
 	};
 }

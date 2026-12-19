@@ -9,6 +9,7 @@
 	import { popIn } from './motion.ts';
 	import Picture from './Picture.svelte';
 	import { buzz, route } from './state.svelte.ts';
+	import Zoomable from './Zoomable.svelte';
 
 	const SIZES = [2, 3, 4];
 	const PAD = 0.3; // room around a cell for its tabs, in cells
@@ -19,6 +20,7 @@
 	let pieces: Piece[] = $state([]);
 	let top = $state(1);
 	let done = $state(false);
+	let scale = $state(1);
 
 	const picture = $derived(pictures.find((p) => route.path === `jigsaw/${p.id}`));
 	const edges = $derived(makeEdges(n, (picture ? pictures.indexOf(picture) : 0) * 10 + n));
@@ -92,8 +94,9 @@
 
 	function move(e: PointerEvent) {
 		if (!drag) return;
-		drag.piece.x = drag.x + (e.clientX - drag.px) / layout.cell;
-		drag.piece.y = drag.y + (e.clientY - drag.py) / layout.cell;
+		// Screen pixels are bigger than layout pixels when zoomed in.
+		drag.piece.x = drag.x + (e.clientX - drag.px) / layout.cell / scale;
+		drag.piece.y = drag.y + (e.clientY - drag.py) / layout.cell / scale;
 	}
 
 	function up() {
@@ -128,7 +131,9 @@
 			<button aria-pressed={n === s} aria-label="{s * s} pieces" onclick={() => resize(s)}>{s * s}</button>
 		{/each}
 	</div>
-	<main class="play" bind:clientWidth={width} bind:clientHeight={height}>
+	<main class="play">
+		<Zoomable fill bind:scale>
+		<div class="inner" bind:clientWidth={width} bind:clientHeight={height}>
 		{#if width}
 			<svg
 				class="ghost"
@@ -166,6 +171,7 @@
 					<clipPath id="piece-{i}"><path {d} /></clipPath>
 					<g
 						class="grab"
+						data-nopan
 						clip-path="url(#piece-{i})"
 						role="presentation"
 						onpointerdown={(e) => down(e, piece)}
@@ -184,6 +190,8 @@
 				</svg>
 			{/each}
 		{/if}
+		</div>
+		</Zoomable>
 	</main>
 {:else}
 	<main class="chooser">
@@ -232,6 +240,12 @@
 		touch-action: none;
 	}
 
+	.inner {
+		position: relative;
+		height: 100%;
+		overflow: hidden;
+	}
+
 	.ghost {
 		position: absolute;
 		border-radius: 8px;
@@ -246,7 +260,8 @@
 		left: 0;
 		overflow: visible;
 		pointer-events: none;
-		filter: drop-shadow(0 4px 2px #0003);
+		/* A dark rim and a lift shadow, so pieces piled on each other read as separate. */
+		filter: drop-shadow(0 0 1.5px #0009) drop-shadow(0 6px 4px #0005);
 		transition: opacity 0.6s 0.3s;
 	}
 

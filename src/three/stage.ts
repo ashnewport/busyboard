@@ -1,5 +1,6 @@
 // The shared 3D stage: renderer, a fixed camera, lights, the wooden board and pointer handling.
 // Boards add their parts to `root`, whose front face is z = 0, and register what can be tapped.
+import gsap from 'gsap';
 import * as THREE from 'three';
 import { track, type GestureKind, type Tracker } from '../core/gesture.ts';
 import { mat } from './parts.ts';
@@ -23,13 +24,26 @@ export interface Stage {
 	interactive(object: THREE.Object3D, handlers: Handlers): void;
 	/** Runs `fn` every frame with the time step and elapsed time in seconds. */
 	onFrame(fn: (dt: number, t: number) => void): void;
+	/** Keeps drawing while `fn` says something is still moving, such as a spinning fan. */
+	keepAwake(fn: () => boolean): void;
+	/** Starts drawing again for a few seconds; called for every touch, and when state changes. */
+	wake(): void;
+	/** Zoom level, 0 for the whole board. */
+	readonly zoom: number;
+	zoomBy(step: number): void;
+	/** Moves the view by a fraction of what is on screen. */
+	panBy(fx: number, fy: number): void;
 	dispose(): void;
 }
+
+export const ZOOMS = [1, 1.5, 2.2];
+const WAKE_MS = 4000;
 
 /** Builds the stage in `container`. Throws if WebGL is unavailable. */
 export function createStage(container: HTMLElement): Stage {
 	const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-	renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+	// Sharp enough for a toy, and far cheaper than full resolution on 3× phone screens.
+	renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
 	renderer.shadowMap.enabled = true;
 	const canvas = renderer.domElement;
 	canvas.style.touchAction = 'none';
@@ -61,8 +75,25 @@ export function createStage(container: HTMLElement): Stage {
 	scene.add(root);
 
 	// A fixed view from a little below, aimed under the centre so the board clears the picker.
-	const target = new THREE.Vector3(0, -0.2, 0);
+	// Zooming moves the camera closer; panning slides where it looks, within the board.
+	const home = new THREE.Vector3(0, -0.2, 0);
+	const target = home.clone();
 	const direction = new THREE.Vector3(0, -0.35, 1).normalize();
+	let zoom = 0;
+	let distance = 10;
+
+	function clampTarget() {
+		const reach = (BOARD_SIZE / 2) * (1 - 1 / ZOOMS[zoom]);
+		target.x = THREE.MathUtils.clamp(target.x, home.x - reach, home.x + reach);
+		target.y = THREE.MathUtils.clamp(target.y, home.y - reach, home.y + reach);
+	}
+
+	function place() {
+		clampTarget();
+		camera.position.copy(direction).multiplyScalar(distance / ZOOMS[zoom]).add(target);
+		camera.lookAt(target);
+		wake();
+	}
 
 	function fit() {
 		const { clientWidth: w, clientHeight: h } = container;
@@ -70,11 +101,45 @@ export function createStage(container: HTMLElement): Stage {
 		camera.aspect = w / h;
 		const fov = THREE.MathUtils.degToRad(camera.fov);
 		const margin = camera.aspect < 1 ? 1.04 : 1.18;
-		const distance = ((BOARD_SIZE / 2) * margin) / Math.tan(fov / 2) / Math.min(1, camera.aspect);
-		camera.position.copy(direction).multiplyScalar(distance).add(target);
-		camera.lookAt(target);
+		distance = ((BOARD_SIZE / 2) * margin) / Math.tan(fov / 2) / Math.min(1, camera.aspect);
 		camera.updateProjectionMatrix();
+		place();
 	}
+
+	/** World units per screen pixel at the board, for dragging the view. */
+	function unitsPerPixel() {
+		const fov = THREE.MathUtils.degToRad(camera.fov);
+		return (2 * (distance / ZOOMS[zoom]) * Math.tan(fov / 2)) / container.clientHeight;
+	}
+
+	// Drawing only while something moves saves the battery: the loop stops when all is still.
+	const frames: ((dt: number, t: number) => void)[] = [];
+	const busy: (() => boolean)[] = [];
+	const timer = new THREE.Timer();
+	let awakeUntil = 0;
+	let running = false;
+
+	function wake() {
+		awakeUntil = Math.max(awakeUntil, performance.now() + WAKE_MS);
+		if (running) return;
+		running = true;
+		timer.update();
+		renderer.setAnimationLoop(loop);
+	}
+
+	function loop() {
+		timer.update();
+		const dt = Math.min(timer.getDelta(), 0.1);
+		for (const fn of frames) fn(dt, timer.getElapsed());
+		renderer.render(scene, camera);
+		const now = performance.now();
+		if (gsap.globalTimeline.getChildren(false).length || busy.some((fn) => fn())) awakeUntil = Math.max(awakeUntil, now + 500);
+		if (now > awakeUntil) {
+			running = false;
+			renderer.setAnimationLoop(null);
+		}
+	}
+
 	fit();
 	const observer = new ResizeObserver(fit);
 	observer.observe(container);
@@ -84,6 +149,7 @@ export function createStage(container: HTMLElement): Stage {
 	const raycaster = new THREE.Raycaster();
 	let gesture: Tracker | undefined;
 	let grabbing: Handlers['grab'];
+	let panning: { x: number; y: number } | undefined;
 	const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1));
 	const hit = new THREE.Vector3();
 
@@ -108,9 +174,15 @@ export function createStage(container: HTMLElement): Stage {
 	}
 
 	function down(e: PointerEvent) {
+		wake();
+		if (gesture || grabbing || panning) return;
 		const handlers = handlersAt(e);
-		if (!handlers || gesture || grabbing) return;
 		canvas.setPointerCapture(e.pointerId);
+		// A drag on bare board moves the view, once zoomed in.
+		if (!handlers) {
+			if (zoom) panning = { x: e.clientX, y: e.clientY };
+			return;
+		}
 		if (handlers.grab) {
 			grabbing = handlers.grab;
 			grabbing.start();
@@ -120,6 +192,15 @@ export function createStage(container: HTMLElement): Stage {
 	}
 
 	function move(e: PointerEvent) {
+		if (!gesture && !grabbing && !panning) return;
+		wake();
+		if (panning) {
+			const k = unitsPerPixel();
+			target.x -= (e.clientX - panning.x) * k;
+			target.y += (e.clientY - panning.y) * k;
+			panning = { x: e.clientX, y: e.clientY };
+			place();
+		}
 		gesture?.move(e.clientX, e.clientY);
 		if (grabbing) {
 			const p = onPlane(e, grabbing.height);
@@ -128,6 +209,7 @@ export function createStage(container: HTMLElement): Stage {
 	}
 
 	function up(e: PointerEvent) {
+		panning = undefined;
 		gesture?.up(e.clientX, e.clientY);
 		gesture = undefined;
 		if (grabbing) {
@@ -142,23 +224,33 @@ export function createStage(container: HTMLElement): Stage {
 	canvas.addEventListener('pointerup', up);
 	canvas.addEventListener('pointercancel', up);
 
-	const frames: ((dt: number, t: number) => void)[] = [];
-	const timer = new THREE.Timer();
-	renderer.setAnimationLoop(() => {
-		timer.update();
-		const dt = Math.min(timer.getDelta(), 0.1);
-		for (const fn of frames) fn(dt, timer.getElapsed());
-		renderer.render(scene, camera);
-	});
-
 	return {
 		root,
 		interactive(object, handlers) {
 			object.userData.handlers = handlers;
 			targets.push(object);
 		},
-		onFrame: (fn) => frames.push(fn),
+		onFrame: (fn) => {
+			frames.push(fn);
+			wake();
+		},
+		keepAwake: (fn) => busy.push(fn),
+		wake,
+		get zoom() {
+			return zoom;
+		},
+		zoomBy(step) {
+			zoom = THREE.MathUtils.clamp(zoom + step, 0, ZOOMS.length - 1);
+			place();
+		},
+		panBy(fx, fy) {
+			const k = unitsPerPixel();
+			const from = { x: target.x, y: target.y };
+			const to = { x: target.x + fx * container.clientWidth * k, y: target.y + fy * container.clientHeight * k };
+			gsap.to(from, { ...to, duration: 0.35, ease: 'power2.out', onUpdate: () => (target.set(from.x, from.y, 0), place()) });
+		},
 		dispose() {
+			running = false;
 			renderer.setAnimationLoop(null);
 			observer.disconnect();
 			renderer.dispose();

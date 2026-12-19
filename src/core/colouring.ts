@@ -1,4 +1,5 @@
 import { isPaint } from './paints.ts';
+import { saveSoon } from './store.ts';
 import { BLANK, colourables, type Picture } from './pictures.ts';
 
 /** Paints by picture id, then region id. A region not listed is blank. */
@@ -51,6 +52,10 @@ export function loadFills(storage: Pick<Storage, 'getItem'>): Fills {
 export function saveFills(storage: Pick<Storage, 'setItem'>, fills: Fills): void {
 	storage.setItem(KEY, JSON.stringify(fills));
 }
+
+/** Batched saves, for use while playing. */
+export const saveFillsSoon = (fills: () => Fills) => saveSoon(KEY, fills);
+export const saveStrokesSoon = (strokes: () => Strokes) => saveSoon(STROKES_KEY, strokes);
 
 /** Reads saved brush strokes, dropping any that are malformed or no longer match a region. */
 export function loadStrokes(storage: Pick<Storage, 'getItem'>): Strokes {

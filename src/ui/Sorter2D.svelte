@@ -4,6 +4,7 @@
 	import { holeAt, SHAPES, shapePath, shuffle, type Shape } from '../core/sorter.ts';
 	import { burst, party } from './confetti.ts';
 	import { buzz } from './state.svelte.ts';
+	import Zoomable from './Zoomable.svelte';
 
 	const R = 54;
 	const HOLE_R = 62;
@@ -116,7 +117,9 @@
 	}
 </script>
 
-<div class="play" bind:clientWidth={width} bind:clientHeight={height}>
+<div class="play">
+	<Zoomable fill>
+	<div class="inner" bind:clientWidth={width} bind:clientHeight={height}>
 	{#if width}
 		<svg bind:this={svg} viewBox="0 0 {W} {H}" aria-hidden="true">
 			<rect class="box" x={lid.x} y={lid.y} width={lid.w} height={lid.h} rx="36" />
@@ -127,6 +130,7 @@
 				<g
 					class="piece"
 					data-shape={p.shape.id}
+					data-nopan={p.placed ? undefined : ''}
 					class:placed={p.placed}
 					class:lifted={p.lifted}
 					style:--x="{p.x}px"
@@ -139,6 +143,8 @@
 			{/each}
 		</svg>
 	{/if}
+	</div>
+	</Zoomable>
 </div>
 <!-- The same moves as buttons, for keyboards and screen readers. -->
 <ul class="sr-only">
@@ -151,6 +157,10 @@
 	.play {
 		position: fixed;
 		inset: calc(max(12px, env(safe-area-inset-top)) + 84px) 12px 12px;
+	}
+
+	.inner {
+		height: 100%;
 	}
 
 	svg {

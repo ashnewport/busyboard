@@ -10,6 +10,7 @@
 	import { pressable } from './pressable.ts';
 	import { buzz, viewOf } from './state.svelte.ts';
 	import ViewToggle from './ViewToggle.svelte';
+	import Zoomable from './Zoomable.svelte';
 
 	const states: Record<string, number> = $state(Object.fromEntries(board.map((w) => [w.id, 0])));
 	let webglFailed = $state(false);
@@ -47,31 +48,36 @@
 	</nav>
 {:else}
 	<main>
+		<Zoomable>
 		<div class="board" use:popIn>
 			{#each board as def (def.id)}
 				<button
 					aria-label={def.label}
 					class:hold={GESTURE[def.kind] === 'hold'}
+					data-nopan={GESTURE[def.kind] || ALSO_DRAG[def.kind] ? '' : undefined}
 					use:pressable={{ kind: GESTURE[def.kind] ?? 'tap', alsoDrag: ALSO_DRAG[def.kind], fire: () => press(def, widgets[def.id]) }}
 				>
 					<div class="widget" bind:this={widgets[def.id]}><Widget2D {def} state={states[def.id]} /></div>
 				</button>
 			{/each}
 		</div>
+		</Zoomable>
 	</main>
 {/if}
 
 <style>
 	main {
-		padding: calc(max(12px, env(safe-area-inset-top)) + 84px) 12px 24px;
+		position: fixed;
+		inset: calc(max(12px, env(safe-area-inset-top)) + 84px) 0 0;
 	}
 
 	.board {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(36vw, 170px), 1fr));
 		gap: 14px;
+		width: calc(100% - 24px);
 		max-width: 1100px;
-		margin: 0 auto;
+		margin: 0 auto 24px;
 		padding: 18px;
 		border-radius: 28px;
 		background: #e9b872;

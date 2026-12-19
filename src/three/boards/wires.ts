@@ -168,6 +168,8 @@ export function build({ stage, sound, celebrate }: BoardContext): BoardContent {
 	});
 
 	stage.onFrame((dt) => circuits.forEach((c) => c.device.update(dt)));
+	// The star, fan and siren keep moving while they are on.
+	stage.keepAwake(() => on.some(Boolean));
 	return {};
 }
 

@@ -9,6 +9,11 @@
 	box-sizing: border-box;
 }
 
+/* No pinch or double-tap zoom: the games have their own zoom buttons. */
+html {
+	touch-action: pan-x pan-y;
+}
+
 html,
 body,
 #app {
