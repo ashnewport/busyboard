@@ -50,7 +50,7 @@ function frame(now: number) {
 	if (bits.length) requestAnimationFrame(frame);
 }
 
-function add(count: number, make: () => Pick<Bit, 'x' | 'y' | 'vx' | 'vy'>) {
+function add(count: number, make: () => Pick<Bit, 'x' | 'y' | 'vx' | 'vy'> & Partial<Pick<Bit, 'size' | 'life'>>) {
 	if (reducedMotion.matches) return;
 	if (!canvas) {
 		canvas = document.createElement('canvas');
@@ -62,18 +62,30 @@ function add(count: number, make: () => Pick<Bit, 'x' | 'y' | 'vx' | 'vy'>) {
 	const idle = bits.length === 0;
 	for (let i = 0; i < count; i++) {
 		bits.push({
-			...make(),
 			angle: Math.random() * Math.PI,
 			spin: (Math.random() - 0.5) * 20,
 			color: COLORS[i % COLORS.length],
 			size: 8 + Math.random() * 8,
-			life: 1.2 + Math.random() * 0.8
+			life: 1.2 + Math.random() * 0.8,
+			...make()
 		});
 	}
 	if (idle) {
 		last = performance.now();
 		requestAnimationFrame(frame);
 	}
+}
+
+// Three sizes of reward, so the big ones still mean something: sparkle for a tap, burst for a
+// step done, party (with the finish overlay) for a whole puzzle or picture.
+
+/** A few small bits from the last tap. */
+export function sparkle() {
+	add(8, () => {
+		const a = Math.random() * Math.PI * 2;
+		const speed = 120 + Math.random() * 120;
+		return { x: pointer.x, y: pointer.y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed - 150, size: 4 + Math.random() * 4, life: 0.45 + Math.random() * 0.3 };
+	});
 }
 
 /** A burst of confetti from the last tap. */

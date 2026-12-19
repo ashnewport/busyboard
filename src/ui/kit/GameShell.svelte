@@ -32,7 +32,7 @@
 	const docked = $derived(!!dock || shell.dock.length > 0);
 </script>
 
-<div class="shell" class:overlay class:tray={!!tray}>
+<div class="shell enter" class:overlay class:tray={!!tray}>
 	<header class="top">
 		<IconButton label={back === '#/' ? 'Home' : 'Back'} icon={back === '#/' ? 'home' : 'back'} href={back} hold />
 		<div class="controls">

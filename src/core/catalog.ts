@@ -87,7 +87,10 @@ export const boardSounds: Sound[] = [
 	{ id: 'thud', label: 'Thud', emoji: '🪨', synth: (o) => Math.max(tone(o, { f: [160, 60], dur: 0.2, attack: 0.002, vol: 0.6 }), noise(o, { dur: 0.08, vol: 0.4, filter: { type: 'lowpass', f: 400 } })) },
 	{ id: 'pew', label: 'Pew', emoji: '✨', synth: (o) => tone(o, { type: 'triangle', f: [1400, 700], dur: 0.08, attack: 0.001, vol: 0.18 }) },
 	{ id: 'brush', label: 'Brush', emoji: '🖌️', synth: (o) => noise(o, { dur: 0.14, attack: 0.03, vol: 0.6, filter: { type: 'bandpass', f: 1800, to: 1200, q: 1.5 } }) },
-	{ id: 'swoosh', label: 'Swoosh', emoji: '👟', synth: (o) => noise(o, { dur: 0.35, attack: 0.1, vol: 1.2, filter: { type: 'bandpass', f: 500, to: 2500, q: 2 } }) }
+	{ id: 'swoosh', label: 'Swoosh', emoji: '👟', synth: (o) => noise(o, { dur: 0.35, attack: 0.1, vol: 1.2, filter: { type: 'bandpass', f: 500, to: 2500, q: 2 } }) },
+	// Interface sounds, kept soft so the toys stay the loudest thing.
+	{ id: 'tick', label: 'Tick', emoji: '👆', synth: (o) => tone(o, { type: 'triangle', f: [1300, 900], dur: 0.035, attack: 0.001, vol: 0.14 }) },
+	{ id: 'whoosh', label: 'Whoosh', emoji: '💨', synth: (o) => noise(o, { dur: 0.28, attack: 0.08, vol: 0.35, filter: { type: 'bandpass', f: 1400, to: 500, q: 1.2 } }) }
 ];
 
 export const allSounds = [...sounds, ...boardSounds];

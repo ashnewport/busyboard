@@ -28,6 +28,18 @@ body {
 	overscroll-behavior: none;
 }
 
+/* Pages and games fade in, so moving around feels like one app. */
+/* Opacity only: a scale would shift where taps land for the first moment. */
+@keyframes enter {
+	from {
+		opacity: 0;
+	}
+}
+
+.enter {
+	animation: enter var(--dur-page) var(--ease-out);
+}
+
 /* Every button and link presses the same way, and shows where keyboard focus is. */
 button,
 a {
@@ -45,5 +57,9 @@ a {
 	button,
 	a {
 		transition: none;
+	}
+
+	.enter {
+		animation: none;
 	}
 }

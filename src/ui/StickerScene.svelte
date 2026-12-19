@@ -3,6 +3,7 @@
 	import type { Snippet } from 'svelte';
 	import { play } from '../audio/engine.ts';
 	import type { DropRule, Placed } from '../core/stickers.ts';
+	import GhostHand from './kit/GhostHand.svelte';
 	import { buzz } from './state.svelte.ts';
 
 	// A picture to decorate: drag stickers from the tray onto it, move them about, or drag them off
@@ -37,6 +38,12 @@
 	} = $props();
 
 	let svg: SVGSVGElement | undefined = $state();
+	let tray: HTMLDivElement | undefined = $state();
+	const centre = (el: Element | null | undefined): [number, number] | undefined => {
+		if (!el) return;
+		const r = el.getBoundingClientRect();
+		return [r.left + r.width / 2, r.top + r.height / 2];
+	};
 	let drag: { item: Placed; fromTray: boolean; start: { x: number; y: number }; pointer: number } | undefined = $state();
 	let next = $derived(Math.max(0, ...placed.map((p) => p.uid)) + 1);
 	const byId = $derived(Object.fromEntries(stickers.map((s) => [s.id, s])));
@@ -125,7 +132,7 @@
 		{/if}
 	</svg>
 </div>
-<div class="tray" role="group" aria-label="Stickers">
+<div class="tray" role="group" aria-label="Stickers" bind:this={tray}>
 	{#each stickers as s (s.id)}
 		<button aria-label={s.label} disabled={!available(s.id)} onpointerdown={(e) => fromTray(e, s)}>
 			<svg viewBox="-40 -40 80 80" aria-hidden="true">{@render sticker(s, undefined)}</svg>
@@ -133,6 +140,14 @@
 	{/each}
 </div>
 </div>
+<GhostHand
+	active={placed.length === 0}
+	where={() => {
+		const from = centre(tray?.querySelector('button:not(:disabled)'));
+		const to = centre(svg);
+		return from && to ? { from, to } : undefined;
+	}}
+/>
 
 <style>
 	/* The scene beside its tray (below it in portrait), filling the play area. */

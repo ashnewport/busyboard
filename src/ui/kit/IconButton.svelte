@@ -3,7 +3,7 @@
 	import { SAFE_HOLD_MS } from '../../core/gesture.ts';
 	import type { Toy } from '../../core/palette.ts';
 	import { pressable } from '../pressable.ts';
-	import { buzz } from '../state.svelte.ts';
+	import { buzz, tick } from '../state.svelte.ts';
 	import Icon, { type IconName } from './Icon.svelte';
 
 	// The round button for chrome (home, back, restart, lights, settings). White by default, or a
@@ -34,8 +34,11 @@
 	} = $props();
 
 	function fire() {
-		buzz();
-		if (href) location.hash = href.slice(1);
+		// Leaving makes its own whoosh.
+		if (href) {
+			buzz();
+			location.hash = href.slice(1);
+		} else tick();
 		onclick?.();
 	}
 </script>

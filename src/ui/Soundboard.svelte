@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { play } from '../audio/engine.ts';
 	import { sounds } from '../core/catalog.ts';
-	import { burst } from './confetti.ts';
+	import { sparkle } from './confetti.ts';
 	import { TOYS } from '../core/palette.ts';
 	import Page from './kit/Page.svelte';
 	import { popIn, squash } from './motion.ts';
@@ -12,7 +12,7 @@
 	function tap(e: MouseEvent, id: string) {
 		void play(id);
 		buzz();
-		burst();
+		sparkle();
 		squash(e.currentTarget as Element);
 	}
 </script>

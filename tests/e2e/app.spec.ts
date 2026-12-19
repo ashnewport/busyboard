@@ -148,6 +148,8 @@ test('every region of every colouring picture can be tapped, and finishing one i
 		expect(points.every(Boolean), `${name}: every region reachable`).toBe(true);
 		for (const [x, y] of points as number[][]) await page.mouse.click(x, y);
 		await expect(page.locator('.canvas path.fill[fill="#ffffff"]')).toHaveCount(0);
+		// A finished picture gets the finish overlay (the blank page never finishes).
+		if (name !== 'Blank page') await expect(page.getByRole('dialog', { name: 'Well done!' })).toBeVisible();
 	}
 	await page.reload();
 	await expect(page.locator('.canvas path.fill[fill="#ffffff"]')).toHaveCount(0);
@@ -205,6 +207,11 @@ test('a jigsaw can be solved by dragging every piece home', async ({ page }) => 
 		await page.waitForTimeout(300);
 	}
 	await expect(page.locator('svg.piece.placed')).toHaveCount(9);
+	// The finish overlay moves on to the next picture, with a fresh puzzle.
+	await page.getByRole('button', { name: 'Next' }).click();
+	await expect.poll(() => page.evaluate(() => location.hash)).not.toBe('#/jigsaw/rocket');
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+	await expect(page.locator('svg.piece.placed')).toHaveCount(0);
 	expect(errors).toEqual([]);
 });
 
@@ -243,8 +250,9 @@ test('the shape sorter can be finished by dragging, and wrong holes bounce', asy
 		await expect(page.locator('.piece.placed')).toHaveCount(i + 1);
 	}
 	await expect(page.locator('body > canvas')).toHaveCount(1);
-	// A new round starts.
-	await expect(page.locator('.piece.placed')).toHaveCount(0, { timeout: 5000 });
+	// The finish overlay offers a new round.
+	await page.getByRole('button', { name: 'Again', exact: true }).click();
+	await expect(page.locator('.piece.placed')).toHaveCount(0);
 	// Start again puts placed shapes back in the tray.
 	const b = (await page.locator('.piece >> nth=0').boundingBox())!;
 	const hole = await centre(`.hole[data-shape="${await page.locator('.piece >> nth=0').getAttribute('data-shape')}"]`);

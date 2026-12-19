@@ -1,6 +1,6 @@
 <script lang="ts" generics="T extends string">
 	import type { Snippet } from 'svelte';
-	import { buzz } from '../state.svelte.ts';
+	import { tick } from '../state.svelte.ts';
 
 	// A pill of choices with the chosen one raised. Each option shows its `face` snippet (an icon,
 	// emoji art or a swatch); `label` names it for screen readers.
@@ -26,7 +26,7 @@
 
 <div class="segmented {size}" class:bare role="group" aria-label={label}>
 	{#each options as o (o.value)}
-		<button aria-label={o.label} aria-pressed={value === o.value} onclick={() => (onchange(o.value), buzz())}>
+		<button aria-label={o.label} aria-pressed={value === o.value} onclick={() => (onchange(o.value), tick())}>
 			{@render face(o.value)}
 		</button>
 	{/each}

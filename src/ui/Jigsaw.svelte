@@ -5,7 +5,8 @@
 	import { play } from '../audio/engine.ts';
 	import { makeEdges, nearHome, piecePath, scatter, spot, type Piece } from '../core/jigsaw.ts';
 	import { pictures } from '../core/pictures.ts';
-	import { burst, party } from './confetti.ts';
+	import { burst } from './confetti.ts';
+	import Celebrate from './kit/Celebrate.svelte';
 	import GameShell from './kit/GameShell.svelte';
 	import Icon from './kit/Icon.svelte';
 	import Page from './kit/Page.svelte';
@@ -14,6 +15,7 @@
 	import Picture from './Picture.svelte';
 	import { buzz, route } from './state.svelte.ts';
 	import Zoomable from './Zoomable.svelte';
+	import GhostHand from './kit/GhostHand.svelte';
 
 	const SIZES = [2, 3, 4];
 	const SIZE_OPTIONS = SIZES.map((s) => ({ value: String(s) as '2' | '3' | '4', label: `${s * s} pieces` }));
@@ -25,9 +27,20 @@
 	let pieces: Piece[] = $state([]);
 	let top = $state(1);
 	let done = $state(false);
+	/** The picture whose finish overlay is up (shown a moment after it completes). */
+	let finishedId: string | undefined = $state();
+	/** The picture and size the current pieces were dealt for. */
+	let started = '';
+	const centre = (el: Element | null): [number, number] | undefined => {
+		if (!el) return;
+		const r = el.getBoundingClientRect();
+		return [r.left + r.width / 2, r.top + r.height / 2];
+	};
+
 	let scale = $state(1);
 
 	const picture = $derived(pictures.find((p) => route.path === `jigsaw/${p.id}`));
+	const finished = $derived(!!picture && finishedId === picture.id);
 	const edges = $derived(makeEdges(n, (picture ? pictures.indexOf(picture) : 0) * 10 + n));
 	const paths = $derived(Array.from({ length: n * n }, (_, i) => piecePath(i % n, Math.floor(i / n), n, edges)));
 
@@ -60,13 +73,16 @@
 		if (!width) return;
 		pieces = scatter(n, trayCells, Math.floor(Math.random() * 1e9));
 		done = false;
+		finishedId = undefined;
 	}
 
 	// Start a new puzzle when the picture or size changes, once the page has a size.
 	$effect(() => {
-		void picture;
-		void n;
-		if (width && pieces.length !== n * n) start();
+		const key = `${picture?.id}/${n}`;
+		if (width && key !== started) {
+			started = key;
+			start();
+		}
 	});
 
 	// Keep loose pieces on screen when the window changes shape. Only the layout triggers this:
@@ -117,8 +133,7 @@
 		burst(10);
 		if (pieces.every((p) => p.placed)) {
 			done = true;
-			party();
-			setTimeout(() => void play('tada'), 300);
+			setTimeout(() => (finishedId = picture?.id), 900);
 		}
 	}
 
@@ -198,6 +213,25 @@
 		</Zoomable>
 	</div>
 	</GameShell>
+	<GhostHand
+		active={!done && !pieces.some((p) => p.placed)}
+		where={() => {
+			const i = pieces.findIndex((p) => !p.placed);
+			const from = centre(document.querySelectorAll('.piece')[i]);
+			const ghost = document.querySelector('.ghost')?.getBoundingClientRect();
+			if (!from || !ghost) return;
+			const p = pieces[i];
+			return { from, to: [ghost.left + ((p.col + 0.5) / n) * ghost.width, ghost.top + ((p.row + 0.5) / n) * ghost.height] };
+		}}
+	/>
+	{#if finished}
+		<Celebrate
+			actions={[
+				{ label: 'Again', emoji: '🔁', tone: 'sun', onclick: start },
+				{ label: 'Next', emoji: '➡️', onclick: () => (location.hash = `/jigsaw/${pictures[(pictures.indexOf(picture) + 1) % pictures.length].id}`) }
+			]}
+		/>
+	{/if}
 {:else}
 	<Page title="Jigsaw" back="#/">
 		<TileGrid label="Pictures" min={180}>

@@ -1,13 +1,13 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { Toy } from '../../core/palette.ts';
-	import { buzz } from '../state.svelte.ts';
+	import { tick } from '../state.svelte.ts';
 
 	// A big coloured pill button with a moulded lip, for the main action on a card ("Play again").
 	let { onclick, tone = 'mint', children }: { onclick: () => void; tone?: Toy; children: Snippet } = $props();
 </script>
 
-<button style:--tone="var(--{tone})" style:--tone-lip="var(--{tone}-lip)" onclick={() => (buzz(), onclick())}>{@render children()}</button>
+<button style:--tone="var(--{tone})" style:--tone-lip="var(--{tone}-lip)" onclick={() => (tick(), onclick())}>{@render children()}</button>
 
 <style>
 	button {

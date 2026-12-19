@@ -2,9 +2,19 @@
 	import gsap from 'gsap';
 	import { play } from '../audio/engine.ts';
 	import { holeAt, SHAPES, shapePath, shuffle, type Shape } from '../core/sorter.ts';
-	import { burst, party } from './confetti.ts';
+	import { burst } from './confetti.ts';
 	import { buzz } from './state.svelte.ts';
 	import Zoomable from './Zoomable.svelte';
+	import GhostHand from './kit/GhostHand.svelte';
+
+	/** Called when every shape is in; the page shows the finish overlay and starts a new round. */
+	let { onfinish }: { onfinish: () => void } = $props();
+
+	const centre = (el: Element | null): [number, number] | undefined => {
+		if (!el) return;
+		const r = el.getBoundingClientRect();
+		return [r.left + r.width / 2, r.top + r.height / 2];
+	};
 
 	const R = 54;
 	const HOLE_R = 62;
@@ -101,19 +111,7 @@
 		buzz();
 		gsap.to(piece, { x: hole.x, y: hole.y, duration: 0.25, ease: 'power2.out' });
 		burst(12);
-		if (pieces.every((p) => p.placed)) {
-			setTimeout(() => {
-				party();
-				void play('tada');
-			}, 300);
-			setTimeout(restart, 3000);
-		}
-	}
-
-	function restart() {
-		order = shuffle(SHAPES);
-		pieces = newPieces();
-		for (const p of pieces) Object.assign(p, home(p.slot));
+		if (pieces.every((p) => p.placed)) setTimeout(onfinish, 600);
 	}
 </script>
 

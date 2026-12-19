@@ -6,6 +6,7 @@
 	import { boards3d } from './boards.ts';
 	import { burst, party } from './confetti.ts';
 	import GameShell from './kit/GameShell.svelte';
+	import GhostHand from './kit/GhostHand.svelte';
 	import Segmented from './kit/Segmented.svelte';
 	import { popIn, squash } from './motion.ts';
 	import { pressable } from './pressable.ts';
@@ -19,9 +20,12 @@
 	let which = $state('classic');
 	const widgets: Record<string, HTMLElement> = {};
 	const is3d = $derived(viewOf('board') === '3d' && !webglFailed);
+	/** Something has been worked, so the hand hint is no longer needed. */
+	let used = $state(false);
 
 	function press(def: WidgetDef, el?: Element) {
 		const before = { ...states };
+		used = true;
 		const result = tap(def, states[def.id]);
 		states[def.id] = result.state;
 		void play(result.sound);
@@ -65,6 +69,13 @@
 			{/each}
 		</div>
 		</Zoomable>
+	<GhostHand
+		active={!used}
+		where={() => {
+			const r = document.querySelector('.board button.hold')?.getBoundingClientRect();
+			return r && r.top < innerHeight - 40 ? { from: [r.left + r.width / 2, r.top + r.height / 2] } : undefined;
+		}}
+	/>
 {/if}
 </GameShell>
 

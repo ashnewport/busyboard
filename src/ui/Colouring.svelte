@@ -3,7 +3,8 @@
 	import { isComplete, loadFills, loadStrokes, MAX_STROKES, saveFillsSoon, saveStrokesSoon, strokePath, type Fills, type Stroke, type Strokes } from '../core/colouring.ts';
 	import { SPECIALS, special } from '../core/paints.ts';
 	import { BLANK, colourables, PALETTE } from '../core/pictures.ts';
-	import { burst, party } from './confetti.ts';
+	import { sparkle } from './confetti.ts';
+	import Celebrate from './kit/Celebrate.svelte';
 	import GameShell from './kit/GameShell.svelte';
 	import IconButton from './kit/IconButton.svelte';
 	import Page from './kit/Page.svelte';
@@ -22,6 +23,9 @@
 	let paint = $state(PALETTE[0]);
 	/** 0 is fill; otherwise the brush width in picture units. */
 	let tool = $state(0);
+	/** The picture whose finish overlay is up (every part has a colour), so it can't follow to the next. */
+	let finishedId: string | undefined = $state();
+	const pictureList = colourables.filter((p) => p.id !== 'blank');
 	let svg: SVGSVGElement | undefined = $state();
 	// The stroke being drawn. Raw: each move swaps in a new stroke, and the points are never proxied.
 	let live: { stroke: Stroke; points: [number, number][]; id: number; travel: number } | undefined = $state.raw();
@@ -33,6 +37,7 @@
 	];
 	const paints = [...PALETTE, ...SPECIALS.map((s) => s.id), BLANK];
 	const picture = $derived(colourables.find((p) => route.path === `colour/${p.id}`));
+	const finished = $derived(!!picture && finishedId === picture.id);
 
 	function save() {
 		saveFillsSoon(() => $state.snapshot(fills));
@@ -42,7 +47,7 @@
 	function feedback() {
 		const s = special(paint);
 		void play(s ? 'sparkle' : 'xylophone');
-		if (s) burst(8);
+		if (s) sparkle();
 		buzz();
 	}
 
@@ -67,10 +72,7 @@
 		if (paint === BLANK && strokes[picture.id]) strokes = { ...strokes, [picture.id]: strokes[picture.id].filter((s) => s.region !== id) };
 		save();
 		feedback();
-		if (picture.id !== 'blank' && !wasComplete && isComplete(picture, mine)) {
-			party();
-			setTimeout(() => void play('tada'), 300);
-		}
+		if (picture.id !== 'blank' && !wasComplete && isComplete(picture, mine)) setTimeout(() => (finishedId = picture.id), 400);
 	}
 
 	function down(e: PointerEvent) {
@@ -164,6 +166,21 @@
 			</Zoomable>
 		</div>
 	</GameShell>
+	{#if finished}
+		<Celebrate
+			actions={[
+				{ label: 'Keep colouring', emoji: '🖌️', tone: 'sun', onclick: () => (finishedId = undefined) },
+				{
+					label: 'Next',
+					emoji: '➡️',
+					onclick: () => {
+						finishedId = undefined;
+						location.hash = `/colour/${pictureList[(pictureList.indexOf(picture) + 1) % pictureList.length].id}`;
+					}
+				}
+			]}
+		/>
+	{/if}
 {:else}
 	<Page title="Colouring" back="#/">
 		<TileGrid label="Pictures" min={180}>

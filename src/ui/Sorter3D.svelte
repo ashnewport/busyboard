@@ -3,12 +3,12 @@
 	import { play } from '../audio/engine.ts';
 	import { SHAPES } from '../core/sorter.ts';
 	import type { Sorter3D } from '../three/sorter.ts';
-	import { burst, party } from './confetti.ts';
+	import { burst } from './confetti.ts';
 	import { buzz } from './state.svelte.ts';
 	import ZoomControls from './ZoomControls.svelte';
 	import type { Stage } from '../three/stage.ts';
 
-	let { onfail }: { onfail: () => void } = $props();
+	let { onfail, onfinish }: { onfail: () => void; onfinish: () => void } = $props();
 	let container: HTMLDivElement;
 	let sorter: Sorter3D | undefined;
 	let stage: Stage | undefined = $state();
@@ -25,7 +25,8 @@
 				dispose = s.dispose;
 				sorter = buildSorter(s, {
 					sound: (id) => (void play(id), buzz()),
-					celebrate: (kind) => (kind === 'party' ? party() : burst(24))
+					celebrate: () => burst(24),
+					finish: onfinish
 				});
 			})
 			.catch(onfail);

@@ -13,7 +13,7 @@
 	}: { title: string; back?: string; children: Snippet; width?: number; hold?: boolean } = $props();
 </script>
 
-<main class="page" style:--width="{width}px">
+<main class="page enter" style:--width="{width}px">
 	<header>
 		{#if back}
 			<IconButton label={back === '#/' ? 'Home' : 'Back'} icon={back === '#/' ? 'home' : 'back'} href={back} {hold} />

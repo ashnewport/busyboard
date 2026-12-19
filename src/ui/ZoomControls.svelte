@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Icon, { type IconName } from './kit/Icon.svelte';
 	import { useSlot } from './kit/shell.svelte.ts';
-	import { buzz } from './state.svelte.ts';
+	import { tick } from './state.svelte.ts';
 
 	// Zoom buttons, and arrows to move around once zoomed. They go in the game shell's grown-up pill.
 	let {
@@ -33,13 +33,13 @@
 		{#if zoom > 0}
 			<div class="pad">
 				{#each arrows as a (a.icon)}
-					<button aria-label={a.label} style:grid-area={a.icon} onclick={() => (onpan(a.fx, a.fy), buzz())}><Icon name={a.icon} size={26} /></button>
+					<button aria-label={a.label} style:grid-area={a.icon} onclick={() => (onpan(a.fx, a.fy), tick())}><Icon name={a.icon} size={26} /></button>
 				{/each}
 			</div>
 		{/if}
 		<div class="levels">
-			<button aria-label="Zoom out" disabled={zoom === 0} onclick={() => (onzoom(-1), buzz())}><Icon name="minus" size={26} /></button>
-			<button aria-label="Zoom in" disabled={zoom === max} onclick={() => (onzoom(1), buzz())}><Icon name="plus" size={26} /></button>
+			<button aria-label="Zoom out" disabled={zoom === 0} onclick={() => (onzoom(-1), tick())}><Icon name="minus" size={26} /></button>
+			<button aria-label="Zoom in" disabled={zoom === max} onclick={() => (onzoom(1), tick())}><Icon name="plus" size={26} /></button>
 		</div>
 	</div>
 {/snippet}

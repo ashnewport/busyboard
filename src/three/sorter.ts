@@ -17,7 +17,9 @@ const TRAY_ROWS = [-0.65, -1.6];
 
 export interface SorterCallbacks {
 	sound(id: string): void;
-	celebrate(kind: 'pop' | 'party'): void;
+	celebrate(kind: 'pop'): void;
+	/** Every shape is in; the page shows the finish overlay and starts a new round. */
+	finish(): void;
 	/** Reports each round's holes, left to right and top to bottom, for the page's buttons. */
 	onRound?(order: Shape[]): void;
 }
@@ -105,11 +107,7 @@ export function buildSorter(stage: Stage, cb: SorterCallbacks): Sorter3D {
 				piece.mesh.visible = false;
 				cb.sound('pop');
 				cb.celebrate('pop');
-				if (pieces.every((p) => p.placed)) {
-					cb.sound('tada');
-					cb.celebrate('party');
-					setTimeout(round, 2500);
-				}
+				if (pieces.every((p) => p.placed)) cb.finish();
 			});
 		cb.sound('xylophone');
 	}

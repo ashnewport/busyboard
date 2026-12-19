@@ -1,5 +1,5 @@
 import { DEFAULTS, loadSettings, saveSettings, type Settings, type View } from '../core/settings.ts';
-import { setVolume } from '../audio/engine.ts';
+import { play, setVolume } from '../audio/engine.ts';
 
 export const settings: Settings = $state(loadSettings(localStorage));
 
@@ -25,6 +25,15 @@ export function buzz() {
 	if (settings.haptics) navigator.vibrate?.(15);
 }
 
+/** Feedback for an interface button (not a toy): a buzz and a soft tick. */
+export function tick() {
+	buzz();
+	void play('tick');
+}
+
 // Hash routes (#/sounds, #/settings) keep the browser and Android back buttons working.
 export const route = $state({ path: location.hash.slice(2) });
-addEventListener('hashchange', () => (route.path = location.hash.slice(2)));
+addEventListener('hashchange', () => {
+	route.path = location.hash.slice(2);
+	void play('whoosh');
+});

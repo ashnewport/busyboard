@@ -33,10 +33,10 @@ From the UX and visual review (see REVIEW.md). Foundation first; most per-screen
 - [x] Raise child controls to 76 px: colour swatches (five across on phones), sticker tray items; brush sizes 64 px; zoom arrows are grown-up controls at 48 px
 
 **Motion and feedback**
-- [ ] Route transition: 250 ms fade and scale (reduced motion: none)
-- [ ] Three reward tiers: tap sparkle, step burst, finish party overlay
-- [ ] Idle ghost-hand hint for drag and long-press items after 5 s
-- [ ] Synth UI tick for chrome buttons and a soft whoosh on page change
+- [x] Route transition: fade in (reduced motion: none). Opacity only: a scale shifted pointer mapping in canvas games
+- [x] Three reward tiers: tap sparkle, step burst, finish party overlay (`Celebrate`) with Again and Next buttons in Jigsaw, Colouring and Shapes
+- [x] Idle ghost-hand hint (`GhostHand`) after 5 s, again after 20 s, until the child has done it: Jigsaw, Shapes 2D, Stickers, board hold widgets
+- [x] Synth UI tick for chrome buttons and a soft whoosh on page change
 
 **Per screen**
 - [ ] Home: illustrated tiles, a wordmark, a balanced 3-column grid on tablet, Settings moved to a gated parent corner
