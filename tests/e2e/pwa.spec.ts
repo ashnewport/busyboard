@@ -13,14 +13,10 @@ test('serves a valid manifest', async ({ request }) => {
 
 test('works offline after the first load', async ({ page, context }) => {
 	await page.goto('/');
-	await expect(page.getByRole('heading', { name: 'Busyboard' })).toBeVisible();
-
-	// Wait until the service worker has installed and taken control of the page.
 	await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
 
 	await context.setOffline(true);
 	await page.reload();
-	await expect(page.getByRole('heading', { name: 'Busyboard' })).toBeVisible();
-	await expect(page.locator('main img')).toHaveJSProperty('complete', true);
-	expect(await page.locator('main img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+	await page.getByRole('link', { name: 'Animals' }).click();
+	await expect(page.getByRole('button', { name: 'Cow' })).toBeVisible();
 });

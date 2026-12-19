@@ -17,7 +17,8 @@ A digital version of a wooden busy board, plus a soundboard. Kids open it, tap a
 | Parent gate | None in v1: Settings are open. A gate is deferred |
 | Offline budget | 10 MB total precache |
 | Language | English only. No recorded voices |
-| Audio | A Web Audio synth for clicks, beeps and switches. Short CC0 samples for animals, vehicles and silly sounds. Credits go in `public/sounds/CREDITS.md` |
+| Audio | Every sound is synthesized with Web Audio. A CC0 file named `src/assets/sounds/<id>.mp3` (or `.ogg`) replaces that sound's synth automatically. Credits go in `src/assets/sounds/CREDITS.md` |
+| Pictures | Emoji for v1, which is quickest. Swap for drawn art later |
 | Feedback | Sound, haptics (`navigator.vibrate`, which works on Android but not on iOS), confetti, and hidden surprises behind doors |
 
 ## Navigation
@@ -96,13 +97,13 @@ src/audio    Web Audio synth and sample player
 src/two      2D renderer (SVG or Canvas)
 src/three    3D renderer (Three.js)
 src/ui       Svelte pages: Home, Board, Soundboard, Settings, Gate
-public/sounds  CC0 samples (.mp3 or .ogg) and CREDITS.md
+src/assets/sounds  Optional CC0 samples named by sound id, and CREDITS.md
 ```
 
 ## Milestones
 
-1. Scaffold the project, PWA manifest and icons, deploy to Pages, and confirm it works offline.
-2. Home page and soundboard pages, including audio.
+1. ✅ Scaffold the project, PWA manifest and icons, deploy to Pages, and confirm it works offline.
+2. ✅ Home page, soundboard pages, synth audio and settings.
 3. Little-mode 2D board.
 4. Big-mode 3D board.
 5. Polish: confetti, haptics, surprises, and Playwright smoke tests.

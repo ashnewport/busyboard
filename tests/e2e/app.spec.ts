@@ -1,0 +1,33 @@
+import { expect, test } from '@playwright/test';
+
+test('every soundboard button plays without errors', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('pageerror', (e) => errors.push(e.message));
+	page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+
+	await page.goto('/');
+	for (const name of ['Animals', 'Vehicles', 'Instruments', 'Silly']) {
+		await page.getByRole('link', { name }).click();
+		await expect(page.getByRole('heading', { name })).toBeVisible();
+		for (const button of await page.getByRole('button').all()) await button.click();
+		await page.getByRole('link', { name: 'Home' }).click();
+	}
+	expect(await page.evaluate(() => location.hash)).toBe('#/');
+	expect(errors).toEqual([]);
+});
+
+test('back button returns to home', async ({ page }) => {
+	await page.goto('/');
+	await page.getByRole('link', { name: 'Silly' }).click();
+	await page.goBack();
+	await expect(page.getByRole('link', { name: 'Animals' })).toBeVisible();
+});
+
+test('settings persist across reloads', async ({ page }) => {
+	await page.goto('/#/settings');
+	await page.getByRole('button', { name: /Big/ }).click();
+	await page.getByLabel('Mute').check();
+	await page.reload();
+	await expect(page.getByRole('button', { name: /Big/ })).toHaveAttribute('aria-pressed', 'true');
+	await expect(page.getByLabel('Mute')).toBeChecked();
+});

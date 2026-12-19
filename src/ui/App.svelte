@@ -1,19 +1,26 @@
-<main>
-	<img src="./icons/icon.svg" alt="" width="160" height="160" />
-	<h1>Busyboard</h1>
-</main>
+<script lang="ts">
+	import { setVolume, unlock } from '../audio/engine.ts';
+	import { findCategory } from '../core/catalog.ts';
+	import Home from './Home.svelte';
+	import SettingsPage from './SettingsPage.svelte';
+	import Soundboard from './Soundboard.svelte';
+	import { route, settings } from './state.svelte.ts';
 
-<style>
-	main {
-		display: grid;
-		place-content: center;
-		justify-items: center;
-		height: 100%;
-		gap: 1rem;
-	}
+	const category = $derived(findCategory(route.path));
 
-	h1 {
-		margin: 0;
-		font-size: clamp(2rem, 8vw, 4rem);
+	// Audio may only start after a user gesture, so start it on the first touch anywhere.
+	function firstGesture() {
+		unlock();
+		setVolume(settings.volume, settings.muted);
 	}
-</style>
+</script>
+
+<svelte:window onpointerdown={firstGesture} oncontextmenu={(e) => e.preventDefault()} />
+
+{#if category}
+	<Soundboard {category} />
+{:else if route.path === 'settings'}
+	<SettingsPage />
+{:else}
+	<Home />
+{/if}
