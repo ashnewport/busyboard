@@ -6,6 +6,52 @@ Newest requests at the top of "Next". Ticked items have shipped; see SPEC.md for
 
 _Nothing queued: add the next ideas here._
 
+## Next — polish and foundation
+
+From the UX and visual review (see REVIEW.md). Foundation first; most per-screen polish then becomes small CSS changes.
+
+**Foundation**
+- [ ] Add `src/styles/tokens.css` (colour, lip, radius, spacing, shadow, hit size, motion) and a matching `src/core/palette.ts` for canvas and Three.js
+- [ ] Replace hard-coded hex colours and `0 Npx 0 #000N` shadows in UI components with tokens
+- [ ] Bundle Fredoka variable (Latin WOFF2, about 30 KB) with preload and a size-adjusted fallback
+- [ ] Single game registry (`games.ts`) used by Home, the Christmas hub and the router; lazy-load each game
+- [ ] `IconButton` component (round chrome button with an optional hold); replace HomeButton and the 🔄 / 💡 buttons
+- [ ] `Segmented` component; replace ViewToggle, jigsaw 4/9/16, colouring tools and the 3D board picker
+- [ ] `Tile` and `TileGrid` plus a shared page header; use on Home, the Christmas hub, the Colouring and Jigsaw choosers and Sounds
+- [ ] `GameShell` layout (top bar, bottom dock, side tray, content that the chrome never overlaps)
+- [ ] `Overlay` component for celebration, game over and round complete, with big pictorial buttons
+- [ ] Shared press state (scale and lip compress) and a `:focus-visible` ring on every button
+- [ ] SVG icon set for chrome (home, back, restart, zoom, 2D/3D, settings, bulb, piece counts)
+- [ ] Bundle the emoji the app uses as SVGs from an open set (Fluent Emoji Flat or Noto), and draw them in canvas via cached images
+- [ ] Optional: a lint check that fails on raw hex outside tokens, palette and picture data
+
+**UX safety**
+- [ ] Hold-to-exit on in-game Home buttons (pressable `hold` with a fill ring)
+- [ ] Hold-to-clear (or undo) for every restart button; colouring first
+- [ ] Group parent controls (zoom, 2D/3D, Settings) into one smaller white pill, away from play
+- [ ] Replace text and digits children must read (2D/3D, 4/9/16, Christmas labels, HUD scores) with pictograms
+- [ ] Raise child controls to 76 px: colour swatches, brush sizes, zoom arrows, sticker tray items
+
+**Motion and feedback**
+- [ ] Route transition: 250 ms fade and scale (reduced motion: none)
+- [ ] Three reward tiers: tap sparkle, step burst, finish party overlay
+- [ ] Idle ghost-hand hint for drag and long-press items after 5 s
+- [ ] Synth UI tick for chrome buttons and a soft whoosh on page change
+
+**Per screen**
+- [ ] Home: illustrated tiles, a wordmark, a balanced 3-column grid on tablet, Settings moved to a gated parent corner
+- [ ] Sounds: one hue per sound family, a light-up and bounce state, custom icons
+- [ ] Busy board 2D: higher-contrast cell wells, two-tone widget shading, no zoom pill over widgets on phone
+- [ ] Busy board 3D: fit the camera to portrait height, soft shadows, warm key light, a contact shadow under the board, picker thumbnails
+- [ ] Colouring: saved progress as chooser thumbnails, a centred canvas and palette group, a bottom-padded chooser
+- [ ] Jigsaw: scatter pieces without overlap on phone, piece-count grid icons, snap glint
+- [ ] Shapes 2D: inset holes and moulded pieces matching 3D, a near-target glow
+- [ ] Christmas hub: illustrated scene cards and a snowy background
+- [ ] Tree and Snowman: fit the scene to height (no cropping on tablet), a full-height tray with larger items
+- [ ] Catch: a visual score (filling jar), a bouncing sack, coal fully drawn on entry, a parallax skyline
+- [ ] Dino Jets: draw all dinosaurs and power-ups in one style, high-contrast bullets, a visual score, the shared game-over overlay
+- [ ] Settings: custom switch and slider, a version and privacy note
+
 ## Later
 
 - [ ] Parent gate in front of Settings
