@@ -4,7 +4,10 @@
 	import { allSounds } from '../core/catalog.ts';
 	import Widget2D from '../two/Widget2D.svelte';
 	import HomeButton from './HomeButton.svelte';
-	import { buzz } from './state.svelte.ts';
+	import Board3D from './Board3D.svelte';
+	import { buzz, settings } from './state.svelte.ts';
+
+	let webglFailed = $state(false);
 
 	const states: Record<string, number> = $state(Object.fromEntries(board.map((w) => [w.id, 0])));
 	const emojiOf = (id?: string) => allSounds.find((s) => s.id === id)?.emoji;
@@ -18,6 +21,9 @@
 </script>
 
 <HomeButton />
+{#if settings.age === 'big' && !webglFailed}
+	<Board3D {states} {emojiOf} onpress={press} onfail={() => (webglFailed = true)} />
+{:else}
 <main>
 	<div class="board">
 		{#each board as def (def.id)}
@@ -27,6 +33,7 @@
 		{/each}
 	</div>
 </main>
+{/if}
 
 <style>
 	main {

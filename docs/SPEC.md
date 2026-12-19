@@ -95,7 +95,7 @@ Settings are saved in `localStorage`.
 src/core     Widget state and logic, sound catalog, settings. No DOM, unit tested
 src/audio    Web Audio synth and sample player
 src/two      2D renderer (SVG or Canvas)
-src/three    3D renderer (Three.js)
+src/three    3D renderer (Three.js), loaded on demand
 src/ui       Svelte pages: Home, Board, Soundboard, Settings, Gate
 src/assets/sounds  Optional CC0 samples named by sound id, and CREDITS.md
 ```
@@ -104,8 +104,8 @@ src/assets/sounds  Optional CC0 samples named by sound id, and CREDITS.md
 
 1. ✅ Scaffold the project, PWA manifest and icons, deploy to Pages, and confirm it works offline.
 2. ✅ Home page, soundboard pages, synth audio and settings.
-3. ✅ Little-mode 2D board. Big mode shows it too until the 3D board lands.
-4. Big-mode 3D board.
+3. ✅ Little-mode 2D board.
+4. ✅ Big-mode 3D board: tap any widget; drag the bolt, buckle, abacus, zip, velcro, spinner or gears; drag the board to tilt it. Three.js loads only in Big mode, and the 2D board is the fallback without WebGL.
 5. Polish: confetti, haptics, surprises, and Playwright smoke tests.
 
 ## Deferred

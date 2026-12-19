@@ -47,3 +47,21 @@ test('every busy board widget responds without errors', async ({ page }) => {
 	}
 	expect(errors).toEqual([]);
 });
+
+test('Big mode shows the 3D board, and its widgets respond', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('pageerror', (e) => errors.push(e.message));
+	page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+
+	await page.goto('/#/settings');
+	await page.getByRole('button', { name: /Big/ }).click();
+	await page.getByRole('link', { name: 'Home' }).click();
+	await page.getByRole('link', { name: 'Busy Board' }).click();
+	await expect(page.locator('canvas')).toBeVisible();
+	await expect(page.locator('.board')).toHaveCount(0);
+
+	// The hidden keyboard buttons drive the same widgets as taps on the canvas.
+	for (const button of await page.locator('.sr-only button').all()) await button.dispatchEvent('click');
+	await page.mouse.click(640, 360);
+	expect(errors).toEqual([]);
+});
