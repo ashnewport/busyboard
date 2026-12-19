@@ -368,3 +368,23 @@ test('catch the presents and Dino Jets run without errors', async ({ page }) => 
 	await page.waitForTimeout(3000);
 	expect(errors).toEqual([]);
 });
+
+test('Dino Jets ends after three bumps, and Play again restarts with full hearts', async ({ page }) => {
+	test.setTimeout(60_000);
+	const errors: string[] = [];
+	page.on('pageerror', (e) => errors.push(e.message));
+	// Every dinosaur is a T-rex. The jet flies just above their path: its shots pass over them, but
+	// its body still bumps them. The numbers follow the game's sizes at 1280 × 720.
+	await page.addInitScript(() => (Math.random = () => 0.6));
+	await page.goto('/#/jets');
+	const u = 54;
+	const ground = 720 - u * 1.2;
+	await page.mouse.move(300, ground - 1.09 * u);
+	await expect(page.getByLabel('2 hearts left')).toBeVisible({ timeout: 20_000 });
+	await expect(page.getByRole('heading', { name: 'Great flying!' })).toBeVisible({ timeout: 30_000 });
+	await expect(page.getByLabel('0 hearts left')).toBeVisible();
+	await page.getByRole('button', { name: 'Play again' }).click();
+	await expect(page.getByLabel('3 hearts left')).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Great flying!' })).toHaveCount(0);
+	expect(errors).toEqual([]);
+});
