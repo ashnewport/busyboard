@@ -99,7 +99,33 @@ export const categories: Category[] = [
 	}
 ];
 
-export const allSounds = categories.flatMap((c) => c.sounds);
+const click = (o: Out, f: number, at = 0) => Math.max(tone(o, { type: 'square', f, at, dur: 0.04, attack: 0.001, vol: 0.2 }), noise(o, { at, dur: 0.03, vol: 0.3, filter: { type: 'highpass', f: 3000 } }));
+const clack = (o: Out, at = 0) => Math.max(noise(o, { at, dur: 0.06, vol: 0.6, filter: { type: 'bandpass', f: 1500, q: 2 } }), tone(o, { f: [400, 200], at, dur: 0.08, attack: 0.001, vol: 0.4 }));
+
+/** Sounds the busy board's widgets make. They are not shown on a soundboard. */
+export const boardSounds: Sound[] = [
+	{ id: 'click', label: 'Click', emoji: '💡', synth: (o) => click(o, 1800) },
+	{ id: 'click-high', label: 'Click', emoji: '🔘', synth: (o) => click(o, 2600) },
+	{ id: 'beep', label: 'Beep', emoji: '🔴', synth: stepper(PENTATONIC, (o, f) => tone(o, { type: 'square', f: [f, f * 1.5], dur: 0.2, attack: 0.005, vol: 0.15 })) },
+	{ id: 'ding-dong', label: 'Ding dong', emoji: '🔔', synth: (o) => Math.max(tone(o, { f: 659, dur: 0.9, attack: 0.002, vol: 0.45 }), tone(o, { f: 523, at: 0.45, dur: 1.2, attack: 0.002, vol: 0.45 })) },
+	{ id: 'bolt', label: 'Bolt', emoji: '🔩', synth: (o) => Math.max(noise(o, { dur: 0.25, vol: 0.4, filter: { type: 'bandpass', f: 800, to: 2000, q: 3 } }), clack(o, 0.22)) },
+	{ id: 'latch', label: 'Latch', emoji: '🪝', synth: (o) => clack(o) },
+	{ id: 'unlock', label: 'Unlock', emoji: '🔓', synth: (o) => repeat(2, 0.12, (at) => clack(o, at)) },
+	{ id: 'lock', label: 'Lock', emoji: '🔒', synth: (o) => clack(o) },
+	{ id: 'door-close', label: 'Door closing', emoji: '🚪', synth: (o) => Math.max(tone(o, { f: [120, 60], dur: 0.25, attack: 0.002, vol: 0.45 }), noise(o, { dur: 0.1, vol: 0.3, filter: { type: 'lowpass', f: 600 } })) },
+	{ id: 'whirr', label: 'Whirr', emoji: '🎡', synth: (o) => Math.max(repeat(12, 0.1, (at, i) => click(o, 1500 - i * 60, at + i * i * 0.004)), noise(o, { dur: 1.4, vol: 0.3, filter: { type: 'bandpass', f: 2500, to: 300, q: 2 } })) },
+	{ id: 'ratchet', label: 'Ratchet', emoji: '⚙️', synth: (o) => repeat(4, 0.07, (at) => clack(o, at)) },
+	{ id: 'bead', label: 'Bead', emoji: '🧮', synth: stepper(MAJOR.slice(0, 5).map((f) => f * 3), (o, f) => tone(o, { f, dur: 0.12, attack: 0.001, vol: 0.5 })) },
+	{ id: 'beads-reset', label: 'Beads reset', emoji: '🧮', synth: (o) => repeat(5, 0.04, (at, i) => tone(o, { f: 1500 - i * 150, at, dur: 0.08, attack: 0.001, vol: 0.35 })) },
+	{ id: 'zip-down', label: 'Zip down', emoji: '🤐', synth: (o) => noise(o, { dur: 0.45, vol: 1, filter: { type: 'bandpass', f: 4000, to: 1200, q: 4 } }) },
+	{ id: 'zip-up', label: 'Zip up', emoji: '🤐', synth: (o) => noise(o, { dur: 0.45, vol: 1.5, filter: { type: 'bandpass', f: 1200, to: 4000, q: 4 } }) },
+	{ id: 'snap', label: 'Snap', emoji: '🔗', synth: (o) => Math.max(noise(o, { dur: 0.05, vol: 0.45, filter: { type: 'highpass', f: 2000 } }), tone(o, { f: 1400, dur: 0.06, attack: 0.001, vol: 0.3 })) },
+	{ id: 'rip', label: 'Velcro rip', emoji: '🩹', synth: (o) => noise(o, { dur: 0.5, vol: 0.5, filter: { type: 'bandpass', f: 2500, q: 0.7 } }) },
+	{ id: 'pat', label: 'Pat', emoji: '🩹', synth: (o) => noise(o, { dur: 0.1, vol: 1.4, filter: { type: 'lowpass', f: 500 } }) },
+	{ id: 'swoosh', label: 'Swoosh', emoji: '👟', synth: (o) => noise(o, { dur: 0.35, attack: 0.1, vol: 1.2, filter: { type: 'bandpass', f: 500, to: 2500, q: 2 } }) }
+];
+
+export const allSounds = [...categories.flatMap((c) => c.sounds), ...boardSounds];
 
 export function findCategory(id: string): Category | undefined {
 	return categories.find((c) => c.id === id);

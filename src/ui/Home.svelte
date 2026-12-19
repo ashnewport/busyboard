@@ -6,6 +6,10 @@
 <main>
 	<h1>Busyboard</h1>
 	<nav>
+		<a href="#/board" style:--tile="#ff8a3d" onclick={buzz}>
+			<span class="emoji" aria-hidden="true">🧸</span>
+			<span>Busy Board</span>
+		</a>
 		{#each categories as c (c.id)}
 			<a href="#/{c.id}" style:--tile={c.color} onclick={buzz}>
 				<span class="emoji" aria-hidden="true">{c.emoji}</span>

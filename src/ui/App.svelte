@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { setVolume, unlock } from '../audio/engine.ts';
 	import { findCategory } from '../core/catalog.ts';
+	import Board from './Board.svelte';
 	import Home from './Home.svelte';
 	import SettingsPage from './SettingsPage.svelte';
 	import Soundboard from './Soundboard.svelte';
@@ -17,7 +18,9 @@
 
 <svelte:window onpointerdown={firstGesture} oncontextmenu={(e) => e.preventDefault()} />
 
-{#if category}
+{#if route.path === 'board'}
+	<Board />
+{:else if category}
 	<Soundboard {category} />
 {:else if route.path === 'settings'}
 	<SettingsPage />

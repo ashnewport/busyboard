@@ -1,0 +1,89 @@
+// The busy board's widgets and what a tap does to each, shared by the 2D and 3D boards.
+
+export type WidgetKind =
+	| 'switch'
+	| 'button'
+	| 'doorbell'
+	| 'toggle'
+	| 'bolt'
+	| 'latch'
+	| 'padlock'
+	| 'door'
+	| 'spinner'
+	| 'gears'
+	| 'abacus'
+	| 'zip'
+	| 'buckle'
+	| 'velcro'
+	| 'laces';
+
+export interface WidgetDef {
+	id: string;
+	kind: WidgetKind;
+	label: string;
+	color: string;
+	/** For doors: the animal behind it, as a sound id from the catalog. */
+	animal?: string;
+}
+
+export const ABACUS_BEADS = 5;
+
+export const board: WidgetDef[] = [
+	{ id: 'switch', kind: 'switch', label: 'Light switch', color: '#ffd166' },
+	{ id: 'button', kind: 'button', label: 'Big red button', color: '#ef476f' },
+	{ id: 'door-cow', kind: 'door', label: 'Blue door', color: '#118ab2', animal: 'cow' },
+	{ id: 'spinner', kind: 'spinner', label: 'Spinning wheel', color: '#06d6a0' },
+	{ id: 'bolt', kind: 'bolt', label: 'Sliding bolt', color: '#8d99ae' },
+	{ id: 'zip', kind: 'zip', label: 'Zip', color: '#9b5de5' },
+	{ id: 'doorbell', kind: 'doorbell', label: 'Doorbell', color: '#ff8a3d' },
+	{ id: 'gears', kind: 'gears', label: 'Gears', color: '#ffd166' },
+	{ id: 'padlock', kind: 'padlock', label: 'Padlock', color: '#ef476f' },
+	{ id: 'buckle', kind: 'buckle', label: 'Buckle', color: '#118ab2' },
+	{ id: 'toggle', kind: 'toggle', label: 'Toggle switch', color: '#06d6a0' },
+	{ id: 'abacus', kind: 'abacus', label: 'Abacus', color: '#ff8a3d' },
+	{ id: 'latch', kind: 'latch', label: 'Latch', color: '#9b5de5' },
+	{ id: 'door-duck', kind: 'door', label: 'Red door', color: '#ef476f', animal: 'duck' },
+	{ id: 'velcro', kind: 'velcro', label: 'Velcro strap', color: '#ffd166' },
+	{ id: 'laces', kind: 'laces', label: 'Shoe laces', color: '#118ab2' }
+];
+
+/**
+ * Every widget's state is one number. Toggles flip between 0 and 1, the
+ * spinner and gears count turns, and the abacus counts beads moved across.
+ */
+export function tap(def: WidgetDef, state: number): { state: number; sound: string } {
+	const on = state === 0 ? 1 : 0;
+	switch (def.kind) {
+		case 'switch':
+			return { state: on, sound: 'click' };
+		case 'toggle':
+			return { state: on, sound: 'click-high' };
+		case 'button':
+			return { state: state + 1, sound: 'beep' };
+		case 'doorbell':
+			return { state: state + 1, sound: 'ding-dong' };
+		case 'bolt':
+			return { state: on, sound: 'bolt' };
+		case 'latch':
+			return { state: on, sound: 'latch' };
+		case 'padlock':
+			return { state: on, sound: on ? 'unlock' : 'lock' };
+		case 'door':
+			// Opening a door plays the animal hiding behind it.
+			return { state: on, sound: on ? def.animal! : 'door-close' };
+		case 'spinner':
+			return { state: state + 1, sound: 'whirr' };
+		case 'gears':
+			return { state: state + 1, sound: 'ratchet' };
+		case 'abacus':
+			return { state: (state + 1) % (ABACUS_BEADS + 1), sound: state === ABACUS_BEADS ? 'beads-reset' : 'bead' };
+		case 'zip':
+			return { state: on, sound: on ? 'zip-down' : 'zip-up' };
+		case 'buckle':
+			return { state: on, sound: 'snap' };
+		case 'velcro':
+			return { state: on, sound: on ? 'rip' : 'pat' };
+		case 'laces':
+			return { state: on, sound: 'swoosh' };
+	}
+}

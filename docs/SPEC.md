@@ -83,7 +83,7 @@ Settings are saved in `localStorage`.
 
 - Tap targets are at least 64 px, with generous spacing.
 - There are no external links, ads or in-app purchases, and there is no data collection.
-- `touch-action: none` on the board stops zooming and scrolling by accident. Long-press menus and text selection are turned off.
+- `touch-action: manipulation` stops double-tap zoom while still letting the board scroll on small phones. Drag widgets in 3D will use `touch-action: none`. Long-press menus and text selection are turned off.
 - Nothing scary or loud: every sample is normalized to the same loudness.
 - Respect `prefers-reduced-motion` by turning confetti down.
 - Sound starts after the first tap, because browsers block audio until then. Home is the first tap.
@@ -104,7 +104,7 @@ src/assets/sounds  Optional CC0 samples named by sound id, and CREDITS.md
 
 1. ✅ Scaffold the project, PWA manifest and icons, deploy to Pages, and confirm it works offline.
 2. ✅ Home page, soundboard pages, synth audio and settings.
-3. Little-mode 2D board.
+3. ✅ Little-mode 2D board. Big mode shows it too until the 3D board lands.
 4. Big-mode 3D board.
 5. Polish: confetti, haptics, surprises, and Playwright smoke tests.
 

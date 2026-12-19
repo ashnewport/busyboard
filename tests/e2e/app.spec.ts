@@ -31,3 +31,19 @@ test('settings persist across reloads', async ({ page }) => {
 	await expect(page.getByRole('button', { name: /Big/ })).toHaveAttribute('aria-pressed', 'true');
 	await expect(page.getByLabel('Mute')).toBeChecked();
 });
+
+test('every busy board widget responds without errors', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('pageerror', (e) => errors.push(e.message));
+	page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+
+	await page.goto('/');
+	await page.getByRole('link', { name: 'Busy Board' }).click();
+	const widgets = page.locator('.board button');
+	await expect(widgets).toHaveCount(16);
+	for (const widget of await widgets.all()) {
+		await widget.click();
+		await widget.click();
+	}
+	expect(errors).toEqual([]);
+});
