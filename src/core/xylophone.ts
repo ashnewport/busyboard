@@ -19,6 +19,8 @@ export const SONGS: Song[] = [
 	{ id: 'lamb', label: 'Mary Had a Little Lamb', emoji: '🐑', notes: [2, 1, 0, 1, 2, 2, 2, 1, 1, 1, 2, 4, 4, 2, 1, 0, 1, 2, 2, 2, 2, 1, 1, 2, 1, 0] },
 	// "Baby shark, doo doo doo doo doo doo" three times, then "Baby shark!": G A C C C C C C C.
 	{ id: 'shark', label: 'Baby Shark', emoji: '🦈', notes: [...[4, 5, 7, 7, 7, 7, 7, 7, 7], ...[4, 5, 7, 7, 7, 7, 7, 7, 7], ...[4, 5, 7, 7, 7, 7, 7, 7, 7], 4, 5, 7, 6] },
+	// "The wheels on the bus go round and round, round and round, round and round...": in F, from low C.
+	{ id: 'bus', label: 'The Wheels on the Bus', emoji: '🚌', notes: [0, 3, 3, 3, 3, 5, 7, 5, 3, 4, 2, 0, 7, 5, 3, 0, 3, 3, 3, 3, 5, 7, 5, 3, 4, 0, 0, 3] },
 	{ id: 'scale', label: 'Up the stairs', emoji: '🪜', notes: [0, 1, 2, 3, 4, 5, 6, 7] }
 ];
 
