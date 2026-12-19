@@ -1,0 +1,1 @@
+var e=new Map,t;function n(){clearTimeout(t),t=void 0;for(let[t,n]of e)try{localStorage.setItem(t,JSON.stringify(n()))}catch{}e.clear()}function r(r,i,a=500){e.set(r,i),t??=setTimeout(n,a)}typeof addEventListener==`function`&&(addEventListener(`pagehide`,n),addEventListener(`visibilitychange`,()=>document.visibilityState===`hidden`&&n()));export{r as t};
