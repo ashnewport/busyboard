@@ -22,8 +22,8 @@ export interface WidgetDef {
 	kind: WidgetKind;
 	label: string;
 	color: string;
-	/** For doors: the animal behind it, as a sound id from the catalog. */
-	animal?: string;
+	/** For doors: what is hiding behind it, and the sound it makes. */
+	reveal?: { emoji: string; sound: string };
 }
 
 export const ABACUS_BEADS = 5;
@@ -31,7 +31,7 @@ export const ABACUS_BEADS = 5;
 export const board: WidgetDef[] = [
 	{ id: 'switch', kind: 'switch', label: 'Light switch', color: '#ffd166' },
 	{ id: 'button', kind: 'button', label: 'Big red button', color: '#ef476f' },
-	{ id: 'door-cow', kind: 'door', label: 'Blue door', color: '#118ab2', animal: 'cow' },
+	{ id: 'door-star', kind: 'door', label: 'Blue door', color: '#118ab2', reveal: { emoji: '⭐', sound: 'sparkle' } },
 	{ id: 'spinner', kind: 'spinner', label: 'Spinning wheel', color: '#06d6a0' },
 	{ id: 'bolt', kind: 'bolt', label: 'Sliding bolt', color: '#8d99ae' },
 	{ id: 'zip', kind: 'zip', label: 'Zip', color: '#9b5de5' },
@@ -42,7 +42,7 @@ export const board: WidgetDef[] = [
 	{ id: 'toggle', kind: 'toggle', label: 'Toggle switch', color: '#06d6a0' },
 	{ id: 'abacus', kind: 'abacus', label: 'Abacus', color: '#ff8a3d' },
 	{ id: 'latch', kind: 'latch', label: 'Latch', color: '#9b5de5' },
-	{ id: 'door-duck', kind: 'door', label: 'Red door', color: '#ef476f', animal: 'duck' },
+	{ id: 'door-balloon', kind: 'door', label: 'Red door', color: '#ef476f', reveal: { emoji: '🎈', sound: 'boing' } },
 	{ id: 'velcro', kind: 'velcro', label: 'Velcro strap', color: '#ffd166' },
 	{ id: 'laces', kind: 'laces', label: 'Shoe laces', color: '#118ab2' }
 ];
@@ -69,8 +69,8 @@ export function tap(def: WidgetDef, state: number): { state: number; sound: stri
 		case 'padlock':
 			return { state: on, sound: on ? 'unlock' : 'lock' };
 		case 'door':
-			// Opening a door plays the animal hiding behind it.
-			return { state: on, sound: on ? def.animal! : 'door-close' };
+			// Opening a door plays whatever is hiding behind it.
+			return { state: on, sound: on ? def.reveal!.sound : 'door-close' };
 		case 'spinner':
 			return { state: state + 1, sound: 'whirr' };
 		case 'gears':

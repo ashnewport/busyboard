@@ -1,5 +1,6 @@
 // Low-poly models of each busy board widget, built from primitives.
 // Each widget sits in a 1 × 1 cell on the board's front face (z = 0) and sticks out towards +z.
+import gsap from 'gsap';
 import * as THREE from 'three';
 import { ABACUS_BEADS, type WidgetDef } from '../core/board.ts';
 
@@ -11,18 +12,25 @@ export interface Model {
 	update(dt: number, t: number): void;
 }
 
-/** Eases towards a target, independent of frame rate. */
+/** A value that springs to each new target with a GSAP tween, so motion overshoots and settles. */
 class Ease {
 	cur: number;
-	target: number;
-	speed: number;
-	constructor(cur = 0, target = cur, speed = 14) {
-		this.cur = cur;
-		this.target = target;
-		this.speed = speed;
+	#target: number;
+	ease: string;
+	duration: number;
+	constructor(cur = 0, ease = 'back.out(2.2)', duration = 0.55) {
+		this.cur = this.#target = cur;
+		this.ease = ease;
+		this.duration = duration;
 	}
-	step(dt: number) {
-		this.cur += (this.target - this.cur) * (1 - Math.exp(-this.speed * dt));
+	get target() {
+		return this.#target;
+	}
+	set target(value: number) {
+		this.#target = value;
+		gsap.to(this, { cur: value, duration: this.duration, ease: this.ease, overwrite: true });
+	}
+	step(_dt: number) {
 		return this.cur;
 	}
 }
@@ -97,7 +105,7 @@ const GREY = '#adb5bd';
 const DARK = '#2b2140';
 const WHITE = '#ffffff';
 
-export function createModel(def: WidgetDef, emoji = ''): Model {
+export function createModel(def: WidgetDef): Model {
 	const group = new THREE.Group();
 	const c = def.color;
 	const nothing = () => {};
@@ -125,12 +133,15 @@ export function createModel(def: WidgetDef, emoji = ''): Model {
 			group.add(disc(0.4, 0.08, DARK));
 			const top = pivot(group, 0, 0, 0.08);
 			top.add(disc(0.3, 0.18, dome));
-			const dip = new Ease(0, 0, 10);
+			const dip = { cur: 0 };
 			return {
 				group,
-				set: () => ((dip.cur = -0.12), (dome.emissiveIntensity = 0.7)),
+				set: () => {
+					gsap.fromTo(dip, { cur: -0.12 }, { cur: 0, duration: 0.7, ease: 'elastic.out(1.2, 0.3)', overwrite: true });
+					dome.emissiveIntensity = 0.7;
+				},
 				update: (dt) => {
-					top.position.z = 0.08 + dip.step(dt);
+					top.position.z = 0.08 + dip.cur;
 					dome.emissiveIntensity *= Math.exp(-4 * dt);
 				}
 			};
@@ -204,12 +215,12 @@ export function createModel(def: WidgetDef, emoji = ''): Model {
 		}
 		case 'door': {
 			group.add(box(0.66, 0.86, 0.02, DARK));
-			const animal = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.56), new THREE.MeshBasicMaterial({ map: emojiTexture(emoji), transparent: true }));
+			const animal = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.56), new THREE.MeshBasicMaterial({ map: emojiTexture(def.reveal?.emoji ?? ''), transparent: true }));
 			animal.position.z = 0.03;
 			group.add(animal);
 			const hinge = pivot(group, -0.32, 0, 0.04);
 			hinge.add(box(0.62, 0.82, 0.05, c, 0.31, 0, 0), sphere(0.04, '#ffd166', 0.54, 0, 0.06));
-			const e = new Ease();
+			const e = new Ease(0, 'elastic.out(1, 0.6)', 1);
 			return { group, set: (s) => (e.target = s), update: (dt) => (hinge.rotation.y = -e.step(dt) * 1.9) };
 		}
 		case 'spinner': {
@@ -240,7 +251,7 @@ export function createModel(def: WidgetDef, emoji = ''): Model {
 			const small = gear(0.15, 7, '#ef476f');
 			small.position.set(0.24, 0.22, 0);
 			group.add(big, small);
-			const e = new Ease(0, 0, 8);
+			const e = new Ease(0, 'elastic.out(1, 0.4)', 1);
 			return {
 				group,
 				set: (s) => (e.target = (s * Math.PI) / 5),

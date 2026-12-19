@@ -17,6 +17,6 @@ test('works offline after the first load', async ({ page, context }) => {
 
 	await context.setOffline(true);
 	await page.reload();
-	await page.getByRole('link', { name: 'Animals' }).click();
-	await expect(page.getByRole('button', { name: 'Cow' })).toBeVisible();
+	await page.getByRole('link', { name: 'Sounds' }).click();
+	await expect(page.getByRole('button', { name: 'Piano' })).toBeVisible();
 });

@@ -1,46 +1,49 @@
 <script lang="ts">
 	import { play } from '../audio/engine.ts';
 	import { board, surprise, tap, type WidgetDef } from '../core/board.ts';
-	import { allSounds } from '../core/catalog.ts';
 	import Widget2D from '../two/Widget2D.svelte';
-	import HomeButton from './HomeButton.svelte';
 	import Board3D from './Board3D.svelte';
 	import { burst, party } from './confetti.ts';
-	import { buzz, settings } from './state.svelte.ts';
-
-	let webglFailed = $state(false);
+	import HomeButton from './HomeButton.svelte';
+	import { popIn, squash } from './motion.ts';
+	import { buzz, viewOf } from './state.svelte.ts';
+	import ViewToggle from './ViewToggle.svelte';
 
 	const states: Record<string, number> = $state(Object.fromEntries(board.map((w) => [w.id, 0])));
-	const emojiOf = (id?: string) => allSounds.find((s) => s.id === id)?.emoji;
+	let webglFailed = $state(false);
 
-	function press(def: WidgetDef) {
+	function press(def: WidgetDef, el?: Element) {
 		const before = { ...states };
 		const result = tap(def, states[def.id]);
 		states[def.id] = result.state;
 		void play(result.sound);
 		buzz();
+		if (el) squash(el);
 		const win = surprise(def, before, states);
 		if (win === 'pop') burst(24);
 		if (win === 'party') {
 			party();
-			setTimeout(() => void play('fanfare'), 300);
+			setTimeout(() => void play('tada'), 300);
 		}
 	}
 </script>
 
 <HomeButton />
-{#if settings.age === 'big' && !webglFailed}
-	<Board3D {states} {emojiOf} onpress={press} onfail={() => (webglFailed = true)} />
+{#if !webglFailed}
+	<ViewToggle game="board" />
+{/if}
+{#if viewOf('board') === '3d' && !webglFailed}
+	<Board3D {states} onpress={press} onfail={() => (webglFailed = true)} />
 {:else}
-<main>
-	<div class="board">
-		{#each board as def (def.id)}
-			<button aria-label={def.label} onclick={() => press(def)}>
-				<Widget2D {def} state={states[def.id]} emoji={emojiOf(def.animal)} />
-			</button>
-		{/each}
-	</div>
-</main>
+	<main>
+		<div class="board" use:popIn>
+			{#each board as def (def.id)}
+				<button aria-label={def.label} onclick={(e) => press(def, e.currentTarget.firstElementChild!)}>
+					<Widget2D {def} state={states[def.id]} />
+				</button>
+			{/each}
+		</div>
+	</main>
 {/if}
 
 <style>

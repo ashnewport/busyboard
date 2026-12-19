@@ -1,29 +1,12 @@
 <script lang="ts">
-	import type { AgeMode } from '../core/settings.ts';
 	import HomeButton from './HomeButton.svelte';
 	import { resetSettings, settings, updateSettings } from './state.svelte.ts';
 
-	const ages: { id: AgeMode; label: string; hint: string }[] = [
-		{ id: 'little', label: 'Little', hint: '1 to 3 years, 2D board' },
-		{ id: 'big', label: 'Big', hint: '3 to 6 years, 3D board' }
-	];
 </script>
 
 <HomeButton />
 <main>
 	<h1>Settings</h1>
-
-	<section>
-		<h2>Age</h2>
-		<div class="choice">
-			{#each ages as a (a.id)}
-				<button aria-pressed={settings.age === a.id} onclick={() => updateSettings({ age: a.id })}>
-					<strong>{a.label}</strong>
-					<small>{a.hint}</small>
-				</button>
-			{/each}
-		</div>
-	</section>
 
 	<section>
 		<h2><label for="volume">Volume</label></h2>
@@ -74,29 +57,6 @@
 
 	section {
 		margin-bottom: 28px;
-	}
-
-	.choice {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 12px;
-	}
-
-	.choice button {
-		display: grid;
-		gap: 4px;
-		min-height: 88px;
-		padding: 12px;
-		border: 3px solid #0002;
-		border-radius: 20px;
-		background: #fff;
-		font: inherit;
-		color: inherit;
-	}
-
-	.choice button[aria-pressed='true'] {
-		border-color: var(--accent);
-		background: #ffe3cf;
 	}
 
 	input[type='range'] {

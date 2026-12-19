@@ -1,31 +1,28 @@
 <script lang="ts">
 	import { play } from '../audio/engine.ts';
-	import type { Category } from '../core/catalog.ts';
+	import { sounds } from '../core/catalog.ts';
 	import { burst } from './confetti.ts';
 	import HomeButton from './HomeButton.svelte';
+	import { popIn, squash } from './motion.ts';
 	import { buzz } from './state.svelte.ts';
 
-	let { category }: { category: Category } = $props();
-	let bouncing: Record<string, number> = $state({});
+	const COLORS = ['#ef476f', '#ffd166', '#06d6a0', '#118ab2', '#9b5de5', '#ff8a3d'];
 
-	function tap(id: string) {
+	function tap(e: MouseEvent, id: string) {
 		void play(id);
 		buzz();
 		burst();
-		// Changing the key restarts the bounce animation on every tap.
-		bouncing[id] = (bouncing[id] ?? 0) + 1;
+		squash(e.currentTarget as Element);
 	}
 </script>
 
 <HomeButton />
-<main style:--tile={category.color}>
-	<h1>{category.label}</h1>
-	<div class="grid">
-		{#each category.sounds as s (s.id)}
-			<button aria-label={s.label} onclick={() => tap(s.id)}>
-				{#key bouncing[s.id]}
-					<span class:bounce={bouncing[s.id]} aria-hidden="true">{s.emoji}</span>
-				{/key}
+<main>
+	<h1>Sounds</h1>
+	<div class="grid" use:popIn>
+		{#each sounds as s, i (s.id)}
+			<button aria-label={s.label} style:--tile={COLORS[i % COLORS.length]} onclick={(e) => tap(e, s.id)}>
+				<span aria-hidden="true">{s.emoji}</span>
 			</button>
 		{/each}
 	</div>
@@ -33,7 +30,7 @@
 
 <style>
 	main {
-		max-width: 960px;
+		max-width: 1000px;
 		margin: 0 auto;
 		padding: max(16px, env(safe-area-inset-top)) 16px 32px;
 	}
@@ -47,8 +44,8 @@
 
 	.grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(40vw, 140px), 1fr));
-		gap: 16px;
+		grid-template-columns: repeat(auto-fill, minmax(min(28vw, 130px), 1fr));
+		gap: 14px;
 	}
 
 	button {
@@ -57,37 +54,13 @@
 		border-radius: 28px;
 		background: var(--tile);
 		box-shadow: 0 6px 0 #0003;
-		font-size: clamp(56px, 12vw, 80px);
+		font-size: clamp(48px, 11vw, 72px);
 		line-height: 1;
 		cursor: pointer;
 		touch-action: manipulation;
 	}
 
 	button:active {
-		transform: translateY(4px);
 		box-shadow: 0 2px 0 #0003;
-	}
-
-	span {
-		display: inline-block;
-	}
-
-	.bounce {
-		animation: bounce 0.4s ease-out;
-	}
-
-	@keyframes bounce {
-		30% {
-			transform: scale(1.3) rotate(-8deg);
-		}
-		60% {
-			transform: scale(0.9) rotate(5deg);
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.bounce {
-			animation: none;
-		}
 	}
 </style>

@@ -1,14 +1,15 @@
-export type AgeMode = 'little' | 'big';
+export type View = '2d' | '3d';
 
 export interface Settings {
-	age: AgeMode;
 	/** 0 to 1. */
 	volume: number;
 	muted: boolean;
 	haptics: boolean;
+	/** The 2D or 3D choice for each game that has both, by game id. */
+	views: Record<string, View>;
 }
 
-export const DEFAULTS: Settings = { age: 'little', volume: 0.8, muted: false, haptics: true };
+export const DEFAULTS: Settings = { volume: 0.8, muted: false, haptics: true, views: {} };
 
 const KEY = 'busyboard.settings';
 
@@ -20,11 +21,15 @@ export function loadSettings(storage: Pick<Storage, 'getItem'>): Settings {
 	} catch {
 		// Corrupt data: use defaults.
 	}
+	const views: Record<string, View> = {};
+	if (raw.views && typeof raw.views === 'object') {
+		for (const [game, view] of Object.entries(raw.views)) if (view === '2d' || view === '3d') views[game] = view;
+	}
 	return {
-		age: raw.age === 'big' ? 'big' : 'little',
 		volume: typeof raw.volume === 'number' ? Math.min(1, Math.max(0, raw.volume)) : DEFAULTS.volume,
 		muted: typeof raw.muted === 'boolean' ? raw.muted : DEFAULTS.muted,
-		haptics: typeof raw.haptics === 'boolean' ? raw.haptics : DEFAULTS.haptics
+		haptics: typeof raw.haptics === 'boolean' ? raw.haptics : DEFAULTS.haptics,
+		views
 	};
 }
 

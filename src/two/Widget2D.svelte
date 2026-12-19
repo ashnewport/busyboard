@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { ABACUS_BEADS, type WidgetDef } from '../core/board.ts';
 
-	let { def, state, emoji = '' }: { def: WidgetDef; state: number; emoji?: string } = $props();
+	let { def, state }: { def: WidgetDef; state: number } = $props();
 
 	const c = $derived(def.color);
 	const on = $derived(state % 2 === 1);
@@ -85,7 +85,7 @@
 		<rect x="95" y="128" width="10" height="24" rx="4" fill="#2b2140" />
 	{:else if def.kind === 'door'}
 		<rect x="40" y="24" width="120" height="156" rx="10" fill="#2b2140" />
-		<text x="100" y="126" font-size="72" text-anchor="middle">{emoji}</text>
+		<text x="100" y="126" font-size="72" text-anchor="middle">{def.reveal?.emoji}</text>
 		<g class="move door" style:transform="scaleX({on ? 0.12 : 1})" style:transform-origin="40px 0" style:transform-box="view-box">
 			<rect x="40" y="24" width="120" height="156" rx="10" fill={c} stroke="#0002" stroke-width="3" />
 			<rect x="56" y="42" width="88" height="52" rx="6" fill="#fff3" />

@@ -1,13 +1,10 @@
 <script lang="ts">
 	import { setVolume, unlock } from '../audio/engine.ts';
-	import { findCategory } from '../core/catalog.ts';
 	import Board from './Board.svelte';
 	import Home from './Home.svelte';
 	import SettingsPage from './SettingsPage.svelte';
 	import Soundboard from './Soundboard.svelte';
 	import { route, settings } from './state.svelte.ts';
-
-	const category = $derived(findCategory(route.path));
 
 	// Audio may only start after a user gesture, so start it on the first touch anywhere.
 	function firstGesture() {
@@ -20,8 +17,8 @@
 
 {#if route.path === 'board'}
 	<Board />
-{:else if category}
-	<Soundboard {category} />
+{:else if route.path === 'sounds'}
+	<Soundboard />
 {:else if route.path === 'settings'}
 	<SettingsPage />
 {:else}

@@ -28,7 +28,7 @@ export interface Board3D {
 /** Builds the 3D board in `container`. Throws if WebGL is unavailable. */
 export function createBoard3D(
 	container: HTMLElement,
-	opts: { emojiOf: (id?: string) => string | undefined; onPress: (def: WidgetDef) => void }
+	opts: { onPress: (def: WidgetDef) => void }
 ): Board3D {
 	const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 	renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -61,18 +61,20 @@ export function createBoard3D(
 	}
 
 	const models = new Map<string, Model>();
+	const current = new Map(board.map((def) => [def.id, 0]));
 	const hits: THREE.Object3D[] = [];
 	board.forEach((def, i) => {
-		const model = createModel(def, opts.emojiOf(def.animal));
+		const model = createModel(def);
 		const col = i % COLS;
 		const row = Math.floor(i / COLS);
 		model.group.position.set((col - (COLS - 1) / 2) * CELL, ((COLS - 1) / 2 - row) * CELL, 0);
 		model.group.userData.def = def;
-		// An invisible square over the whole cell makes every widget easy to hit.
+		// An invisible square on the board's surface under each widget makes the whole cell easy to hit.
+		// It sits flat on the board, so it lines up with its widget from every angle.
 		const pad = new THREE.Mesh(new THREE.PlaneGeometry(CELL * 0.95, CELL * 0.95), new THREE.MeshBasicMaterial({ visible: false }));
-		pad.position.z = 0.3;
+		pad.position.z = 0.005;
 		model.group.add(pad);
-		hits.push(pad);
+		hits.push(model.group);
 		models.set(def.id, model);
 		scene.add(model.group);
 	});
@@ -112,7 +114,10 @@ export function createBoard3D(
 		const rect = canvas.getBoundingClientRect();
 		const ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
 		raycaster.setFromCamera(ndc, camera);
-		return raycaster.intersectObjects(hits, false)[0]?.object.parent?.userData.def;
+		// The nearest hit is either a part of a widget or its pad; walk up to the widget it belongs to.
+		let object: THREE.Object3D | null = raycaster.intersectObjects(hits, true)[0]?.object ?? null;
+		while (object && !object.userData.def) object = object.parent;
+		return object?.userData.def;
 	}
 
 	function down(e: PointerEvent) {
@@ -159,7 +164,12 @@ export function createBoard3D(
 	});
 
 	return {
-		set: (id, state) => models.get(id)?.set(state),
+		set(id, state) {
+			// Only real changes reach a widget: some (the spinner, the bell) react to every update.
+			if (current.get(id) === state) return;
+			current.set(id, state);
+			models.get(id)?.set(state);
+		},
 		dispose() {
 			renderer.setAnimationLoop(null);
 			observer.disconnect();

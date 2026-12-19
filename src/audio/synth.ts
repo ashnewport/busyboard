@@ -100,3 +100,32 @@ export function repeat(times: number, gap: number, play: (at: number, i: number)
 	for (let i = 0; i < times; i++) end = Math.max(end, play(i * gap, i));
 	return end;
 }
+
+const strings = new Map<string, AudioBuffer>();
+
+/** A plucked string (Karplus-Strong), rendered once per pitch and cached. */
+export function pluck(o: Out, opts: { f: number; at?: number; dur?: number; vol?: number }): number {
+	const { f, at = 0, dur = 1.6, vol = 0.5 } = opts;
+	const rate = o.ac.sampleRate;
+	const key = `${f}|${rate}|${dur}`;
+	if (!strings.has(key)) {
+		const buffer = o.ac.createBuffer(1, Math.floor(rate * dur), rate);
+		const d = buffer.getChannelData(0);
+		const period = Math.round(rate / f);
+		for (let i = 0; i < period; i++) d[i] = Math.random() * 2 - 1;
+		for (let i = period; i < d.length; i++) d[i] = 0.497 * (d[i - period] + d[i - period + 1]);
+		strings.set(key, buffer);
+	}
+	const src = o.ac.createBufferSource();
+	src.buffer = strings.get(key)!;
+	const g = o.ac.createGain();
+	g.gain.value = vol;
+	src.connect(g).connect(o.out);
+	src.start(o.t + at);
+	return at + dur;
+}
+
+/** A struck tone from several partials, each a multiple of `f` with its own level and decay. */
+export function strike(o: Out, f: number, partials: [ratio: number, vol: number, dur: number][], at = 0): number {
+	return Math.max(...partials.map(([ratio, vol, dur]) => tone(o, { f: f * ratio, at, dur, attack: 0.002, vol })));
+}

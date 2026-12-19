@@ -15,9 +15,9 @@ test('defaults when storage is corrupt', () => {
 	expect(loadSettings(memory('null'))).toEqual(DEFAULTS);
 });
 
-test('round-trips and clamps values', () => {
+test('round-trips and cleans values', () => {
 	const store = memory();
-	saveSettings(store, { age: 'big', volume: 0.3, muted: true, haptics: false });
-	expect(loadSettings(store)).toEqual({ age: 'big', volume: 0.3, muted: true, haptics: false });
-	expect(loadSettings(memory('{"volume":7,"age":"huge"}'))).toMatchObject({ volume: 1, age: 'little' });
+	saveSettings(store, { volume: 0.3, muted: true, haptics: false, views: { board: '3d' } });
+	expect(loadSettings(store)).toEqual({ volume: 0.3, muted: true, haptics: false, views: { board: '3d' } });
+	expect(loadSettings(memory('{"volume":7,"views":{"board":"4d","sorter":"2d"}}'))).toMatchObject({ volume: 1, views: { sorter: '2d' } });
 });

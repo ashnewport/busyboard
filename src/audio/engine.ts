@@ -22,11 +22,31 @@ let master: GainNode;
 const voices: Voice[] = [];
 const buffers = new Map<string, Promise<AudioBuffer | undefined>>();
 
+/** A room-like impulse response: stereo noise that dies away. */
+function impulse(ctx: BaseAudioContext, seconds: number): AudioBuffer {
+	const buffer = ctx.createBuffer(2, ctx.sampleRate * seconds, ctx.sampleRate);
+	for (let c = 0; c < 2; c++) {
+		const d = buffer.getChannelData(c);
+		for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+	}
+	return buffer;
+}
+
 function context(): AudioContext {
 	if (!ac) {
 		ac = new AudioContext();
 		master = ac.createGain();
-		master.connect(ac.destination);
+		// A gentle compressor keeps loud sounds in check; a little reverb makes synth sound less dry.
+		const compressor = ac.createDynamicsCompressor();
+		compressor.threshold.value = -18;
+		compressor.ratio.value = 4;
+		compressor.connect(ac.destination);
+		const reverb = ac.createConvolver();
+		reverb.buffer = impulse(ac, 1.4);
+		const wet = ac.createGain();
+		wet.gain.value = 0.18;
+		master.connect(compressor);
+		master.connect(reverb).connect(wet).connect(compressor);
 	}
 	// Browsers start audio suspended until a user gesture.
 	if (ac.state === 'suspended') void ac.resume();

@@ -16,9 +16,9 @@ test('every widget makes a sound that exists, from any state', () => {
 	}
 });
 
-test('doors play their animal when opened', () => {
-	const door = board.find((w) => w.id === 'door-cow')!;
-	expect(tap(door, 0)).toEqual({ state: 1, sound: 'cow' });
+test('doors play their surprise when opened', () => {
+	const door = board.find((w) => w.id === 'door-star')!;
+	expect(tap(door, 0)).toEqual({ state: 1, sound: 'sparkle' });
 	expect(tap(door, 1)).toEqual({ state: 0, sound: 'door-close' });
 });
 

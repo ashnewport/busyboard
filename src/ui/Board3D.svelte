@@ -5,12 +5,10 @@
 
 	let {
 		states,
-		emojiOf,
 		onpress,
 		onfail
 	}: {
 		states: Record<string, number>;
-		emojiOf: (id?: string) => string | undefined;
 		onpress: (def: WidgetDef) => void;
 		onfail: () => void;
 	} = $props();
@@ -24,7 +22,7 @@
 		import('../three/board3d.ts')
 			.then(({ createBoard3D }) => {
 				if (disposed) return;
-				view = createBoard3D(container, { emojiOf, onPress: onpress });
+				view = createBoard3D(container, { onPress: onpress });
 			})
 			.catch(onfail);
 		return () => {
