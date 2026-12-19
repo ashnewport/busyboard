@@ -3,6 +3,7 @@
 	import Board from './Board.svelte';
 	import Colouring from './Colouring.svelte';
 	import Home from './Home.svelte';
+	import Jigsaw from './Jigsaw.svelte';
 	import SettingsPage from './SettingsPage.svelte';
 	import Soundboard from './Soundboard.svelte';
 	import { route, settings } from './state.svelte.ts';
@@ -20,6 +21,8 @@
 	<Board />
 {:else if route.path === 'colour' || route.path.startsWith('colour/')}
 	<Colouring />
+{:else if route.path === 'jigsaw' || route.path.startsWith('jigsaw/')}
+	<Jigsaw />
 {:else if route.path === 'sounds'}
 	<Soundboard />
 {:else if route.path === 'settings'}

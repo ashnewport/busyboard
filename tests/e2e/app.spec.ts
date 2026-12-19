@@ -122,3 +122,38 @@ test('every region of every colouring picture can be tapped, and finishing one i
 	await expect(page.locator('.canvas path[fill="#ffffff"]')).toHaveCount(0);
 	expect(errors).toEqual([]);
 });
+
+test('a jigsaw can be solved by dragging every piece home', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('pageerror', (e) => errors.push(e.message));
+
+	await page.goto('/#/jigsaw');
+	await page.getByRole('link', { name: 'Rocket' }).click();
+	await page.getByRole('button', { name: '9 pieces' }).click();
+	await expect(page.locator('svg.piece')).toHaveCount(9);
+	for (let round = 0; round < 30 && (await page.locator('svg.piece:not(.placed)').count()) > 0; round++) {
+		// Pick a loose piece whose centre is not covered by another piece, and drag it home.
+		const move = await page.evaluate(() => {
+			const ghost = document.querySelector('svg.ghost')!.getBoundingClientRect();
+			const n = Math.round(Math.sqrt(document.querySelectorAll('svg.piece').length));
+			const cell = ghost.width / n;
+			for (const [i, svg] of [...document.querySelectorAll('svg.piece')].entries()) {
+				if (svg.classList.contains('placed')) continue;
+				const r = svg.getBoundingClientRect();
+				const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
+				if (!svg.contains(document.elementFromPoint(x, y))) continue;
+				const [col, row] = svg.getAttribute('viewBox')!.split(' ').map(Number).map((v) => Math.round(v + 0.3));
+				return { from: [x, y], to: [ghost.left + (col + 0.5) * cell, ghost.top + (row + 0.5) * cell], i };
+			}
+			return null;
+		});
+		if (!move) break;
+		await page.mouse.move(move.from[0], move.from[1]);
+		await page.mouse.down();
+		await page.mouse.move(move.to[0], move.to[1], { steps: 6 });
+		await page.mouse.up();
+		await page.waitForTimeout(300);
+	}
+	await expect(page.locator('svg.piece.placed')).toHaveCount(9);
+	expect(errors).toEqual([]);
+});

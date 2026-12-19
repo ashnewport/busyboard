@@ -11,6 +11,8 @@ export interface Picture {
 	label: string;
 	emoji: string;
 	regions: Region[];
+	/** A finished colouring, used for the jigsaw. */
+	colours: Record<string, string>;
 }
 
 const rect = (x: number, y: number, w: number, h: number, r = 0) =>
@@ -50,7 +52,8 @@ export const pictures: Picture[] = [
 			{ id: 'window-right', d: rect(230, 200, 40, 40, 4) },
 			{ id: 'trunk', d: rect(330, 230, 20, 80) },
 			{ id: 'leaves', d: circle(340, 215, 38) }
-		]
+		],
+		colours: { sky: '#8ecae6', sun: '#ffd166', ground: '#06d6a0', chimney: '#9c6644', wall: '#ff8fab', roof: '#ef476f', door: '#9c6644', 'window-left': '#ffd166', 'window-right': '#ffd166', trunk: '#9c6644', leaves: '#06d6a0' }
 	},
 	{
 		id: 'fish',
@@ -70,7 +73,8 @@ export const pictures: Picture[] = [
 			{ id: 'bubble-1', d: circle(335, 110, 14) },
 			{ id: 'bubble-2', d: circle(355, 70, 10) },
 			{ id: 'bubble-3', d: circle(330, 40, 8) }
-		]
+		],
+		colours: { water: '#118ab2', sand: '#ffd166', seaweed: '#06d6a0', tail: '#ff8a3d', 'top-fin': '#ff8a3d', body: '#ffd166', stripe: '#ef476f', 'side-fin': '#ff8a3d', eye: '#ffffff', pupil: '#2b2140', 'bubble-1': '#8ecae6', 'bubble-2': '#8ecae6', 'bubble-3': '#8ecae6' }
 	},
 	{
 		id: 'flower',
@@ -85,7 +89,8 @@ export const pictures: Picture[] = [
 			{ id: 'rim', d: rect(130, 285, 140, 25, 6) },
 			...petals,
 			{ id: 'centre', d: circle(200, 140, 28) }
-		]
+		],
+		colours: { background: '#fff3b0', stem: '#06d6a0', 'leaf-left': '#06d6a0', 'leaf-right': '#06d6a0', pot: '#ff8a3d', rim: '#9c6644', 'petal-1': '#ff8fab', 'petal-2': '#9b5de5', 'petal-3': '#ff8fab', 'petal-4': '#9b5de5', 'petal-5': '#ff8fab', 'petal-6': '#9b5de5', centre: '#ffd166' }
 	},
 	{
 		id: 'car',
@@ -105,7 +110,8 @@ export const pictures: Picture[] = [
 			{ id: 'wheel-right', d: circle(275, 268, 34) },
 			{ id: 'hub-left', d: circle(125, 268, 13) },
 			{ id: 'hub-right', d: circle(275, 268, 13) }
-		]
+		],
+		colours: { sky: '#8ecae6', cloud: '#ffffff', road: '#495057', lines: '#ffd166', cabin: '#ef476f', body: '#ef476f', 'window-left': '#cdeefd', 'window-right': '#cdeefd', light: '#ffd166', 'wheel-left': '#2b2140', 'wheel-right': '#2b2140', 'hub-left': '#adb5bd', 'hub-right': '#adb5bd' }
 	},
 	{
 		id: 'rocket',
@@ -124,7 +130,8 @@ export const pictures: Picture[] = [
 			{ id: 'body', d: rect(160, 150, 80, 145) },
 			{ id: 'nose', d: 'M160 150Q200 40 240 150Z' },
 			{ id: 'window', d: circle(200, 195, 22) }
-		]
+		],
+		colours: { space: '#2b2140', 'star-1': '#ffd166', 'star-2': '#ffd166', 'star-3': '#ffd166', planet: '#9b5de5', ring: '#ff8fab', flame: '#ff8a3d', 'fin-left': '#ef476f', 'fin-right': '#ef476f', body: '#ffffff', nose: '#ef476f', window: '#8ecae6' }
 	}
 ];
 
