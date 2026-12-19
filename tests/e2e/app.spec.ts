@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 test('every sound plays without errors', async ({ page }) => {
 	const errors: string[] = [];
@@ -37,9 +37,10 @@ test('every busy board widget responds without errors', async ({ page }) => {
 	await page.getByRole('link', { name: 'Busy Board' }).click();
 	const widgets = page.locator('.board button');
 	await expect(widgets).toHaveCount(16);
+	// Keyboard clicks work every widget, whatever its gesture.
 	for (const widget of await widgets.all()) {
-		await widget.click();
-		await widget.click();
+		await widget.press('Enter');
+		await widget.press('Enter');
 	}
 	expect(errors).toEqual([]);
 });
@@ -63,10 +64,24 @@ test('the 3D view is remembered, and its widgets respond', async ({ page }) => {
 	expect(errors).toEqual([]);
 });
 
-test('turning everything on starts a confetti party', async ({ page }) => {
+/** Works a 2D widget the way it wants: a slide, a long press or a tap. */
+async function work(page: Page, name: string, how: 'tap' | 'x' | 'y' | 'hold' = 'tap') {
+	const box = (await page.getByRole('button', { name, exact: true }).boundingBox())!;
+	const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+	await page.mouse.move(x, y);
+	await page.mouse.down();
+	if (how === 'x' || how === 'y') await page.mouse.move(x + (how === 'x' ? 60 : 0), y + (how === 'y' ? 60 : 0), { steps: 5 });
+	if (how === 'hold') await page.waitForTimeout(600);
+	await page.mouse.up();
+}
+
+test('turning everything on starts a confetti party, and slides and long presses are needed', async ({ page }) => {
 	await page.goto('/#/board');
-	const toggles = ['Light switch', 'Blue door', 'Sliding bolt', 'Zip', 'Padlock', 'Buckle', 'Toggle switch', 'Latch', 'Red door', 'Velcro strap'];
-	for (const name of toggles) await page.getByRole('button', { name }).click();
+	// A tap does nothing to widgets worked by slide or long press.
+	await work(page, 'Light switch');
+	await work(page, 'Blue door');
+	const toggles = { 'Light switch': 'y', 'Blue door': 'hold', 'Sliding bolt': 'x', Zip: 'y', Padlock: 'tap', Buckle: 'tap', 'Toggle switch': 'y', Latch: 'tap', 'Red door': 'hold', 'Velcro strap': 'tap' } as const;
+	for (const [name, how] of Object.entries(toggles)) await work(page, name, how);
 	await expect(page.locator('body > canvas')).toHaveCount(1);
 	await page.getByRole('button', { name: 'Shoe laces' }).click();
 });

@@ -1,18 +1,20 @@
 <script lang="ts">
 	import { play } from '../audio/engine.ts';
-	import { board, surprise, tap, type WidgetDef } from '../core/board.ts';
+	import { ALSO_DRAG, board, GESTURE, surprise, tap, type WidgetDef } from '../core/board.ts';
 	import Widget2D from '../two/Widget2D.svelte';
 	import Board3D from './Board3D.svelte';
 	import { boards3d } from './boards.ts';
 	import { burst, party } from './confetti.ts';
 	import HomeButton from './HomeButton.svelte';
 	import { popIn, squash } from './motion.ts';
+	import { pressable } from './pressable.ts';
 	import { buzz, viewOf } from './state.svelte.ts';
 	import ViewToggle from './ViewToggle.svelte';
 
 	const states: Record<string, number> = $state(Object.fromEntries(board.map((w) => [w.id, 0])));
 	let webglFailed = $state(false);
 	let which = $state('classic');
+	const widgets: Record<string, HTMLElement> = {};
 
 	function press(def: WidgetDef, el?: Element) {
 		const before = { ...states };
@@ -47,8 +49,12 @@
 	<main>
 		<div class="board" use:popIn>
 			{#each board as def (def.id)}
-				<button aria-label={def.label} onclick={(e) => press(def, e.currentTarget.firstElementChild!)}>
-					<Widget2D {def} state={states[def.id]} />
+				<button
+					aria-label={def.label}
+					class:hold={GESTURE[def.kind] === 'hold'}
+					use:pressable={{ kind: GESTURE[def.kind] ?? 'tap', alsoDrag: ALSO_DRAG[def.kind], fire: () => press(def, widgets[def.id]) }}
+				>
+					<div class="widget" bind:this={widgets[def.id]}><Widget2D {def} state={states[def.id]} /></div>
 				</button>
 			{/each}
 		</div>
@@ -81,11 +87,25 @@
 		border-radius: 22px;
 		background: #fff5;
 		cursor: pointer;
-		touch-action: manipulation;
 	}
 
 	button:active {
 		background: #fff8;
+	}
+
+	.widget {
+		width: 100%;
+		height: 100%;
+	}
+
+	/* A long press squeezes the widget slowly, so the wait shows. */
+	.hold .widget {
+		transition: scale 0.1s;
+	}
+
+	.hold:global(.holding) .widget {
+		scale: 0.85;
+		transition: scale 0.45s ease-in;
 	}
 
 	.picker {

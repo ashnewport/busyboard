@@ -28,6 +28,26 @@ export interface WidgetDef {
 
 export const ABACUS_BEADS = 5;
 
+/**
+ * How a widget is worked, when a tap will not do: a slide along x or y, a drag round, or a long
+ * press. Widgets not listed take a tap, and some of those also take a drag (`ALSO_DRAG`).
+ */
+export type Gesture = 'x' | 'y' | 'any' | 'hold';
+export const GESTURE: Partial<Record<WidgetKind, Gesture>> = {
+	switch: 'y',
+	toggle: 'y',
+	bolt: 'x',
+	zip: 'y',
+	door: 'hold'
+};
+export const ALSO_DRAG: Partial<Record<WidgetKind, 'x' | 'y' | 'any'>> = {
+	buckle: 'x',
+	abacus: 'x',
+	velcro: 'y',
+	spinner: 'any',
+	gears: 'any'
+};
+
 export const board: WidgetDef[] = [
 	{ id: 'switch', kind: 'switch', label: 'Light switch', color: '#ffd166' },
 	{ id: 'button', kind: 'button', label: 'Big red button', color: '#ef476f' },

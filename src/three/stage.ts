@@ -1,14 +1,17 @@
-// The shared 3D stage: renderer, camera, lights, the wooden board, tilt controls and pointer handling.
+// The shared 3D stage: renderer, a fixed camera, lights, the wooden board and pointer handling.
 // Boards add their parts to `root`, whose front face is z = 0, and register what can be tapped.
 import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { track, type GestureKind, type Tracker } from '../core/gesture.ts';
 import { mat } from './parts.ts';
 
 export const BOARD_SIZE = 4.7;
 
 export interface Handlers {
+	/** Called when the thing is worked. */
 	tap: () => void;
-	/** Also counts a drag in this direction as a tap. */
+	/** How it is worked: a tap (the default), a slide, a drag round or a long press. */
+	gesture?: GestureKind;
+	/** For a tap: a drag this way counts too. */
 	drag?: 'x' | 'y' | 'any';
 }
 
@@ -20,9 +23,6 @@ export interface Stage {
 	onFrame(fn: (dt: number, t: number) => void): void;
 	dispose(): void;
 }
-
-const DRAG_PX = 30;
-const TAP_PX = 10;
 
 /** Builds the stage in `container`. Throws if WebGL is unavailable. */
 export function createStage(container: HTMLElement): Stage {
@@ -58,40 +58,29 @@ export function createStage(container: HTMLElement): Stage {
 	const root = new THREE.Group();
 	scene.add(root);
 
-	const controls = new OrbitControls(camera, canvas);
-	Object.assign(controls, {
-		enableZoom: false,
-		enablePan: false,
-		enableDamping: true,
-		minAzimuthAngle: -0.5,
-		maxAzimuthAngle: 0.5,
-		minPolarAngle: Math.PI / 2 - 0.45,
-		maxPolarAngle: Math.PI / 2 + 0.3
-	});
-	// Aim a little below the centre, so the board sits clear of the board picker at the bottom.
-	controls.target.set(0, -0.2, 0);
+	// A fixed view from a little below, aimed under the centre so the board clears the picker.
+	const target = new THREE.Vector3(0, -0.2, 0);
+	const direction = new THREE.Vector3(0, -0.35, 1).normalize();
 
 	function fit() {
 		const { clientWidth: w, clientHeight: h } = container;
 		renderer.setSize(w, h);
 		camera.aspect = w / h;
 		const fov = THREE.MathUtils.degToRad(camera.fov);
-		// Leave room for the tilt on wide screens; portrait phones need every pixel.
-		const margin = camera.aspect < 1 ? 1.04 : 1.15;
+		const margin = camera.aspect < 1 ? 1.04 : 1.18;
 		const distance = ((BOARD_SIZE / 2) * margin) / Math.tan(fov / 2) / Math.min(1, camera.aspect);
-		const offset = camera.position.clone().sub(controls.target).setLength(distance);
-		camera.position.copy(controls.target).add(offset);
+		camera.position.copy(direction).multiplyScalar(distance).add(target);
+		camera.lookAt(target);
 		camera.updateProjectionMatrix();
 	}
-	camera.position.set(0, -0.6, 1).normalize().add(controls.target);
 	fit();
 	const observer = new ResizeObserver(fit);
 	observer.observe(container);
 
-	// Pointer handling: a press on something interactive taps or drags it; anywhere else tilts the board.
+	// Pointer handling: a press on something interactive starts a gesture on it.
 	const targets: THREE.Object3D[] = [];
 	const raycaster = new THREE.Raycaster();
-	let gesture: { handlers: Handlers; x: number; y: number; done: boolean } | undefined;
+	let gesture: Tracker | undefined;
 
 	function handlersAt(e: PointerEvent): Handlers | undefined {
 		const rect = canvas.getBoundingClientRect();
@@ -105,35 +94,20 @@ export function createStage(container: HTMLElement): Stage {
 
 	function down(e: PointerEvent) {
 		const handlers = handlersAt(e);
-		if (!handlers) return;
-		controls.enabled = false;
-		gesture = { handlers, x: e.clientX, y: e.clientY, done: false };
+		if (!handlers || gesture) return;
+		gesture = track(e.clientX, e.clientY, handlers.gesture ?? 'tap', handlers.tap, handlers.drag);
 		canvas.setPointerCapture(e.pointerId);
 	}
 
-	function move(e: PointerEvent) {
-		if (!gesture || gesture.done) return;
-		const axis = gesture.handlers.drag;
-		const dx = Math.abs(e.clientX - gesture.x);
-		const dy = Math.abs(e.clientY - gesture.y);
-		const distance = axis === 'x' ? dx : axis === 'y' ? dy : Math.hypot(dx, dy);
-		if (axis && distance > DRAG_PX) {
-			gesture.done = true;
-			gesture.handlers.tap();
-		}
-	}
-
 	function up(e: PointerEvent) {
-		if (gesture && !gesture.done && Math.hypot(e.clientX - gesture.x, e.clientY - gesture.y) < TAP_PX) gesture.handlers.tap();
+		gesture?.up(e.clientX, e.clientY);
 		gesture = undefined;
-		controls.enabled = true;
 	}
 
-	// Capture phase, so a press on something interactive turns the orbit controls off before they see it.
-	canvas.addEventListener('pointerdown', down, { capture: true });
-	canvas.addEventListener('pointermove', move);
+	canvas.addEventListener('pointerdown', down);
+	canvas.addEventListener('pointermove', (e) => gesture?.move(e.clientX, e.clientY));
 	canvas.addEventListener('pointerup', up);
-	canvas.addEventListener('pointercancel', up);
+	canvas.addEventListener('pointercancel', () => (gesture?.cancel(), (gesture = undefined)));
 
 	const frames: ((dt: number, t: number) => void)[] = [];
 	const timer = new THREE.Timer();
@@ -141,7 +115,6 @@ export function createStage(container: HTMLElement): Stage {
 		timer.update();
 		const dt = Math.min(timer.getDelta(), 0.1);
 		for (const fn of frames) fn(dt, timer.getElapsed());
-		controls.update();
 		renderer.render(scene, camera);
 	});
 
@@ -155,7 +128,6 @@ export function createStage(container: HTMLElement): Stage {
 		dispose() {
 			renderer.setAnimationLoop(null);
 			observer.disconnect();
-			controls.dispose();
 			renderer.dispose();
 			renderer.forceContextLoss();
 			canvas.remove();

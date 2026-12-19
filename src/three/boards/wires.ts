@@ -131,7 +131,7 @@ export function build({ stage, sound, celebrate }: BoardContext): BoardContent {
 		hit.position.set(-1.75, c.y, 0.005);
 		root.add(hit);
 		stage.interactive(hit, {
-			drag: 'y',
+			gesture: 'y',
 			tap: () => {
 				on[i] = !on[i];
 				sound('click');
@@ -164,7 +164,7 @@ export function build({ stage, sound, celebrate }: BoardContext): BoardContent {
 			}
 		});
 		// Tapping the device works too.
-		stage.interactive(c.device.group, hit.userData.handlers);
+		stage.interactive(c.device.group, { tap: hit.userData.handlers.tap });
 	});
 
 	stage.onFrame((dt) => circuits.forEach((c) => c.device.update(dt)));

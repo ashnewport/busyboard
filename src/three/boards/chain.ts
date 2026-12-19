@@ -40,7 +40,7 @@ export function build({ stage, sound, celebrate }: BoardContext): BoardContent {
 	crankPad.position.set(train[0].x, Y, 0.005);
 	root.add(crankPad);
 	stage.interactive(crankPad, {
-		drag: 'any',
+		gesture: 'any',
 		tap: () => {
 			sound('ratchet');
 			gsap.to(turn, { angle: turn.angle + Math.PI, duration: 1.2, ease: 'power2.out', overwrite: true, onComplete: () => sound('whirr') });
@@ -68,7 +68,7 @@ export function build({ stage, sound, celebrate }: BoardContext): BoardContent {
 	leverPad.position.set(-1.6, 0.45, 0.005);
 	root.add(leverPad);
 	stage.interactive(leverPad, {
-		drag: 'y',
+		gesture: 'y',
 		tap: () => {
 			if (rolling) return;
 			rolling = true;
