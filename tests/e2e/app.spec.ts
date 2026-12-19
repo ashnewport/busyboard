@@ -388,3 +388,21 @@ test('Dino Jets ends after three bumps, and Play again restarts with full hearts
 	await expect(page.getByRole('heading', { name: 'Great flying!' })).toHaveCount(0);
 	expect(errors).toEqual([]);
 });
+
+test('Dino Jets drops power-ups and brings in the boss at 30 points', async ({ page }) => {
+	test.setTimeout(120_000);
+	const errors: string[] = [];
+	page.on('pageerror', (e) => errors.push(e.message));
+	// Every dinosaur is a pterodactyl on the same line, and every one drops a power-up.
+	await page.addInitScript(() => (Math.random = () => 0.1));
+	await page.goto('/#/jets');
+	const u = 54;
+	const ground = 720 - u * 1.2;
+	await page.mouse.move(300, u * 1.8 + 0.1 * (ground - u * 3.2));
+	await expect(page.getByLabel('Triple shot on')).toBeVisible({ timeout: 20_000 });
+	const boss = page.getByRole('meter', { name: 'Boss health' });
+	await expect(boss).toBeVisible({ timeout: 90_000 });
+	await page.mouse.move(300, ground - u * 1.6);
+	await expect.poll(async () => Number(await boss.getAttribute('aria-valuenow')), { timeout: 15_000 }).toBeLessThan(30);
+	expect(errors).toEqual([]);
+});
