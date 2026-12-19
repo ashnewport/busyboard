@@ -4,6 +4,7 @@
 	import Colouring from './Colouring.svelte';
 	import Home from './Home.svelte';
 	import Jigsaw from './Jigsaw.svelte';
+	import Paints from './Paints.svelte';
 	import SettingsPage from './SettingsPage.svelte';
 	import Soundboard from './Soundboard.svelte';
 	import { route, settings } from './state.svelte.ts';
@@ -16,6 +17,8 @@
 </script>
 
 <svelte:window onpointerdown={firstGesture} oncontextmenu={(e) => e.preventDefault()} />
+
+<Paints />
 
 {#if route.path === 'board'}
 	<Board />

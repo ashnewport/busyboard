@@ -100,7 +100,7 @@ test('every region of every colouring picture can be tapped, and finishing one i
 		await page.getByRole('link', { name }).click();
 		await page.getByRole('radio', { name: 'Colour #ef476f' }).click();
 		// For each region, find a point where a tap lands on that region and not on one above it.
-		const points = await page.locator('.canvas path').evaluateAll((paths) =>
+		const points = await page.locator('.canvas path.fill').evaluateAll((paths) =>
 			paths.map((path) => {
 				const box = path.getBoundingClientRect();
 				for (let fy = 0.5; fy < 1; fy += 0.05)
@@ -116,11 +116,26 @@ test('every region of every colouring picture can be tapped, and finishing one i
 		);
 		expect(points.every(Boolean), `${name}: every region reachable`).toBe(true);
 		for (const [x, y] of points as number[][]) await page.mouse.click(x, y);
-		await expect(page.locator('.canvas path[fill="#ffffff"]')).toHaveCount(0);
+		await expect(page.locator('.canvas path.fill[fill="#ffffff"]')).toHaveCount(0);
 	}
 	await page.reload();
-	await expect(page.locator('.canvas path[fill="#ffffff"]')).toHaveCount(0);
+	await expect(page.locator('.canvas path.fill[fill="#ffffff"]')).toHaveCount(0);
 	expect(errors).toEqual([]);
+});
+
+test('the brush paints strokes that stay after a reload', async ({ page }) => {
+	await page.goto('/#/colour/house');
+	await page.getByRole('radio', { name: 'Brush big' }).click();
+	await page.getByRole('radio', { name: 'Gold' }).click();
+	const box = (await page.locator('.canvas').boundingBox())!;
+	await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.1);
+	await page.mouse.down();
+	for (let i = 1; i <= 10; i++) await page.mouse.move(box.x + box.width * (0.2 + i * 0.05), box.y + box.height * 0.1);
+	await page.mouse.up();
+	await expect(page.locator('.canvas path.stroke')).toHaveCount(1);
+	await expect(page.locator('.canvas path.stroke')).toHaveAttribute('stroke', 'url(#paint-gold)');
+	await page.reload();
+	await expect(page.locator('.canvas path.stroke')).toHaveCount(1);
 });
 
 test('a jigsaw can be solved by dragging every piece home', async ({ page }) => {

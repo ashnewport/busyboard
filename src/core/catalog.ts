@@ -72,6 +72,7 @@ export const boardSounds: Sound[] = [
 	{ id: 'rip', label: 'Velcro rip', emoji: '🩹', synth: (o) => noise(o, { dur: 0.5, vol: 0.5, filter: { type: 'bandpass', f: 2500, q: 0.7 } }) },
 	{ id: 'pat', label: 'Pat', emoji: '🩹', synth: (o) => noise(o, { dur: 0.1, vol: 1.4, filter: { type: 'lowpass', f: 500 } }) },
 	{ id: 'sparkle', label: 'Sparkle', emoji: '✨', synth: (o) => [1047, 1319, 1568, 2093].reduce((end, f, i) => Math.max(end, bell(o, f, i * 0.07)), 0) },
+	{ id: 'brush', label: 'Brush', emoji: '🖌️', synth: (o) => noise(o, { dur: 0.14, attack: 0.03, vol: 0.6, filter: { type: 'bandpass', f: 1800, to: 1200, q: 1.5 } }) },
 	{ id: 'swoosh', label: 'Swoosh', emoji: '👟', synth: (o) => noise(o, { dur: 0.35, attack: 0.1, vol: 1.2, filter: { type: 'bandpass', f: 500, to: 2500, q: 2 } }) }
 ];
 

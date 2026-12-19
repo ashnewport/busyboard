@@ -132,8 +132,129 @@ export const pictures: Picture[] = [
 			{ id: 'window', d: circle(200, 195, 22) }
 		],
 		colours: { space: '#2b2140', 'star-1': '#ffd166', 'star-2': '#ffd166', 'star-3': '#ffd166', planet: '#9b5de5', ring: '#ff8fab', flame: '#ff8a3d', 'fin-left': '#ef476f', 'fin-right': '#ef476f', body: '#ffffff', nose: '#ef476f', window: '#8ecae6' }
+	},
+	{
+		id: 'dino',
+		label: 'Dinosaur',
+		emoji: '🦕',
+		regions: [
+			{ id: 'sky', d: rect(0, 0, 400, 400) },
+			{ id: 'sun', d: circle(70, 70, 35) },
+			{ id: 'ground', d: 'M0 320Q200 295 400 320V400H0Z' },
+			{ id: 'trunk', d: rect(345, 230, 16, 95) },
+			{ id: 'leaves', d: circle(353, 212, 34) },
+			{ id: 'tail', d: 'M125 262Q45 275 18 228Q75 252 132 232Z' },
+			{ id: 'back-leg', d: rect(140, 255, 34, 75, 10) },
+			{ id: 'front-leg', d: rect(225, 255, 34, 75, 10) },
+			{ id: 'body', d: ellipse(190, 240, 85, 55) },
+			{ id: 'neck', d: 'M238 218Q268 150 268 110L300 110Q306 170 276 238Z' },
+			{ id: 'head', d: ellipse(300, 100, 42, 28) },
+			{ id: 'spots', d: circle(165, 222, 13) + circle(205, 255, 10) + circle(130, 250, 8) },
+			{ id: 'eye', d: circle(314, 92, 7) }
+		],
+		colours: { sky: '#8ecae6', sun: '#ffd166', ground: '#9c6644', trunk: '#9c6644', leaves: '#06d6a0', tail: '#06d6a0', 'back-leg': '#06d6a0', 'front-leg': '#06d6a0', body: '#06d6a0', neck: '#06d6a0', head: '#06d6a0', spots: '#118ab2', eye: '#2b2140' }
+	},
+	{
+		id: 'cat',
+		label: 'Cat',
+		emoji: '🐱',
+		regions: [
+			{ id: 'background', d: rect(0, 0, 400, 400) },
+			{ id: 'body', d: ellipse(200, 385, 150, 105) },
+			{ id: 'ear-left', d: poly([110, 150], [125, 55], [185, 110]) },
+			{ id: 'ear-right', d: poly([290, 150], [275, 55], [215, 110]) },
+			{ id: 'inner-left', d: poly([130, 128], [135, 85], [163, 110]) },
+			{ id: 'inner-right', d: poly([270, 128], [265, 85], [237, 110]) },
+			{ id: 'head', d: ellipse(200, 190, 105, 90) },
+			{ id: 'collar', d: rect(130, 266, 140, 22, 10) },
+			{ id: 'bell', d: circle(200, 296, 14) },
+			{ id: 'eye-left', d: ellipse(160, 175, 18, 22) },
+			{ id: 'eye-right', d: ellipse(240, 175, 18, 22) },
+			{ id: 'pupil-left', d: ellipse(162, 178, 7, 13) },
+			{ id: 'pupil-right', d: ellipse(242, 178, 7, 13) },
+			{ id: 'nose', d: poly([186, 210], [214, 210], [200, 226]) },
+			{ id: 'cheek-left', d: circle(138, 226, 15) },
+			{ id: 'cheek-right', d: circle(262, 226, 15) }
+		],
+		colours: { background: '#fff3b0', body: '#ff8a3d', 'ear-left': '#ff8a3d', 'ear-right': '#ff8a3d', 'inner-left': '#ff8fab', 'inner-right': '#ff8fab', head: '#ff8a3d', collar: '#118ab2', bell: '#ffd166', 'eye-left': '#06d6a0', 'eye-right': '#06d6a0', 'pupil-left': '#2b2140', 'pupil-right': '#2b2140', nose: '#ff8fab', 'cheek-left': '#ff8fab', 'cheek-right': '#ff8fab' }
+	},
+	{
+		id: 'butterfly',
+		label: 'Butterfly',
+		emoji: '🦋',
+		regions: [
+			{ id: 'sky', d: rect(0, 0, 400, 400) },
+			{ id: 'grass', d: 'M0 345Q100 325 200 345T400 345V400H0Z' },
+			{ id: 'wing-top-left', d: 'M195 190Q120 55 58 100Q28 175 195 207Z' },
+			{ id: 'wing-top-right', d: 'M205 190Q280 55 342 100Q372 175 205 207Z' },
+			{ id: 'wing-bottom-left', d: 'M195 212Q88 220 100 292Q142 332 195 232Z' },
+			{ id: 'wing-bottom-right', d: 'M205 212Q312 220 300 292Q258 332 205 232Z' },
+			{ id: 'spot-top-left', d: circle(112, 130, 20) },
+			{ id: 'spot-top-right', d: circle(288, 130, 20) },
+			{ id: 'spot-bottom-left', d: circle(140, 272, 14) },
+			{ id: 'spot-bottom-right', d: circle(260, 272, 14) },
+			{ id: 'antenna-left', d: 'M193 124Q176 82 154 72L161 63Q188 76 201 121Z' },
+			{ id: 'antenna-right', d: 'M207 124Q224 82 246 72L239 63Q212 76 199 121Z' },
+			{ id: 'body', d: ellipse(200, 218, 13, 72) },
+			{ id: 'head', d: circle(200, 135, 17) }
+		],
+		colours: { sky: '#8ecae6', grass: '#06d6a0', 'wing-top-left': '#9b5de5', 'wing-top-right': '#9b5de5', 'wing-bottom-left': '#ff8fab', 'wing-bottom-right': '#ff8fab', 'spot-top-left': '#ffd166', 'spot-top-right': '#ffd166', 'spot-bottom-left': '#ffd166', 'spot-bottom-right': '#ffd166', 'antenna-left': '#2b2140', 'antenna-right': '#2b2140', body: '#2b2140', head: '#2b2140' }
+	},
+	{
+		id: 'castle',
+		label: 'Castle',
+		emoji: '🏰',
+		regions: [
+			{ id: 'sky', d: rect(0, 0, 400, 400) },
+			{ id: 'sun', d: circle(200, 70, 28) },
+			{ id: 'hill', d: 'M0 330Q200 285 400 330V400H0Z' },
+			{ id: 'battlements', d: rect(125, 170, 25, 30) + rect(165, 170, 25, 30) + rect(210, 170, 25, 30) + rect(250, 170, 25, 30) },
+			{ id: 'tower-left', d: rect(60, 140, 80, 200) },
+			{ id: 'tower-right', d: rect(260, 140, 80, 200) },
+			{ id: 'wall', d: rect(140, 190, 120, 150) },
+			{ id: 'flag-left', d: poly([100, 70], [100, 22], [134, 34], [104, 46]) },
+			{ id: 'flag-right', d: poly([300, 70], [300, 22], [334, 34], [304, 46]) },
+			{ id: 'roof-left', d: poly([48, 145], [100, 58], [152, 145]) },
+			{ id: 'roof-right', d: poly([248, 145], [300, 58], [352, 145]) },
+			{ id: 'door', d: 'M170 340V282Q200 245 230 282V340Z' },
+			{ id: 'window-left', d: rect(88, 190, 24, 38, 10) },
+			{ id: 'window-right', d: rect(288, 190, 24, 38, 10) }
+		],
+		colours: { sky: '#8ecae6', sun: '#ffd166', hill: '#06d6a0', battlements: '#adb5bd', 'tower-left': '#adb5bd', 'tower-right': '#adb5bd', wall: '#ced4da', 'flag-left': '#ef476f', 'flag-right': '#ef476f', 'roof-left': '#9b5de5', 'roof-right': '#9b5de5', door: '#9c6644', 'window-left': '#ffd166', 'window-right': '#ffd166' }
+	},
+	{
+		id: 'train',
+		label: 'Train',
+		emoji: '🚂',
+		regions: [
+			{ id: 'sky', d: rect(0, 0, 400, 400) },
+			{ id: 'hills', d: 'M0 262Q100 180 200 250Q300 190 400 250V400H0Z' },
+			{ id: 'track', d: rect(0, 322, 400, 22) },
+			{ id: 'smoke', d: circle(328, 112, 20) + circle(354, 80, 15) + circle(372, 50, 11) },
+			{ id: 'coupling', d: rect(150, 265, 30, 14) },
+			{ id: 'carriage', d: rect(40, 200, 115, 100, 10) },
+			{ id: 'carriage-window', d: rect(62, 220, 70, 40, 6) },
+			{ id: 'chimney', d: rect(296, 172, 26, 50) },
+			{ id: 'chimney-top', d: rect(287, 158, 44, 18, 4) },
+			{ id: 'boiler', d: rect(250, 215, 112, 85, 10) },
+			{ id: 'cab', d: rect(172, 150, 80, 150, 8) },
+			{ id: 'cab-roof', d: rect(160, 134, 104, 22, 6) },
+			{ id: 'cab-window', d: rect(190, 172, 44, 40, 6) },
+			{ id: 'light', d: circle(350, 240, 9) },
+			{ id: 'wheel-1', d: circle(90, 306, 24) },
+			{ id: 'wheel-2', d: circle(212, 300, 30) },
+			{ id: 'wheel-3', d: circle(290, 306, 24) },
+			{ id: 'wheel-4', d: circle(340, 308, 20) }
+		],
+		colours: { sky: '#8ecae6', hills: '#06d6a0', track: '#9c6644', smoke: '#ced4da', coupling: '#495057', carriage: '#118ab2', 'carriage-window': '#cdeefd', chimney: '#2b2140', 'chimney-top': '#2b2140', boiler: '#ef476f', cab: '#ef476f', 'cab-roof': '#2b2140', 'cab-window': '#cdeefd', light: '#ffd166', 'wheel-1': '#2b2140', 'wheel-2': '#2b2140', 'wheel-3': '#2b2140', 'wheel-4': '#2b2140' }
 	}
 ];
+
+/** A plain page to draw on freely. It is not a jigsaw picture. */
+export const blankPage: Picture = { id: 'blank', label: 'Blank page', emoji: '📄', regions: [{ id: 'paper', d: rect(0, 0, 400, 400) }], colours: { paper: '#ffffff' } };
+
+/** Everything that can be coloured: the blank page first, then the pictures. */
+export const colourables: Picture[] = [blankPage, ...pictures];
 
 export const PALETTE = ['#ef476f', '#ff8a3d', '#ffd166', '#06d6a0', '#118ab2', '#8ecae6', '#9b5de5', '#ff8fab', '#9c6644', '#2b2140'];
 export const BLANK = '#ffffff';
