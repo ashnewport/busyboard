@@ -1,5 +1,6 @@
 import type { Component } from 'svelte';
 import type { Toy } from '../core/palette.ts';
+import XyloArt from './art/XyloArt.svelte';
 
 // Every game in one list. Home, the hubs and the router all read it, so a new game is one entry
 // here and its own component. Each game's code loads when it is first opened.
@@ -10,6 +11,8 @@ export interface Game {
 	label: string;
 	/** Emoji art for its tile: the main emoji, then up to two smaller ones around it. */
 	scene: string[];
+	/** Drawn tile art in place of the emoji scene, where no emoji fits. */
+	art?: Component;
 	tone: Toy;
 	load: () => Promise<{ default: Component }>;
 	/** Games shown inside this one's hub page. */
@@ -33,6 +36,14 @@ export const GAMES: Game[] = [
 			{ id: 'catch', label: 'Catch the presents', scene: ['🎁', '🎅', '❄️'], tone: 'coral', load: () => import('./christmas/Catch.svelte') },
 			{ id: 'snowman', label: 'Build a snowman', scene: ['⛄', '🥕', '❄️'], tone: 'sky', load: () => import('./christmas/Snowman.svelte') }
 		]
+	},
+	{
+		id: 'xylophone',
+		label: 'Xylophone',
+		scene: ['🎶'],
+		art: XyloArt,
+		tone: 'ocean',
+		load: () => import('./Xylophone.svelte')
 	},
 	{ id: 'jets', label: 'Dino Jets', scene: ['✈️', '🦖', '💥'], tone: 'blush', load: () => import('./Jets.svelte') }
 ];

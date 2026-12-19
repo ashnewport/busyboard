@@ -16,7 +16,7 @@
 	<TileGrid label="Games" min={150} max={4}>
 		{#each GAMES as g (g.id)}
 			<Tile href="#/{g.id}" label={g.label} tone={g.tone}>
-				{#snippet art()}<Scene emoji={g.scene} />{/snippet}
+				{#snippet art()}{#if g.art}<g.art />{:else}<Scene emoji={g.scene} />{/if}{/snippet}
 			</Tile>
 		{/each}
 	</TileGrid>

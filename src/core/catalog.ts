@@ -1,4 +1,5 @@
 import { noise, pluck, repeat, strike, tone, type Out } from '../audio/synth.ts';
+import { BAR_SOUNDS, BARS } from './xylophone.ts';
 
 export interface Sound {
 	id: string;
@@ -93,5 +94,13 @@ export const boardSounds: Sound[] = [
 	{ id: 'whoosh', label: 'Whoosh', emoji: '💨', synth: (o) => noise(o, { dur: 0.28, attack: 0.08, vol: 0.35, filter: { type: 'bandpass', f: 1400, to: 500, q: 1.2 } }) }
 ];
 
-export const allSounds = [...sounds, ...boardSounds];
+/** One sound per xylophone bar: a bright struck note with a short wooden overtone. */
+export const xyloSounds: Sound[] = BARS.map((f, i) => ({
+	id: BAR_SOUNDS[i],
+	label: 'Xylophone note',
+	emoji: '🎶',
+	synth: (o) => strike(o, f, [[1, 0.5, 0.7], [3, 0.12, 0.12], [6.3, 0.05, 0.05]])
+}));
+
+export const allSounds = [...sounds, ...boardSounds, ...xyloSounds];
 

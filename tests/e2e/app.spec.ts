@@ -431,3 +431,30 @@ test('Dino Jets drops power-ups and brings in the boss at 30 points', async ({ p
 	await expect.poll(async () => Number(await boss.getAttribute('aria-valuenow')), { timeout: 15_000 }).toBeLessThan(30);
 	expect(errors).toEqual([]);
 });
+
+test('the xylophone plays, slides and finishes a play-along song', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('pageerror', (e) => errors.push(e.message));
+	await page.goto('/');
+	await page.getByRole('link', { name: 'Xylophone' }).click();
+	const bars = page.locator('[data-bar]');
+	await expect(bars).toHaveCount(8);
+	// A slide across every bar.
+	const first = (await bars.first().boundingBox())!;
+	const last = (await bars.last().boundingBox())!;
+	await page.mouse.move(first.x + first.width / 2, first.y + first.height / 2);
+	await page.mouse.down();
+	await page.mouse.move(last.x + last.width / 2, last.y + last.height / 2, { steps: 20 });
+	await page.mouse.up();
+	// Up the stairs: each bar in turn glows until it is played.
+	await page.getByRole('button', { name: 'Up the stairs' }).click();
+	for (let i = 0; i < 8; i++) {
+		await expect(bars.nth(i)).toHaveClass(/next/);
+		const b = (await bars.nth(i).boundingBox())!;
+		await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+	}
+	await expect(page.getByRole('dialog')).toBeVisible();
+	await page.getByRole('button', { name: 'Play freely' }).last().click();
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+	expect(errors).toEqual([]);
+});
