@@ -87,3 +87,21 @@ export function tap(def: WidgetDef, state: number): { state: number; sound: stri
 			return { state: on, sound: 'swoosh' };
 	}
 }
+
+/** Widgets with an on and off state. Turning all of them on starts a party. */
+export const TOGGLES = new Set<WidgetKind>(['switch', 'toggle', 'bolt', 'latch', 'padlock', 'door', 'zip', 'buckle', 'velcro', 'laces']);
+
+const allOn = (states: Record<string, number>) => board.every((w) => !TOGGLES.has(w.kind) || states[w.id] === 1);
+
+/**
+ * What a tap that changed `before` into `after` deserves: a party when every
+ * toggle has just been turned on, a pop for small wins, or nothing.
+ */
+export function surprise(def: WidgetDef, before: Record<string, number>, after: Record<string, number>): 'party' | 'pop' | undefined {
+	if (allOn(after) && !allOn(before)) return 'party';
+	const was = before[def.id];
+	const now = after[def.id];
+	if ((def.kind === 'door' || def.kind === 'padlock') && was === 0 && now === 1) return 'pop';
+	if (def.kind === 'abacus' && now === ABACUS_BEADS) return 'pop';
+	return undefined;
+}

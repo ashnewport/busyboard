@@ -106,7 +106,7 @@ src/assets/sounds  Optional CC0 samples named by sound id, and CREDITS.md
 2. ✅ Home page, soundboard pages, synth audio and settings.
 3. ✅ Little-mode 2D board.
 4. ✅ Big-mode 3D board: tap any widget; drag the bolt, buckle, abacus, zip, velcro, spinner or gears; drag the board to tilt it. Three.js loads only in Big mode, and the 2D board is the fallback without WebGL.
-5. Polish: confetti, haptics, surprises, and Playwright smoke tests.
+5. ✅ Polish: confetti on soundboard taps; a confetti pop when a door or the padlock opens or the abacus fills; a party with a fanfare when every on/off widget is on; an iPhone silent-switch tip in Settings.
 
 ## Deferred
 

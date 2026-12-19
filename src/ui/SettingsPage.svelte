@@ -49,6 +49,8 @@
 		</label>
 	</section>
 
+	<p class="tip">No sound on an iPhone or iPad? Check that the silent switch is off.</p>
+
 	<button class="reset" onclick={resetSettings}>Reset to defaults</button>
 </main>
 
@@ -114,6 +116,11 @@
 		width: 32px;
 		height: 32px;
 		accent-color: var(--accent);
+	}
+
+	.tip {
+		font-size: 1rem;
+		opacity: 0.75;
 	}
 
 	.reset {

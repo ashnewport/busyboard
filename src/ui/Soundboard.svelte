@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { play } from '../audio/engine.ts';
 	import type { Category } from '../core/catalog.ts';
+	import { burst } from './confetti.ts';
 	import HomeButton from './HomeButton.svelte';
 	import { buzz } from './state.svelte.ts';
 
@@ -10,6 +11,7 @@
 	function tap(id: string) {
 		void play(id);
 		buzz();
+		burst();
 		// Changing the key restarts the bounce animation on every tap.
 		bouncing[id] = (bouncing[id] ?? 0) + 1;
 	}

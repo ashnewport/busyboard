@@ -65,3 +65,11 @@ test('Big mode shows the 3D board, and its widgets respond', async ({ page }) =>
 	await page.mouse.click(640, 360);
 	expect(errors).toEqual([]);
 });
+
+test('turning everything on starts a confetti party', async ({ page }) => {
+	await page.goto('/#/board');
+	const toggles = ['Light switch', 'Blue door', 'Sliding bolt', 'Zip', 'Padlock', 'Buckle', 'Toggle switch', 'Latch', 'Red door', 'Velcro strap'];
+	for (const name of toggles) await page.getByRole('button', { name }).click();
+	await expect(page.locator('body > canvas')).toHaveCount(1);
+	await page.getByRole('button', { name: 'Shoe laces' }).click();
+});

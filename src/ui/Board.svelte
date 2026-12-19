@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { play } from '../audio/engine.ts';
-	import { board, tap, type WidgetDef } from '../core/board.ts';
+	import { board, surprise, tap, type WidgetDef } from '../core/board.ts';
 	import { allSounds } from '../core/catalog.ts';
 	import Widget2D from '../two/Widget2D.svelte';
 	import HomeButton from './HomeButton.svelte';
 	import Board3D from './Board3D.svelte';
+	import { burst, party } from './confetti.ts';
 	import { buzz, settings } from './state.svelte.ts';
 
 	let webglFailed = $state(false);
@@ -13,10 +14,17 @@
 	const emojiOf = (id?: string) => allSounds.find((s) => s.id === id)?.emoji;
 
 	function press(def: WidgetDef) {
+		const before = { ...states };
 		const result = tap(def, states[def.id]);
 		states[def.id] = result.state;
 		void play(result.sound);
 		buzz();
+		const win = surprise(def, before, states);
+		if (win === 'pop') burst(24);
+		if (win === 'party') {
+			party();
+			setTimeout(() => void play('fanfare'), 300);
+		}
 	}
 </script>
 
