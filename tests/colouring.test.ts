@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { isComplete, loadFills, loadStrokes, saveFills, saveStrokes, strokePath } from '../src/core/colouring.ts';
+import { bands } from '../src/core/paints.ts';
 import { BLANK, pictures } from '../src/core/pictures.ts';
 
 const house = pictures.find((p) => p.id === 'house')!;
@@ -49,4 +50,14 @@ test('strokes round-trip, and bad ones are dropped', () => {
 test('stroke paths skip close points, and a tap is a dot', () => {
 	expect(strokePath([[10, 10], [11, 10], [20, 30]])).toBe('M10 10L20 30');
 	expect(strokePath([[5, 5]])).toBe('M5 5L5.1 5');
+});
+
+test('rainbow and metal strokes change colour along their length', () => {
+	const d = strokePath(Array.from({ length: 60 }, (_, i): [number, number] => [i * 5, 100]));
+	const rainbow = bands(d, 'rainbow');
+	expect(rainbow.length).toBeGreaterThan(10);
+	expect(new Set(rainbow.map((b) => b.colour)).size).toBeGreaterThan(5);
+	expect(new Set(bands(d, 'gold').map((b) => b.colour)).size).toBeGreaterThan(5);
+	expect(bands(d, '#ef476f')).toEqual([{ d, colour: '#ef476f' }]);
+	expect(bands('M5 5L5.1 5', 'rainbow')).toHaveLength(1);
 });

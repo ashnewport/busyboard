@@ -147,11 +147,14 @@ test('the brush paints strokes that stay after a reload', async ({ page }) => {
 	await page.mouse.down();
 	for (let i = 1; i <= 10; i++) await page.mouse.move(box.x + box.width * (0.2 + i * 0.05), box.y + box.height * 0.1);
 	await page.mouse.up();
-	await expect(page.locator('.canvas path.stroke')).toHaveCount(1);
-	await expect(page.locator('.canvas path.stroke')).toHaveAttribute('stroke', 'url(#paint-gold)');
+	// Gold changes colour along the stroke, in short bands, with one layer of glitter on top.
+	const bands = await page.locator('.canvas path.stroke').count();
+	expect(bands).toBeGreaterThan(5);
+	const colours = await page.locator('.canvas path.stroke').evaluateAll((ps) => new Set(ps.map((p) => p.getAttribute('stroke'))).size);
+	expect(colours).toBeGreaterThan(3);
 	await expect(page.locator('.canvas path.glint')).toHaveCount(1);
 	await page.reload();
-	await expect(page.locator('.canvas path.stroke')).toHaveCount(1);
+	await expect(page.locator('.canvas path.stroke')).toHaveCount(bands);
 });
 
 test('a jigsaw can be solved by dragging every piece home', async ({ page }) => {

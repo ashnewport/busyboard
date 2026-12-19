@@ -4,7 +4,7 @@
 
 <script lang="ts">
 	import type { Stroke } from '../core/colouring.ts';
-	import { hasFlecks, paintValue } from '../core/paints.ts';
+	import { bands, cycle, hasFlecks, paintValue } from '../core/paints.ts';
 	import { BLANK, type Picture } from '../core/pictures.ts';
 
 	let {
@@ -39,7 +39,19 @@
 		{#if byRegion[r.id]}
 			<g clip-path="url(#{uid}-{r.id})">
 				{#each byRegion[r.id] ?? [] as s, i (i)}
-					<path class="stroke" d={s.d} stroke={paintValue(s.paint)} stroke-width={s.size} />
+					{#if cycle(s.paint)}
+						<!-- Flat-ended bands, so colours flow into each other. Underneath, a round-capped line
+							fills the bends between bands and rounds off the start, and the last band, round-capped,
+							rounds off the end. -->
+						{@const parts = bands(s.d, s.paint)}
+						<path class="stroke" d={s.d} stroke={parts[0].colour} stroke-width={s.size} />
+						<path class="stroke" d={parts.at(-1)!.d} stroke={parts.at(-1)!.colour} stroke-width={s.size} />
+						{#each parts as b, j (j)}
+							<path class="stroke band" d={b.d} stroke={b.colour} stroke-width={s.size} />
+						{/each}
+					{:else}
+						<path class="stroke" d={s.d} stroke={paintValue(s.paint)} stroke-width={s.size} />
+					{/if}
 					{#if hasFlecks(s.paint)}
 						<path class="glint" d={s.d} stroke="url(#paint-flecks)" stroke-width={s.size} />
 					{/if}
@@ -75,6 +87,10 @@
 		stroke-linecap: round;
 		stroke-linejoin: round;
 		pointer-events: none;
+	}
+
+	.band {
+		stroke-linecap: butt;
 	}
 
 	.line {

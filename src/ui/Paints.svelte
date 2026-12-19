@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { RAINBOW, SPECIALS } from '../core/paints.ts';
 
-	// Shared paint definitions, drawn once for the whole app. Coordinates are in the 400 × 400
-	// space of the pictures, so a stroke or region gets the same sheen wherever it is.
+	// Shared paint definitions, drawn once for the whole app. Metal and rainbow fills stretch over
+	// each region; brush strokes in those paints are coloured along their length instead (bands()).
+	// Patterns use the 400 × 400 space of the pictures.
 	// Glitter flecks for metals: a see-through layer drawn over the metal's sheen.
 	// A fixed scatter (a sine hash), so it looks random but never changes.
 	const hash = (n: number) => Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1;
@@ -31,13 +32,13 @@
 		</pattern>
 		{#each SPECIALS as s (s.id)}
 			{#if s.kind === 'metal' && s.stops}
-				<linearGradient id="paint-{s.id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="80" y2="80" spreadMethod="reflect">
+				<linearGradient id="paint-{s.id}" x1="0" y1="0" x2="0.5" y2="0.5" spreadMethod="reflect">
 					{#each s.stops as c, i (i)}
 						<stop offset={i / (s.stops.length - 1)} stop-color={c} />
 					{/each}
 				</linearGradient>
 			{:else if s.id === 'rainbow'}
-				<linearGradient id="paint-rainbow" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="400" y2="400">
+				<linearGradient id="paint-rainbow" x1="0" y1="0" x2="1" y2="1">
 					{#each RAINBOW as c, i (i)}
 						<stop offset={i / (RAINBOW.length - 1)} stop-color={c} />
 					{/each}

@@ -71,3 +71,54 @@ export function paintValue(paint: string): string {
 export function special(paint: string): Special | undefined {
 	return SPECIALS.find((s) => s.id === paint);
 }
+
+/** Paints whose colour changes along a brush stroke, as the colours they cycle through. */
+export function cycle(paint: string): { colours: string[]; period: number } | undefined {
+	if (paint === 'rainbow') return { colours: RAINBOW, period: 360 };
+	const s = special(paint);
+	return s?.kind === 'metal' && s.stops ? { colours: s.stops, period: 140 } : undefined;
+}
+
+function mix(a: string, b: string, t: number): string {
+	const ch = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+	return '#' + [0, 1, 2].map((i) => Math.round(ch(a, i) + (ch(b, i) - ch(a, i)) * t).toString(16).padStart(2, '0')).join('');
+}
+
+/** The colour `distance` along a stroke: the colours in a loop, blended smoothly. */
+export function colourAt(colours: string[], period: number, distance: number): string {
+	const f = (((distance / period) % 1) + 1) % 1 * colours.length;
+	const i = Math.floor(f);
+	return mix(colours[i], colours[(i + 1) % colours.length], f - i);
+}
+
+const BAND = 8;
+
+/**
+ * Splits a stroke path into short pieces, each with its colour, so the paint changes as the brush
+ * moves rather than showing a fixed gradient underneath.
+ */
+export function bands(d: string, paint: string): { d: string; colour: string }[] {
+	const c = cycle(paint);
+	const nums = d.match(/-?[\d.]+/g)?.map(Number) ?? [];
+	const points: [number, number][] = [];
+	for (let i = 0; i + 1 < nums.length; i += 2) points.push([nums[i], nums[i + 1]]);
+	if (!c || points.length < 2) return [{ d, colour: c ? c.colours[0] : paint }];
+	const out: { d: string; colour: string }[] = [];
+	let piece: [number, number][] = [points[0]];
+	let travelled = 0;
+	let start = 0;
+	for (let i = 1; i < points.length; i++) {
+		const [px, py] = points[i - 1];
+		const [x, y] = points[i];
+		travelled += Math.hypot(x - px, y - py);
+		piece.push(points[i]);
+		if (travelled - start >= BAND || i === points.length - 1) {
+			// Each band runs on one point into the next, which covers it, so no gap opens at bends.
+			const run = i + 1 < points.length ? [...piece, points[i + 1]] : piece;
+			out.push({ d: `M${run.map(([x, y]) => `${x} ${y}`).join('L')}`, colour: colourAt(c.colours, c.period, (start + travelled) / 2) });
+			piece = [points[i]];
+			start = travelled;
+		}
+	}
+	return out;
+}
