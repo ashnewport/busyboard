@@ -70,3 +70,21 @@ test('turning everything on starts a confetti party', async ({ page }) => {
 	await expect(page.locator('body > canvas')).toHaveCount(1);
 	await page.getByRole('button', { name: 'Shoe laces' }).click();
 });
+
+test('every 3D board loads and survives taps all over it', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('pageerror', (e) => errors.push(e.message));
+	page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+
+	await page.goto('/#/board');
+	await page.getByRole('button', { name: '3D' }).click();
+	for (const name of ['Chain reactions', 'Wires and lights', 'Marble run', 'Busy board']) {
+		await page.getByRole('button', { name, exact: true }).click();
+		await expect(page.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true');
+		await expect(page.locator('.stage canvas')).toHaveCount(1);
+		await page.waitForTimeout(300);
+		for (let x = 0.25; x < 0.8; x += 0.1) for (let y = 0.15; y < 0.85; y += 0.14) await page.mouse.click(1280 * x, 720 * y);
+	}
+	await page.waitForTimeout(1500);
+	expect(errors).toEqual([]);
+});

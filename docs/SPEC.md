@@ -40,7 +40,7 @@ Home (big buttons, scrolls as the list grows)
 Sixteen widgets: light switch, big button, doorbell, toggle, sliding bolt, latch, padlock, two doors (a star and a balloon hide behind them), spinner, gears, abacus, zip, buckle, velcro and laces. Widget state and sounds live in `src/core/board.ts`, shared by the 2D (SVG) and 3D (Three.js) boards.
 
 - **2D:** tap any widget.
-- **3D:** tap any widget; drag the bolt, buckle, abacus, zip, velcro, spinner or gears; drag the board to tilt it.
+- **3D:** tap any widget; drag the bolt, buckle, abacus, zip, velcro, spinner or gears; drag the board to tilt it. Three more connected boards sit beside it (see Phase B).
 - **Surprises:** confetti when a door or the padlock opens or the abacus fills; a party with a fanfare when every on/off widget is on.
 
 ## Kid-safety and UX rules
@@ -58,7 +58,7 @@ Sixteen widgets: light switch, big button, doorbell, toggle, sliding bolt, latch
 src/core     Board logic, sound catalog, settings. No DOM, unit tested
 src/audio    Web Audio synth and sample player
 src/two      2D renderer (SVG)
-src/three    3D renderer (Three.js), loaded on demand
+src/three    3D stage, shared parts, and one module per board in src/three/boards. Loaded on demand
 src/ui       Svelte pages
 src/assets/sounds  Optional CC0 samples named by sound id
 ```
@@ -71,7 +71,7 @@ src/assets/sounds  Optional CC0 samples named by sound id
 4. ✅ 3D busy board.
 5. ✅ Confetti and surprises.
 6. ✅ **Phase A:** one Sounds board with better synthesis; age setting removed; 2D/3D button per game; 3D taps only affect the widget touched; GSAP motion.
-7. **Phase B:** connected 3D boards you flip between with big arrows: a chain-reaction board (crank → gears → spinner, lever → ball → bell), a wires-and-lights board, and a ball run with gates and levers. 3D only.
+7. ✅ **Phase B:** in 3D, a picker at the bottom flips between four boards: the classic board; chain reactions (crank → gears → wheel, lever → ball → bell, dominoes → drum); wires and lights (a spark runs to a bulb, star, fan or siren; all four on is a party); and a marble run (two gates pick one of three buckets; one route plays xylophone bars). The connected boards are 3D only.
 8. **Phase C:** Colouring in (2D): pick a colour, tap an area to fill it; a handful of pictures.
 9. **Phase D:** Jigsaw (2D): drag pieces into place, with 4, 9 or 16 pieces.
 10. **Phase E:** Shape sorter (2D and 3D): drag shapes into matching holes.

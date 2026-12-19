@@ -3,6 +3,7 @@
 import gsap from 'gsap';
 import * as THREE from 'three';
 import { ABACUS_BEADS, type WidgetDef } from '../core/board.ts';
+import { box, DARK, disc, Ease, emojiTexture, gear, glow, GREY, mat, mesh, pivot, sphere, WHITE } from './parts.ts';
 
 export interface Model {
 	group: THREE.Group;
@@ -11,99 +12,6 @@ export interface Model {
 	/** Called every frame with the time step and elapsed time in seconds. */
 	update(dt: number, t: number): void;
 }
-
-/** A value that springs to each new target with a GSAP tween, so motion overshoots and settles. */
-class Ease {
-	cur: number;
-	#target: number;
-	ease: string;
-	duration: number;
-	constructor(cur = 0, ease = 'back.out(2.2)', duration = 0.55) {
-		this.cur = this.#target = cur;
-		this.ease = ease;
-		this.duration = duration;
-	}
-	get target() {
-		return this.#target;
-	}
-	set target(value: number) {
-		this.#target = value;
-		gsap.to(this, { cur: value, duration: this.duration, ease: this.ease, overwrite: true });
-	}
-	step(_dt: number) {
-		return this.cur;
-	}
-}
-
-const materials = new Map<string, THREE.MeshToonMaterial>();
-export function mat(color: string): THREE.MeshToonMaterial {
-	if (!materials.has(color)) materials.set(color, new THREE.MeshToonMaterial({ color }));
-	return materials.get(color)!;
-}
-
-function mesh(geo: THREE.BufferGeometry, material: THREE.Material, x = 0, y = 0, z = 0): THREE.Mesh {
-	const m = new THREE.Mesh(geo, material);
-	m.position.set(x, y, z);
-	m.castShadow = true;
-	m.receiveShadow = true;
-	return m;
-}
-
-const box = (w: number, h: number, d: number, color: string | THREE.Material, x = 0, y = 0, z = d / 2) =>
-	mesh(new THREE.BoxGeometry(w, h, d), typeof color === 'string' ? mat(color) : color, x, y, z);
-
-/** A cylinder facing the viewer (its axis along z). */
-function disc(r: number, h: number, color: string | THREE.Material, x = 0, y = 0, z = h / 2, segments = 32) {
-	const m = mesh(new THREE.CylinderGeometry(r, r, h, segments), typeof color === 'string' ? mat(color) : color, x, y, z);
-	m.rotation.x = Math.PI / 2;
-	return m;
-}
-
-const sphere = (r: number, color: string | THREE.Material, x = 0, y = 0, z = 0) =>
-	mesh(new THREE.SphereGeometry(r, 24, 16), typeof color === 'string' ? mat(color) : color, x, y, z);
-
-/** A group whose origin is at (x, y, z), for things that rotate around a hinge. */
-function pivot(parent: THREE.Object3D, x: number, y: number, z = 0) {
-	const g = new THREE.Group();
-	g.position.set(x, y, z);
-	parent.add(g);
-	return g;
-}
-
-function glow(color: string) {
-	return new THREE.MeshToonMaterial({ color, emissive: color, emissiveIntensity: 0 });
-}
-
-function emojiTexture(emoji: string) {
-	const canvas = document.createElement('canvas');
-	canvas.width = canvas.height = 256;
-	const ctx = canvas.getContext('2d')!;
-	ctx.font = '200px sans-serif';
-	ctx.textAlign = 'center';
-	ctx.textBaseline = 'middle';
-	ctx.fillText(emoji, 128, 140);
-	const texture = new THREE.CanvasTexture(canvas);
-	texture.colorSpace = THREE.SRGBColorSpace;
-	return texture;
-}
-
-function gear(r: number, teeth: number, color: string) {
-	const g = new THREE.Group();
-	g.add(disc(r, 0.1, color));
-	g.add(disc(r * 0.35, 0.12, '#fff6e0'));
-	for (let i = 0; i < teeth; i++) {
-		const tooth = box(0.08, 0.1, 0.1, color);
-		const a = (i / teeth) * Math.PI * 2;
-		tooth.position.set(Math.sin(a) * (r + 0.04), Math.cos(a) * (r + 0.04), 0.05);
-		tooth.rotation.z = -a;
-		g.add(tooth);
-	}
-	return g;
-}
-
-const GREY = '#adb5bd';
-const DARK = '#2b2140';
-const WHITE = '#ffffff';
 
 export function createModel(def: WidgetDef): Model {
 	const group = new THREE.Group();

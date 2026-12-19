@@ -3,6 +3,7 @@
 	import { board, surprise, tap, type WidgetDef } from '../core/board.ts';
 	import Widget2D from '../two/Widget2D.svelte';
 	import Board3D from './Board3D.svelte';
+	import { boards3d } from './boards.ts';
 	import { burst, party } from './confetti.ts';
 	import HomeButton from './HomeButton.svelte';
 	import { popIn, squash } from './motion.ts';
@@ -11,6 +12,7 @@
 
 	const states: Record<string, number> = $state(Object.fromEntries(board.map((w) => [w.id, 0])));
 	let webglFailed = $state(false);
+	let which = $state('classic');
 
 	function press(def: WidgetDef, el?: Element) {
 		const before = { ...states };
@@ -33,7 +35,14 @@
 	<ViewToggle game="board" />
 {/if}
 {#if viewOf('board') === '3d' && !webglFailed}
-	<Board3D {states} onpress={press} onfail={() => (webglFailed = true)} />
+	{#key which}
+		<Board3D {which} {states} onpress={press} onfail={() => (webglFailed = true)} />
+	{/key}
+	<nav class="picker" aria-label="Boards">
+		{#each boards3d as b (b.id)}
+			<button aria-label={b.label} aria-pressed={which === b.id} onclick={() => ((which = b.id), buzz())}>{b.emoji}</button>
+		{/each}
+	</nav>
 {:else}
 	<main>
 		<div class="board" use:popIn>
@@ -77,5 +86,34 @@
 
 	button:active {
 		background: #fff8;
+	}
+
+	.picker {
+		position: fixed;
+		bottom: max(16px, env(safe-area-inset-bottom));
+		left: 50%;
+		z-index: 10;
+		display: flex;
+		gap: 10px;
+		padding: 8px;
+		border-radius: 999px;
+		background: #fff;
+		box-shadow: 0 4px 0 #0002;
+		transform: translateX(-50%);
+	}
+
+	.picker button {
+		width: 64px;
+		height: 64px;
+		padding: 0;
+		border-radius: 50%;
+		background: none;
+		font-size: 34px;
+		aspect-ratio: auto;
+	}
+
+	.picker button[aria-pressed='true'] {
+		background: #ffe3cf;
+		box-shadow: inset 0 0 0 4px var(--accent);
 	}
 </style>
