@@ -29,6 +29,8 @@ Home (big buttons, scrolls as the list grows)
  ├─ Colouring     ten pictures and a blank page; fill or brush
  ├─ Jigsaw
  ├─ Shapes         shape sorter, 2D or 3D
+ ├─ Christmas      decorate the tree, catch the presents, build a snowman
+ ├─ Dino Jets      side-scrolling shooter
  └─ ⚙ Settings     volume, mute, vibration, reset
 ```
 
@@ -78,6 +80,8 @@ src/assets/sounds  Optional CC0 samples named by sound id
 11. ✅ **Gestures:** the 3D camera is fixed (no rotation). Switches and the lever slide, the bolt and zip slide only, the crank turns with a drag round, and the doors and marble-run button take a long press. A keyboard click still works everything.
 12. ✅ **Phase E:** Shape sorter (2D and 3D): drag six shapes into matching holes; a wrong hole bounces the shape back; all six is a party and a new shuffled round.
 13. ✅ **Zoom and battery:** + / − buttons zoom every game (busy board 2D and 3D, colouring, jigsaw, shapes); once zoomed, arrows or a drag on anything not itself draggable move the view. The browser's own pinch and double-tap zoom are off. The 3D scene draws only while something moves; brush strokes are stored raw and drawn without redrawing older strokes; saves are batched; paint animations run only on the colouring page. Loose jigsaw pieces have a rim and shadow so a pile reads as many pieces.
+14. ✅ **Christmas:** a menu of three games. Decorate the tree: drag baubles, fairy lights, a star (one, which snaps to the top), bells and presents onto a night-time tree with falling snow; 💡 lights it, so decorations twinkle, with a Jingle Bells chime and confetti. Catch the presents: move Santa's sack to catch falling presents (+1) and avoid coal (−1); every 10 is a party; best score kept. Build a snowman: stack three snowballs biggest first (a dashed ring shows where), then add a hat, nose, coal, scarf, twig arms, mittens and a robin. Tree and snowman are saved; drag a sticker off the picture to put it away.
+15. ✅ **Dino Jets:** drag to fly a jet that fires by itself; pterodactyls fly, T-rexes run and big sauropods take three hits; hit dinosaurs pop into stars. Three hearts; a bump makes the jet blink and safe for a moment; game over shows the score, best score and Play again. The pace rises over two minutes.
 
 ## Deferred
 

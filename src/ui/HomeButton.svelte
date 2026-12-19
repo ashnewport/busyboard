@@ -1,4 +1,9 @@
-<a href="#/" aria-label="Home">🏠</a>
+<script lang="ts">
+	// Home, or back to a game's own menu when `href` says so.
+	let { href = '#/' }: { href?: string } = $props();
+</script>
+
+<a {href} aria-label={href === '#/' ? 'Home' : 'Back'}>{href === '#/' ? '🏠' : '⬅️'}</a>
 
 <style>
 	a {

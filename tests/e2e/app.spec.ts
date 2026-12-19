@@ -301,3 +301,70 @@ test('zoom buttons enlarge the board, and the view can be moved by arrows and by
 	await page.getByRole('button', { name: 'Zoom out' }).click();
 	expect(errors).toEqual([]);
 });
+
+/** Drags a tray sticker onto the scene, at a fraction of its size. */
+async function sticker(page: Page, name: string, fx: number, fy: number) {
+	const t = (await page.getByRole('button', { name, exact: true }).boundingBox())!;
+	const s = (await page.locator('.scene svg').boundingBox())!;
+	await page.mouse.move(t.x + t.width / 2, t.y + t.height / 2);
+	await page.mouse.down();
+	await page.mouse.move(s.x + s.width * fx, s.y + s.height * fy, { steps: 6 });
+	await page.mouse.up();
+}
+
+test('the tree can be decorated and lit, and decorations are kept', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('pageerror', (e) => errors.push(e.message));
+	await page.goto('/');
+	await page.getByRole('link', { name: 'Christmas' }).click();
+	await page.getByRole('link', { name: 'Decorate the tree' }).click();
+	await sticker(page, 'Red bauble', 0.4, 0.5);
+	await sticker(page, 'Star', 0.5, 0.16);
+	await expect(page.locator('.placed')).toHaveCount(2);
+	// Only one star.
+	await expect(page.getByRole('button', { name: 'Star', exact: true })).toBeDisabled();
+	await page.getByRole('button', { name: 'Lights' }).click();
+	await expect(page.getByRole('button', { name: 'Lights' })).toHaveAttribute('aria-pressed', 'true');
+	await page.waitForTimeout(700);
+	await page.reload();
+	await expect(page.locator('.placed')).toHaveCount(2);
+	await page.getByRole('link', { name: 'Back' }).click();
+	await expect(page.getByRole('link', { name: 'Build a snowman' })).toBeVisible();
+	expect(errors).toEqual([]);
+});
+
+test('snowballs stack biggest first, then the snowman can be dressed', async ({ page }) => {
+	await page.goto('/#/christmas/snowman');
+	await page.getByRole('button', { name: 'Start again' }).click();
+	await expect(page.getByRole('button', { name: 'Small snowball' })).toBeDisabled();
+	await sticker(page, 'Big snowball', 0.5, 0.5);
+	await sticker(page, 'Middle snowball', 0.5, 0.5);
+	await sticker(page, 'Small snowball', 0.5, 0.5);
+	await expect(page.locator('.placed')).toHaveCount(3);
+	await sticker(page, 'Hat', 0.5, 0.3);
+	await sticker(page, 'Carrot nose', 0.52, 0.38);
+	await expect(page.locator('.placed')).toHaveCount(5);
+	// Dragging a sticker off the picture puts it away.
+	const hat = (await page.locator('.placed').nth(3).boundingBox())!;
+	await page.mouse.move(hat.x + hat.width / 2, hat.y + hat.height / 2);
+	await page.mouse.down();
+	await page.mouse.move(1200, 700, { steps: 6 });
+	await page.mouse.up();
+	await expect(page.locator('.placed')).toHaveCount(4);
+});
+
+test('catch the presents and Dino Jets run without errors', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('pageerror', (e) => errors.push(e.message));
+	await page.goto('/#/christmas/catch');
+	for (let x = 100; x < 1200; x += 100) {
+		await page.mouse.move(x, 600);
+		await page.waitForTimeout(150);
+	}
+	await page.goto('/');
+	await page.getByRole('link', { name: 'Dino Jets' }).click();
+	await expect(page.getByLabel('3 hearts left')).toBeVisible();
+	await page.mouse.move(300, 300);
+	await page.waitForTimeout(3000);
+	expect(errors).toEqual([]);
+});

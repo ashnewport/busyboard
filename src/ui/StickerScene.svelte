@@ -1,0 +1,194 @@
+<script lang="ts" generics="T extends { id: string; label: string }">
+	import gsap from 'gsap';
+	import type { Snippet } from 'svelte';
+	import { play } from '../audio/engine.ts';
+	import type { DropRule, Placed } from '../core/stickers.ts';
+	import { buzz } from './state.svelte.ts';
+
+	// A picture to decorate: drag stickers from the tray onto it, move them about, or drag them off
+	// to put them away. The page draws the picture and each sticker, and decides where drops land.
+
+	let {
+		stickers,
+		placed = $bindable(),
+		scene,
+		sticker,
+		rule,
+		available = () => true,
+		locked = () => false,
+		onchange,
+		W = 400,
+		H = 500
+	}: {
+		stickers: T[];
+		placed: Placed[];
+		/** The picture behind the stickers, in a W × H space. */
+		scene: Snippet;
+		/** Draws a sticker centred on 0, 0. */
+		sticker: Snippet<[T, Placed | undefined]>;
+		rule: DropRule;
+		/** Whether the tray still offers a sticker. */
+		available?: (id: string) => boolean;
+		/** Placed stickers that can no longer be moved. */
+		locked?: (p: Placed) => boolean;
+		onchange?: (p?: Placed) => void;
+		W?: number;
+		H?: number;
+	} = $props();
+
+	let svg: SVGSVGElement | undefined = $state();
+	let drag: { item: Placed; fromTray: boolean; start: { x: number; y: number }; pointer: number } | undefined = $state();
+	let next = $derived(Math.max(0, ...placed.map((p) => p.uid)) + 1);
+	const byId = $derived(Object.fromEntries(stickers.map((s) => [s.id, s])));
+
+	function toScene(e: PointerEvent) {
+		const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg!.getScreenCTM()!.inverse());
+		return { x: p.x, y: p.y };
+	}
+
+	function begin(e: PointerEvent, item: Placed, fromTray: boolean) {
+		if (drag || !svg) return;
+		e.preventDefault();
+		drag = { item, fromTray, start: { x: item.x, y: item.y }, pointer: e.pointerId };
+		void play('click-high');
+		buzz();
+		addEventListener('pointermove', move);
+		addEventListener('pointerup', end);
+		addEventListener('pointercancel', end);
+	}
+
+	function fromTray(e: PointerEvent, def: T) {
+		if (!svg || !available(def.id)) return;
+		begin(e, { uid: next, id: def.id, ...toScene(e) }, true);
+	}
+
+	function pick(e: PointerEvent, item: Placed) {
+		if (locked(item)) return;
+		begin(e, item, false);
+		// Lift it to the top.
+		placed = [...placed.filter((p) => p !== item), item];
+	}
+
+	function move(e: PointerEvent) {
+		if (!drag || e.pointerId !== drag.pointer) return;
+		const { x, y } = toScene(e);
+		drag.item.x = x;
+		drag.item.y = y;
+	}
+
+	function end(e: PointerEvent) {
+		if (!drag || e.pointerId !== drag.pointer) return;
+		removeEventListener('pointermove', move);
+		removeEventListener('pointerup', end);
+		removeEventListener('pointercancel', end);
+		const { item } = drag;
+		drag = undefined;
+		const inside = item.x > 0 && item.x < W && item.y > 0 && item.y < H;
+		const others = placed.filter((p) => p !== item);
+		const spot = inside ? rule(item.id, item.x, item.y, others) : undefined;
+		if (!spot) {
+			// Off the picture, or not allowed there: put it away.
+			placed = others;
+			void play(inside ? 'boing' : 'swoosh');
+			onchange?.();
+			return;
+		}
+		const landed = { ...item, ...spot };
+		placed = [...others, landed];
+		void play('pop');
+		buzz();
+		onchange?.(landed);
+	}
+
+	/** A tiny bounce when something lands. */
+	function landed(el: SVGGElement) {
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		gsap.from(el, { scale: 1.25, duration: 0.45, ease: 'back.out(3)', transformOrigin: 'center' });
+	}
+</script>
+
+<div class="scene">
+	<svg bind:this={svg} viewBox="0 0 {W} {H}" aria-hidden="true">
+		{@render scene()}
+		{#each placed as p (p.uid)}
+			{#if byId[p.id]}
+				<g class="placed" class:locked={locked(p)} transform="translate({p.x} {p.y})" onpointerdown={(e) => pick(e, p)} role="presentation">
+					<g use:landed>{@render sticker(byId[p.id], p)}</g>
+				</g>
+			{/if}
+		{/each}
+		{#if drag?.fromTray}
+			<g class="dragging" transform="translate({drag.item.x} {drag.item.y})">
+				{@render sticker(byId[drag.item.id], undefined)}
+			</g>
+		{/if}
+	</svg>
+</div>
+<div class="tray" role="group" aria-label="Stickers">
+	{#each stickers as s (s.id)}
+		<button aria-label={s.label} disabled={!available(s.id)} onpointerdown={(e) => fromTray(e, s)}>
+			<svg viewBox="-40 -40 80 80" aria-hidden="true">{@render sticker(s, undefined)}</svg>
+		</button>
+	{/each}
+</div>
+
+<style>
+	.scene {
+		min-width: 0;
+		min-height: 0;
+	}
+
+	/* The picture keeps its shape inside whatever space the page gives it. */
+	.scene svg {
+		display: block;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+		border-radius: 24px;
+		touch-action: none;
+	}
+
+	.placed {
+		cursor: grab;
+	}
+
+	.placed.locked {
+		cursor: default;
+	}
+
+	.dragging {
+		pointer-events: none;
+		filter: drop-shadow(0 10px 6px #0004);
+	}
+
+	.tray {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, 64px);
+		align-content: start;
+		justify-content: center;
+		gap: 10px;
+		touch-action: none;
+	}
+
+	.tray button {
+		width: 64px;
+		height: 64px;
+		padding: 6px;
+		border: none;
+		border-radius: 18px;
+		background: #fff;
+		box-shadow: 0 4px 0 #0002;
+		cursor: grab;
+	}
+
+	.tray button:disabled {
+		opacity: 0.3;
+	}
+
+	.tray svg {
+		display: block;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+	}
+</style>

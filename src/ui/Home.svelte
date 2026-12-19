@@ -7,7 +7,9 @@
 		{ id: 'sounds', label: 'Sounds', emoji: '🎵', color: '#06d6a0' },
 		{ id: 'colour', label: 'Colouring', emoji: '🎨', color: '#9b5de5' },
 		{ id: 'jigsaw', label: 'Jigsaw', emoji: '🧩', color: '#118ab2' },
-		{ id: 'sorter', label: 'Shapes', emoji: '🔺', color: '#ef476f' }
+		{ id: 'sorter', label: 'Shapes', emoji: '🔺', color: '#ef476f' },
+		{ id: 'christmas', label: 'Christmas', emoji: '🎄', color: '#ffd166' },
+		{ id: 'jets', label: 'Dino Jets', emoji: '✈️', color: '#8ecae6' }
 	];
 </script>
 

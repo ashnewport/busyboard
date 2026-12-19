@@ -72,6 +72,20 @@ export const boardSounds: Sound[] = [
 	{ id: 'rip', label: 'Velcro rip', emoji: '🩹', synth: (o) => noise(o, { dur: 0.5, vol: 0.5, filter: { type: 'bandpass', f: 2500, q: 0.7 } }) },
 	{ id: 'pat', label: 'Pat', emoji: '🩹', synth: (o) => noise(o, { dur: 0.1, vol: 1.4, filter: { type: 'lowpass', f: 500 } }) },
 	{ id: 'sparkle', label: 'Sparkle', emoji: '✨', synth: (o) => [1047, 1319, 1568, 2093].reduce((end, f, i) => Math.max(end, bell(o, f, i * 0.07)), 0) },
+	// The opening of Jingle Bells (public domain), on bells.
+	{ id: 'jingle', label: 'Jingle', emoji: '🔔', synth: (o) => {
+		const tune: [number, number][] = [[659, 1], [659, 1], [659, 2], [659, 1], [659, 1], [659, 2], [659, 1], [784, 1], [523, 1.5], [587, 0.5], [659, 4]];
+		let at = 0;
+		let end = 0;
+		for (const [f, beats] of tune) {
+			end = Math.max(end, bell(o, f, at));
+			at += beats * 0.2;
+		}
+		return end;
+	} },
+	{ id: 'sleigh', label: 'Sleigh bells', emoji: '🛷', synth: (o) => repeat(6, 0.06, (at) => noise(o, { at, dur: 0.08, vol: 0.5, filter: { type: 'bandpass', f: 7000, q: 3 } })) },
+	{ id: 'thud', label: 'Thud', emoji: '🪨', synth: (o) => Math.max(tone(o, { f: [160, 60], dur: 0.2, attack: 0.002, vol: 0.6 }), noise(o, { dur: 0.08, vol: 0.4, filter: { type: 'lowpass', f: 400 } })) },
+	{ id: 'pew', label: 'Pew', emoji: '✨', synth: (o) => tone(o, { type: 'triangle', f: [1400, 700], dur: 0.08, attack: 0.001, vol: 0.18 }) },
 	{ id: 'brush', label: 'Brush', emoji: '🖌️', synth: (o) => noise(o, { dur: 0.14, attack: 0.03, vol: 0.6, filter: { type: 'bandpass', f: 1800, to: 1200, q: 1.5 } }) },
 	{ id: 'swoosh', label: 'Swoosh', emoji: '👟', synth: (o) => noise(o, { dur: 0.35, attack: 0.1, vol: 1.2, filter: { type: 'bandpass', f: 500, to: 2500, q: 2 } }) }
 ];

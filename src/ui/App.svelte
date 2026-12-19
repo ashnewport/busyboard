@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { setVolume, unlock } from '../audio/engine.ts';
 	import Board from './Board.svelte';
+	import Christmas from './christmas/Christmas.svelte';
 	import Colouring from './Colouring.svelte';
+	import Jets from './Jets.svelte';
 	import Home from './Home.svelte';
 	import Jigsaw from './Jigsaw.svelte';
 	import Sorter from './Sorter.svelte';
@@ -24,6 +26,10 @@
 	<Colouring />
 {:else if route.path === 'jigsaw' || route.path.startsWith('jigsaw/')}
 	<Jigsaw />
+{:else if route.path === 'christmas' || route.path.startsWith('christmas/')}
+	<Christmas />
+{:else if route.path === 'jets'}
+	<Jets />
 {:else if route.path === 'sorter'}
 	<Sorter />
 {:else if route.path === 'sounds'}
