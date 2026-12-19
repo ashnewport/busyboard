@@ -1,1 +1,0 @@
-import{B as e,C as t,D as n,L as r,ct as i,q as a,r as o,st as s}from"./index-1urws8Vr.js";var c=e(`<image></image>`);function l(e,l){i(l,!0);let u=t(l,`x`,3,0),d=t(l,`y`,3,0);var f=c();a(e=>{n(f,`href`,e),n(f,`x`,u()-l.size/2),n(f,`y`,d()-l.size/2),n(f,`width`,l.size),n(f,`height`,l.size)},[()=>o(l.char)]),r(e,f),s()}export{l as t};
