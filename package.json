@@ -13,6 +13,7 @@
 		"test:e2e": "playwright test",
 		"icons": "node scripts/icons.ts",
 		"emoji": "node scripts/emoji.ts",
+		"thumbs": "node scripts/thumbs.ts",
 		"gh-pages": "bash scripts/gh-pages.sh"
 	},
 	"devDependencies": {

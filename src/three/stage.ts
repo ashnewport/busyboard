@@ -52,8 +52,9 @@ export function createStage(container: HTMLElement): Stage {
 
 	const scene = new THREE.Scene();
 	const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
-	scene.add(new THREE.HemisphereLight('#ffffff', palette.wood, 1.6));
-	const sun = new THREE.DirectionalLight('#ffffff', 1.6);
+	// A warm key light from the top left over a soft sky fill.
+	scene.add(new THREE.HemisphereLight('#fff8ee', palette.wood, 1.5));
+	const sun = new THREE.DirectionalLight('#ffeed6', 1.75);
 	sun.position.set(-3, 5, 8);
 	sun.castShadow = true;
 	sun.shadow.mapSize.set(1024, 1024);
@@ -72,6 +73,28 @@ export function createStage(container: HTMLElement): Stage {
 		scene.add(screw);
 	}
 
+	// A soft contact shadow behind the board, so it rests on the page instead of floating. It is a
+	// blurred texture, not a shadow map, so it costs nothing per frame.
+	const blur = document.createElement('canvas');
+	blur.width = blur.height = 128;
+	const g = blur.getContext('2d')!;
+	// A radial fade that reaches fully clear well inside the edge, so no outline shows.
+	const fade = g.createRadialGradient(64, 64, 0, 64, 64, 60);
+	fade.addColorStop(0, 'rgb(46 42 59 / 0.45)');
+	fade.addColorStop(0.5, 'rgb(46 42 59 / 0.3)');
+	fade.addColorStop(0.85, 'rgb(46 42 59 / 0)');
+	g.fillStyle = fade;
+	g.fillRect(0, 0, 128, 128);
+	// Premultiplied, or the clear edges draw as a pale box over the transparent page.
+	const shadowMap = new THREE.CanvasTexture(blur);
+	shadowMap.premultiplyAlpha = true;
+	const contact = new THREE.Mesh(
+		new THREE.PlaneGeometry(BOARD_SIZE * 1.4, BOARD_SIZE * 1.4),
+		new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, premultipliedAlpha: true, depthWrite: false })
+	);
+	contact.position.set(0.1, -0.05, -0.6);
+	scene.add(contact);
+
 	const root = new THREE.Group();
 	scene.add(root);
 
@@ -79,7 +102,10 @@ export function createStage(container: HTMLElement): Stage {
 	// Zooming moves the camera closer; panning slides where it looks, within the board.
 	const home = new THREE.Vector3(0, -0.2, 0);
 	const target = home.clone();
+	// Less tilt on a tall screen, so the board stands taller in the space it has.
 	const direction = new THREE.Vector3(0, -0.35, 1).normalize();
+	const tallDirection = new THREE.Vector3(0, -0.18, 1).normalize();
+	let view = direction;
 	let zoom = 0;
 	let distance = 10;
 
@@ -91,7 +117,7 @@ export function createStage(container: HTMLElement): Stage {
 
 	function place() {
 		clampTarget();
-		camera.position.copy(direction).multiplyScalar(distance / ZOOMS[zoom]).add(target);
+		camera.position.copy(view).multiplyScalar(distance / ZOOMS[zoom]).add(target);
 		camera.lookAt(target);
 		wake();
 	}
@@ -100,6 +126,7 @@ export function createStage(container: HTMLElement): Stage {
 		const { clientWidth: w, clientHeight: h } = container;
 		renderer.setSize(w, h);
 		camera.aspect = w / h;
+		view = camera.aspect < 0.8 ? tallDirection : direction;
 		const fov = THREE.MathUtils.degToRad(camera.fov);
 		const margin = camera.aspect < 1 ? 1.04 : 1.18;
 		distance = ((BOARD_SIZE / 2) * margin) / Math.tan(fov / 2) / Math.min(1, camera.aspect);

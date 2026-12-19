@@ -13,7 +13,6 @@
 	import { buzz, viewOf } from './state.svelte.ts';
 	import ViewToggle from './ViewToggle.svelte';
 	import Zoomable from './Zoomable.svelte';
-	import Emoji from './kit/Emoji.svelte';
 
 	const states: Record<string, number> = $state(Object.fromEntries(board.map((w) => [w.id, 0])));
 	let webglFailed = $state(false);
@@ -42,7 +41,7 @@
 
 {#snippet picker()}
 	<Segmented label="Boards" options={boards3d.map((b) => ({ value: b.id, label: b.label }))} value={which} onchange={(id) => (which = id)}>
-		{#snippet face(id)}<Emoji text={boards3d.find((b) => b.id === id)!.emoji} />{/snippet}
+		{#snippet face(id)}<img class="thumb" src="boards/{id}.png" alt="" draggable="false" />{/snippet}
 	</Segmented>
 {/snippet}
 
@@ -112,6 +111,13 @@
 	}
 
 	/* Each widget sits on a darker moulded lip, so flat art reads as two-tone plastic. */
+	/* A picture of each 3D board in the picker (made by `pnpm thumbs`). */
+	.thumb {
+		width: calc(var(--hit) - 16px);
+		height: calc(var(--hit) - 16px);
+		pointer-events: none;
+	}
+
 	.widget {
 		width: 100%;
 		height: 100%;
