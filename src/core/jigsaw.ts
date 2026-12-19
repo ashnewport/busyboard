@@ -76,34 +76,51 @@ export interface Piece {
 	z?: number;
 }
 
+type Area = { x: number; y: number; w: number; h: number };
+
+/** The grid of slots `count` pieces are dealt into, shaped like the area. */
+function trayGrid(count: number, area: Area) {
+	const cols = Math.max(1, Math.min(count, Math.round(Math.sqrt((count * area.w) / Math.max(area.h, 0.1)))));
+	return { cols, rows: Math.ceil(count / cols) };
+}
+
+/** How big loose pieces may be drawn (as a share of a cell, up to `most`) so each has its own slot. */
+export function looseSize(n: number, area: Area, most: number): number {
+	const { cols, rows } = trayGrid(n * n, area);
+	return Math.max(0.3, Math.min(most, 0.8 * Math.min(area.w / cols, area.h / rows)));
+}
+
 /**
  * Pieces spread over `area` (in cell units: x, y, width, height): one to a slot of a grid that fits
  * the area, in shuffled order and nudged a little, so they overlap as little as the space allows.
+ * `size` is how big a loose piece is drawn, centred on its cell; positions stay full-cell.
  */
-export function scatter(n: number, area: { x: number; y: number; w: number; h: number }, seed: number): Piece[] {
+export function scatter(n: number, area: Area, seed: number, size = 1): Piece[] {
 	const rand = random(seed);
 	const count = n * n;
-	const cols = Math.max(1, Math.min(count, Math.round(Math.sqrt((count * area.w) / Math.max(area.h, 0.1)))));
-	const rows = Math.ceil(count / cols);
+	const { cols, rows } = trayGrid(count, area);
 	const slots = Array.from({ length: count }, (_, i) => i).sort(() => rand() - 0.5);
-	const free = { w: Math.max(0, area.w - 1), h: Math.max(0, area.h - 1) };
+	const free = { w: Math.max(0, area.w - size), h: Math.max(0, area.h - size) };
+	const inset = (size - 1) / 2;
 	return slots.map((slot, i) => {
 		const sx = cols > 1 ? (slot % cols) / (cols - 1) : 0.5;
 		const sy = rows > 1 ? Math.floor(slot / cols) / (rows - 1) : 0.5;
-		const jitter = () => (rand() - 0.5) * 0.15;
+		// A little wobble, a small share of one slot, so the tray looks tipped out but stays tidy.
+		const jitter = (slots: number) => ((rand() - 0.5) * 0.12) / Math.max(1, slots - 1);
 		const clamp = (v: number) => Math.min(1, Math.max(0, v));
 		return {
 			col: i % n,
 			row: Math.floor(i / n),
-			x: area.x + clamp(sx + jitter()) * free.w,
-			y: area.y + clamp(sy + jitter()) * free.h,
+			x: area.x + inset + clamp(sx + jitter(cols)) * free.w,
+			y: area.y + inset + clamp(sy + jitter(rows)) * free.h,
 			placed: false
 		};
 	});
 }
 
-export function spot(area: { x: number; y: number; w: number; h: number }, rand = Math.random) {
-	return { x: area.x + rand() * Math.max(0, area.w - 1), y: area.y + rand() * Math.max(0, area.h - 1) };
+export function spot(area: Area, rand = Math.random, size = 1) {
+	const inset = (size - 1) / 2;
+	return { x: area.x + inset + rand() * Math.max(0, area.w - size), y: area.y + inset + rand() * Math.max(0, area.h - size) };
 }
 
 /** How close, in cells, a dropped piece must be to its place to snap in. */

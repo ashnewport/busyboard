@@ -37,3 +37,15 @@ test('pieces scatter inside the tray and snap only near home', () => {
 	expect(nearHome({ col: 1, row: 1, x: 1.2, y: 0.9, placed: false })).toBe(true);
 	expect(nearHome({ col: 1, row: 1, x: 1.6, y: 1, placed: false })).toBe(false);
 });
+
+test('smaller loose pieces are spread so their drawn size stays inside the tray', () => {
+	const area = { x: 0, y: 3, w: 2, h: 2 };
+	const size = 0.6;
+	for (const p of scatter(3, area, 7, size)) {
+		const [cx, cy] = [p.x + 0.5, p.y + 0.5];
+		expect(cx - size / 2).toBeGreaterThanOrEqual(-1e-9);
+		expect(cx + size / 2).toBeLessThanOrEqual(2 + 1e-9);
+		expect(cy - size / 2).toBeGreaterThanOrEqual(3 - 1e-9);
+		expect(cy + size / 2).toBeLessThanOrEqual(5 + 1e-9);
+	}
+});

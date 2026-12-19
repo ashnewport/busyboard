@@ -3,7 +3,7 @@
 	import gsap from 'gsap';
 	import { untrack } from 'svelte';
 	import { play } from '../audio/engine.ts';
-	import { makeEdges, nearHome, piecePath, scatter, spot, type Piece } from '../core/jigsaw.ts';
+	import { looseSize, makeEdges, nearHome, piecePath, scatter, spot, type Piece } from '../core/jigsaw.ts';
 	import { pictures } from '../core/pictures.ts';
 	import { burst } from './confetti.ts';
 	import Celebrate from './kit/Celebrate.svelte';
@@ -69,9 +69,12 @@
 		h: layout.tray.h / layout.cell - 2 * PAD
 	});
 
+	/** How big loose pieces are drawn in the tray: smaller for bigger puzzles and smaller trays. */
+	const loose = $derived(looseSize(n, trayCells, [0.85, 0.7, 0.6][n - 2]));
+
 	function start() {
 		if (!width) return;
-		pieces = scatter(n, trayCells, Math.floor(Math.random() * 1e9));
+		pieces = scatter(n, trayCells, Math.floor(Math.random() * 1e9), loose);
 		done = false;
 		finishedId = undefined;
 	}
@@ -95,18 +98,28 @@
 		const minY = -by / cell + PAD;
 		const maxY = (height - by) / cell - 1 - PAD;
 		untrack(() => {
+			// Nothing placed yet (the page may still be settling its size): deal again, neatly.
+			if (!held && pieces.length && !pieces.some((p) => p.placed)) {
+				pieces = scatter(n, t, Math.floor(Math.random() * 1e9), loose);
+				return;
+			}
 			for (const p of pieces) {
-				if (!p.placed && (p.x < minX || p.x > maxX || p.y < minY || p.y > maxY)) Object.assign(p, spot(t));
+				if (!p.placed && (p.x < minX || p.x > maxX || p.y < minY || p.y > maxY)) Object.assign(p, spot(t, Math.random, loose));
 			}
 		});
 	});
 
 	let drag: { piece: Piece; px: number; py: number; x: number; y: number } | undefined;
+	/** The piece in the child's hand: full size, where loose pieces wait smaller in the tray. */
+	let held: Piece | undefined = $state();
+	/** The piece that just snapped home, which glints for a moment. */
+	let glinting: Piece | undefined = $state();
 
 	function down(e: PointerEvent, piece: Piece) {
 		if (piece.placed || done) return;
 		(e.currentTarget as Element).setPointerCapture(e.pointerId);
 		drag = { piece, px: e.clientX, py: e.clientY, x: piece.x, y: piece.y };
+		held = piece;
 		gsap.killTweensOf(piece);
 		piece.z = ++top;
 		void play('click-high');
@@ -124,6 +137,7 @@
 		if (!drag) return;
 		const piece = drag.piece;
 		drag = undefined;
+		held = undefined;
 		if (!nearHome(piece)) return void play('pat');
 		piece.placed = true;
 		piece.z = 0;
@@ -131,6 +145,8 @@
 		void play('snap');
 		buzz();
 		burst(10);
+		glinting = piece;
+		setTimeout(() => glinting === piece && (glinting = undefined), 700);
 		if (pieces.every((p) => p.placed)) {
 			done = true;
 			setTimeout(() => (finishedId = picture?.id), 900);
@@ -138,6 +154,7 @@
 	}
 
 	function resize(size: number) {
+		if (size === n) return;
 		n = size;
 		pieces = [];
 	}
@@ -179,6 +196,9 @@
 				<svg
 					class="piece"
 					class:placed={piece.placed}
+					class:loose={!piece.placed && piece !== held}
+					class:glint={piece === glinting}
+					style:--loose={loose}
 					style:width="{(1 + 2 * PAD) * layout.cell}px"
 					style:height="{(1 + 2 * PAD) * layout.cell}px"
 					style:transform="translate({layout.bx + (piece.x - PAD) * layout.cell}px, {layout.by + (piece.y - PAD) * layout.cell}px)"
@@ -188,6 +208,7 @@
 					opacity={done ? 0 : 1}
 				>
 					<clipPath id="piece-{i}"><path {d} /></clipPath>
+					<g class="body" style:transform-origin="{piece.col + 0.5}px {piece.row + 0.5}px">
 					<g
 						class="grab"
 						data-nopan
@@ -206,6 +227,7 @@
 						</g>
 					</g>
 					<path {d} fill="none" stroke={palette.ink} stroke-width="0.025" />
+					</g>
 				</svg>
 			{/each}
 		{/if}
@@ -283,6 +305,34 @@
 		background: var(--surface);
 		box-shadow: var(--shadow-2);
 		transition: opacity 0.5s;
+	}
+
+	/* Loose pieces wait smaller (more so in bigger puzzles), so they fit in the tray without a pile. */
+	/* Scaled about the piece's own cell centre, in picture units (set inline). */
+	.body {
+		transform-box: view-box;
+		transition: scale var(--dur-ui) var(--ease-out);
+	}
+
+	/* A bright flash when a piece snaps home. */
+	.glint .body {
+		animation: glint 0.6s var(--ease-out);
+	}
+
+	@keyframes glint {
+		30% {
+			filter: brightness(1.5);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.glint .body {
+			animation: none;
+		}
+	}
+
+	.loose .body {
+		scale: var(--loose);
 	}
 
 	.piece {
