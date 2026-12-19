@@ -26,11 +26,11 @@ From the UX and visual review (see REVIEW.md). Foundation first; most per-screen
 - [x] A unit test that fails on raw hex colours in component styles, and on emoji without bundled art
 
 **UX safety**
-- [ ] Hold-to-exit on in-game Home buttons (pressable `hold` with a fill ring)
-- [ ] Hold-to-clear (or undo) for every restart button; colouring first
-- [ ] Group parent controls (zoom, 2D/3D, Settings) into one smaller white pill, away from play
-- [ ] Replace text and digits children must read (2D/3D, 4/9/16, Christmas labels, HUD scores) with pictograms
-- [ ] Raise child controls to 76 px: colour swatches, brush sizes, zoom arrows, sticker tray items
+- [x] Hold-to-exit on in-game Home buttons (0.6 s, with a fill ring); Sounds too; Settings is hold-to-open
+- [x] Hold-to-clear for every restart button (colouring, shapes, tree, snowman)
+- [x] Group parent controls (zoom, 2D/3D, piece count) into one smaller white pill, top right; Settings is a small hold-to-open gear on Home
+- [x] Replace text and digits children must read: 2D/3D and 4/9/16 are icons; HUD scores add a 10-picture row beside the number (Christmas tile labels stay, under picture art, for grown-ups)
+- [x] Raise child controls to 76 px: colour swatches (five across on phones), sticker tray items; brush sizes 64 px; zoom arrows are grown-up controls at 48 px
 
 **Motion and feedback**
 - [ ] Route transition: 250 ms fade and scale (reduced motion: none)

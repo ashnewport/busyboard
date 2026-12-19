@@ -11,6 +11,6 @@
 	];
 </script>
 
-<Segmented label="View" size="parent" {options} value={viewOf(game)} onchange={(v) => setView(game, v)}>
+<Segmented label="View" size="parent" bare {options} value={viewOf(game)} onchange={(v) => setView(game, v)}>
 	{#snippet face(v)}<Icon name={v === '2d' ? 'flat' : 'cube'} size={24} />{/snippet}
 </Segmented>

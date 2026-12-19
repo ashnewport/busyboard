@@ -44,3 +44,14 @@ test('a long press fires after a wait, unless it moves or lets go', () => {
 	expect(fire).toHaveBeenCalledTimes(1);
 	vi.useRealTimers();
 });
+
+test('a hold can be made longer', () => {
+	vi.useFakeTimers();
+	const fire = vi.fn();
+	track(0, 0, 'hold', fire, undefined, 600);
+	vi.advanceTimersByTime(500);
+	expect(fire).not.toHaveBeenCalled();
+	vi.advanceTimersByTime(150);
+	expect(fire).toHaveBeenCalledTimes(1);
+	vi.useRealTimers();
+});

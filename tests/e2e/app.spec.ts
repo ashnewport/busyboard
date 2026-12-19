@@ -1,4 +1,13 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+/** Presses and holds, for the buttons that leave, clear or open Settings. */
+async function hold(page: Page, target: Locator, ms = 800) {
+	const b = (await target.boundingBox())!;
+	await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+	await page.mouse.down();
+	await page.waitForTimeout(ms);
+	await page.mouse.up();
+}
 
 test('every sound plays without errors', async ({ page }) => {
 	const errors: string[] = [];
@@ -9,8 +18,11 @@ test('every sound plays without errors', async ({ page }) => {
 	await page.getByRole('link', { name: 'Sounds' }).click();
 	await expect(page.getByRole('heading', { name: 'Sounds' })).toBeVisible();
 	for (const button of await page.locator('.grid button').all()) await button.click();
-	await page.getByRole('link', { name: 'Home' }).click();
-	expect(await page.evaluate(() => location.hash)).toBe('#/');
+	// A quick tap on Home does nothing; holding it leaves.
+	await hold(page, page.getByRole('button', { name: 'Home' }), 100);
+	expect(await page.evaluate(() => location.hash)).toBe('#/sounds');
+	await hold(page, page.getByRole('button', { name: 'Home' }));
+	await expect.poll(() => page.evaluate(() => location.hash)).toBe('#/');
 	expect(errors).toEqual([]);
 });
 
@@ -21,8 +33,12 @@ test('back button returns to home', async ({ page }) => {
 	await expect(page.getByRole('link', { name: 'Busy Board' })).toBeVisible();
 });
 
-test('settings persist across reloads', async ({ page }) => {
-	await page.goto('/#/settings');
+test('Settings opens with a hold, and settings persist across reloads', async ({ page }) => {
+	await page.goto('/');
+	const gear = page.getByRole('button', { name: 'Settings' });
+	await gear.click();
+	await expect(page.getByLabel('Mute')).toHaveCount(0);
+	await hold(page, gear);
 	await page.getByLabel('Mute').check();
 	await page.reload();
 	await expect(page.getByLabel('Mute')).toBeChecked();
@@ -234,7 +250,7 @@ test('the shape sorter can be finished by dragging, and wrong holes bounce', asy
 	const hole = await centre(`.hole[data-shape="${await page.locator('.piece >> nth=0').getAttribute('data-shape')}"]`);
 	await drag([b.x + b.width / 2, b.y + b.height / 2], hole);
 	await expect(page.locator('.piece.placed')).toHaveCount(1);
-	await page.getByRole('button', { name: 'Start again' }).click();
+	await hold(page, page.getByRole('button', { name: 'Start again' }));
 	await expect(page.locator('.piece.placed')).toHaveCount(0);
 	expect(errors).toEqual([]);
 });
@@ -328,14 +344,14 @@ test('the tree can be decorated and lit, and decorations are kept', async ({ pag
 	await page.waitForTimeout(700);
 	await page.reload();
 	await expect(page.locator('.placed')).toHaveCount(2);
-	await page.getByRole('link', { name: 'Back' }).click();
+	await hold(page, page.getByRole('button', { name: 'Back' }));
 	await expect(page.getByRole('link', { name: 'Build a snowman' })).toBeVisible();
 	expect(errors).toEqual([]);
 });
 
 test('snowballs stack biggest first, then the snowman can be dressed', async ({ page }) => {
 	await page.goto('/#/christmas/snowman');
-	await page.getByRole('button', { name: 'Start again' }).click();
+	await hold(page, page.getByRole('button', { name: 'Start again' }));
 	await expect(page.getByRole('button', { name: 'Small snowball' })).toBeDisabled();
 	await sticker(page, 'Big snowball', 0.5, 0.5);
 	await sticker(page, 'Middle snowball', 0.5, 0.5);

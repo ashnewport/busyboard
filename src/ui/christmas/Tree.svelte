@@ -65,7 +65,7 @@
 <GameShell back="#/christmas">
 	{#snippet controls()}
 		<IconButton label="Lights" pressed={lit} onclick={toggle}><Emoji text={lit ? '🌟' : '💡'} /></IconButton>
-		<IconButton label="Start again" icon="restart" onclick={clear} />
+		<IconButton label="Start again" icon="restart" onclick={clear} hold />
 	{/snippet}
 <div class="game" class:lit>
 	<StickerScene {stickers} bind:placed {rule} available={(id) => id !== 'star' || !placed.some((p) => p.id === 'star')} onchange={save}>

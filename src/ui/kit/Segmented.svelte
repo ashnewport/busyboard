@@ -10,7 +10,8 @@
 		value,
 		onchange,
 		face,
-		size = 'child'
+		size = 'child',
+		bare = false
 	}: {
 		label: string;
 		options: { value: T; label: string }[];
@@ -18,10 +19,12 @@
 		onchange: (value: T) => void;
 		face: Snippet<[T]>;
 		size?: 'child' | 'parent';
+		/** No pill of its own, for use inside another (the shell's grown-up pill). */
+		bare?: boolean;
 	} = $props();
 </script>
 
-<div class="segmented {size}" role="group" aria-label={label}>
+<div class="segmented {size}" class:bare role="group" aria-label={label}>
 	{#each options as o (o.value)}
 		<button aria-label={o.label} aria-pressed={value === o.value} onclick={() => (onchange(o.value), buzz())}>
 			{@render face(o.value)}
@@ -38,6 +41,12 @@
 		border-radius: var(--r-pill);
 		background: var(--surface);
 		box-shadow: var(--shadow-2);
+	}
+
+	.bare {
+		padding: 0;
+		background: none;
+		box-shadow: none;
 	}
 
 	button {

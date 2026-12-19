@@ -47,7 +47,10 @@ Sixteen widgets: light switch, big button, doorbell, toggle, sliding bolt, latch
 
 ## Kid-safety and UX rules
 
-- Tap targets are at least 64 px, with generous spacing.
+- Child controls are 76 px (colour swatches shrink only as far as five across a phone allows); grown-up controls are 48 px.
+- Leaving a game (Home or Back), Start again and opening Settings take a 0.6 s hold, with a ring that fills; a quick tap only wiggles the button. Keyboard activation still works at once. Back from a hub page to its menu is a tap.
+- Grown-up controls (zoom, 2D/3D, piece count) sit together in one small white pill, top right, away from play.
+- Nothing a child needs depends on reading: 2D/3D and piece counts are icons, and scores show a row of ten pictures that fills (the number stays beside it for grown-ups).
 - No external links, ads, in-app purchases or data collection.
 - `touch-action: manipulation` stops double-tap zoom; drag areas in 3D use `touch-action: none`. Long-press menus and text selection are off.
 - Every sound is loudness-balanced.
@@ -96,8 +99,8 @@ Direction: "calm chrome, vivid toys". Pages, panels and buttons are warm paper a
 13. ✅ **Zoom and battery:** + / − buttons zoom every game (busy board 2D and 3D, colouring, jigsaw, shapes); once zoomed, arrows or a drag on anything not itself draggable move the view. The browser's own pinch and double-tap zoom are off. The 3D scene draws only while something moves; brush strokes are stored raw and drawn without redrawing older strokes; saves are batched; paint animations run only on the colouring page. Loose jigsaw pieces have a rim and shadow so a pile reads as many pieces.
 14. ✅ **Christmas:** a menu of three games. Decorate the tree: drag baubles, fairy lights, a star (one, which snaps to the top), bells and presents onto a night-time tree with falling snow; 💡 lights it, so decorations twinkle, with a Jingle Bells chime and confetti. Catch the presents: move Santa's sack to catch falling presents (+1) and avoid coal (−1); every 10 is a party; best score kept. Build a snowman: stack three snowballs biggest first (a dashed ring shows where), then add a hat, nose, coal, scarf, twig arms, mittens and a robin. Tree and snowman are saved; drag a sticker off the picture to put it away.
 15. ✅ **Dino Jets:** drag to fly a jet that fires by itself; pterodactyls fly, T-rexes run and big sauropods take three hits; hit dinosaurs pop into stars. Three hearts; a bump makes the jet blink and safe for a moment; game over shows the score, best score and Play again. The pace rises over two minutes. Popped dinosaurs sometimes drop a power-up bubble: 🔱 triple shot and ⚡ rapid fire for 10 seconds, 🛡️ a shield that takes one bump, ❤️ an extra heart. Every 30 points a crowned boss T-rex with a health bar throws slow rocks while other dinosaurs wait; beating it gives a party, +10 points and a heart.
-
 16. ✅ **Foundation:** design tokens and palette; Fredoka bundled; bundled emoji art everywhere (HTML, SVG, canvas, 3D); one game registry with each game loaded on demand; shared kit components, with every screen moved onto `Page` or `GameShell` so chrome no longer covers play; line icons for chrome; a press state and focus ring on every button; unit tests guard the tokens and emoji art.
+17. ✅ **UX safety:** hold-to-leave, hold-to-clear and hold-to-open Settings; the grown-up pill; picture score rows in Catch and Dino Jets; bigger colour swatches.
 
 ## Deferred
 

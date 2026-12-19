@@ -3,21 +3,26 @@
 	import IconButton from './IconButton.svelte';
 	import { provideShell } from './shell.svelte.ts';
 
-	// The layout every game sits in: a top bar (way out on the left, parent controls on the right),
-	// the play area, an optional side tray and a bottom dock. The chrome takes its own space, so it
+	// The layout every game sits in: a top bar (hold-to-leave on the left; child controls, then one
+	// small white pill of grown-up controls, on the right), the play area, an optional side tray and
+	// a bottom dock of child controls. The chrome takes its own space, so it
 	// never covers the play area. Full-screen games (canvas) set `overlay`: the play area then fills
 	// the screen and the bars float over it.
 	let {
 		back = '#/',
 		children,
 		controls,
+		parent,
 		tray,
 		dock,
 		overlay = false
 	}: {
 		back?: string;
 		children: Snippet;
+		/** Child controls in the top bar, such as restart. */
 		controls?: Snippet;
+		/** Grown-up controls (2D/3D, piece count), grouped with zoom in one small pill. */
+		parent?: Snippet;
 		tray?: Snippet;
 		dock?: Snippet;
 		overlay?: boolean;
@@ -29,8 +34,16 @@
 
 <div class="shell" class:overlay class:tray={!!tray}>
 	<header class="top">
-		<IconButton label={back === '#/' ? 'Home' : 'Back'} icon={back === '#/' ? 'home' : 'back'} href={back} />
-		<div class="controls">{@render controls?.()}</div>
+		<IconButton label={back === '#/' ? 'Home' : 'Back'} icon={back === '#/' ? 'home' : 'back'} href={back} hold />
+		<div class="controls">
+			{@render controls?.()}
+			{#if parent || shell.parent.length}
+				<div class="pill" role="group" aria-label="Grown-up controls">
+					{#each shell.parent as p, i (i)}{@render p()}{/each}
+					{@render parent?.()}
+				</div>
+			{/if}
+		</div>
 	</header>
 	<main class="play">{@render children()}</main>
 	{#if tray}<aside class="side">{@render tray()}</aside>{/if}
@@ -57,8 +70,12 @@
 
 	.top {
 		grid-area: top;
+		/* Above the play area, so the zoom arrows that hang below the pill stay on top. */
+		position: relative;
+		z-index: 2;
 		display: flex;
-		align-items: center;
+		/* On narrow phones the controls may wrap to a second line; the way out stays top left. */
+		align-items: flex-start;
 		justify-content: space-between;
 		gap: var(--space-3);
 		pointer-events: none;
@@ -72,8 +89,28 @@
 
 	.controls {
 		display: flex;
+		flex-wrap: wrap;
+		min-height: var(--hit);
 		align-items: center;
+		justify-content: flex-end;
 		gap: var(--space-3);
+	}
+
+	.pill {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: var(--space-1);
+		padding: 4px;
+		border-radius: var(--r-pill);
+		background: var(--surface);
+		box-shadow: var(--shadow-2);
+	}
+
+	/* A thin divider between groups in the pill. */
+	.pill > :global(* + *) {
+		padding-left: var(--space-1);
+		border-left: 2px solid var(--line);
 	}
 
 	.play {

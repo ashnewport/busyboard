@@ -43,7 +43,7 @@
 {/snippet}
 
 <GameShell dock={is3d ? picker : undefined}>
-	{#snippet controls()}
+	{#snippet parent()}
 		{#if !webglFailed}<ViewToggle game="board" />{/if}
 	{/snippet}
 {#if is3d}

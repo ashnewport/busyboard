@@ -6,6 +6,7 @@
 	import { burst, party } from '../confetti.ts';
 	import GameShell from '../kit/GameShell.svelte';
 	import Hud from '../kit/Hud.svelte';
+	import ScoreRow from '../kit/ScoreRow.svelte';
 	import { buzz } from '../state.svelte.ts';
 	import Emoji from '../kit/Emoji.svelte';
 
@@ -161,7 +162,11 @@
 <svelte:window onkeydown={key} />
 <GameShell back="#/christmas" overlay>
 	{#snippet controls()}
-		<Hud><Emoji text="🎁" /> {score} <span class="best"><Emoji text="⭐" /> {top}</span></Hud>
+		<Hud>
+			<span><Emoji text="🎁" /> {score}</span>
+			<span class="best"><Emoji text="🏆" /> {top}</span>
+			{#snippet below()}<ScoreRow count={score} icon="🎁" />{/snippet}
+		</Hud>
 	{/snippet}
 	<canvas bind:this={canvas} onpointerdown={aim} onpointermove={aim} aria-label="Catch the presents: move the sack with your finger, or the arrow keys"></canvas>
 </GameShell>

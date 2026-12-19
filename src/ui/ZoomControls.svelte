@@ -1,9 +1,9 @@
 <script lang="ts">
 	import Icon, { type IconName } from './kit/Icon.svelte';
-	import { useDock } from './kit/shell.svelte.ts';
+	import { useSlot } from './kit/shell.svelte.ts';
 	import { buzz } from './state.svelte.ts';
 
-	// Zoom buttons, and arrows to move around once zoomed. They go in the game shell's dock.
+	// Zoom buttons, and arrows to move around once zoomed. They go in the game shell's grown-up pill.
 	let {
 		zoom,
 		max,
@@ -25,19 +25,19 @@
 		{ label: 'Move down', icon: 'down', fx: 0, fy: -0.3 }
 	];
 
-	const docked = useDock(controls);
+	const docked = useSlot('parent', controls);
 </script>
 
 {#snippet controls()}
 	<div class="zoom">
 		{#if zoom > 0}
-			<div class="pill pad">
+			<div class="pad">
 				{#each arrows as a (a.icon)}
 					<button aria-label={a.label} style:grid-area={a.icon} onclick={() => (onpan(a.fx, a.fy), buzz())}><Icon name={a.icon} size={26} /></button>
 				{/each}
 			</div>
 		{/if}
-		<div class="pill">
+		<div class="levels">
 			<button aria-label="Zoom out" disabled={zoom === 0} onclick={() => (onzoom(-1), buzz())}><Icon name="minus" size={26} /></button>
 			<button aria-label="Zoom in" disabled={zoom === max} onclick={() => (onzoom(1), buzz())}><Icon name="plus" size={26} /></button>
 		</div>
@@ -50,27 +50,24 @@
 	.zoom {
 		position: relative;
 		display: flex;
-		align-items: flex-end;
-		gap: var(--space-2);
 	}
 
-	.pill {
+	.levels {
 		display: flex;
 		gap: var(--space-1);
-		padding: 6px;
-		border-radius: var(--r-pill);
-		background: var(--surface);
-		box-shadow: var(--shadow-2);
 	}
 
-	/* The arrows sit above the zoom buttons, over the play area: it is zoomed in by then. */
+	/* The arrows hang below the pill, over the play area: it is zoomed in by then. */
 	.pad {
 		position: absolute;
-		bottom: calc(100% + var(--space-2));
-		left: 0;
+		top: calc(100% + var(--space-3));
+		right: 0;
 		display: grid;
 		grid-template-areas: '. up .' 'left . right' '. down .';
+		padding: 6px;
 		border-radius: var(--r-md);
+		background: var(--surface);
+		box-shadow: var(--shadow-2);
 	}
 
 	button {

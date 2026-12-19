@@ -17,7 +17,7 @@
 	}
 </script>
 
-<Page title="Sounds" back="#/">
+<Page title="Sounds" back="#/" hold>
 	<div class="grid" use:popIn>
 		{#each sounds as s, i (s.id)}
 			<button aria-label={s.label} style:--tile="var(--{TOYS[i % TOYS.length]})" onclick={(e) => tap(e, s.id)}>

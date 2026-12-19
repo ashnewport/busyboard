@@ -130,7 +130,7 @@
 {#if picture}
 	<GameShell back="#/colour">
 		{#snippet controls()}
-			<IconButton label="Start again" icon="restart" onclick={clear} />
+			<IconButton label="Start again" icon="restart" onclick={clear} hold />
 		{/snippet}
 		{#snippet dock()}
 			<div class="tools">
@@ -237,7 +237,7 @@
 
 	.palette {
 		display: grid;
-		grid-template-columns: repeat(3, 64px);
+		grid-template-columns: repeat(3, var(--swatch-size));
 		align-content: center;
 		gap: var(--space-3);
 		height: 100%;
@@ -245,14 +245,18 @@
 		overflow: auto;
 	}
 
+	.palette {
+		--swatch-size: var(--hit);
+	}
+
 	.palette button {
-		width: 64px;
-		height: 64px;
+		width: var(--swatch-size);
+		height: var(--swatch-size);
 		border: 4px solid var(--surface);
 		border-radius: 50%;
 		background: var(--swatch);
 		box-shadow: var(--shadow-1);
-		font-size: 28px;
+		font-size: 32px;
 		cursor: pointer;
 		transition: transform var(--dur-ui) var(--ease-spring);
 	}
@@ -269,18 +273,15 @@
 		background: currentColor;
 	}
 
+	/* Portrait: five across, as big as the width allows, up to the full child size. */
 	@media (orientation: portrait) {
 		.palette {
-			grid-template-columns: repeat(auto-fill, 52px);
+			--swatch-size: min(var(--hit), calc((100vw - 2 * var(--edge-l) - 4 * var(--space-2)) / 5));
+			grid-template-columns: repeat(5, var(--swatch-size));
 			justify-content: center;
 			gap: var(--space-2);
 			height: auto;
-			padding: 0;
-		}
-
-		.palette button {
-			width: 52px;
-			height: 52px;
+			padding: var(--space-1);
 		}
 	}
 </style>

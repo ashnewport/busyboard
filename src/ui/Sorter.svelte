@@ -18,7 +18,9 @@
 
 <GameShell>
 	{#snippet controls()}
-		<IconButton label="Start again" icon="restart" onclick={reset} />
+		<IconButton label="Start again" icon="restart" onclick={reset} hold />
+	{/snippet}
+	{#snippet parent()}
 		{#if !webglFailed}<ViewToggle game="sorter" />{/if}
 	{/snippet}
 	{#key round}

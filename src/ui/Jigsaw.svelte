@@ -130,8 +130,8 @@
 
 {#if picture}
 	<GameShell back="#/jigsaw">
-		{#snippet controls()}
-			<Segmented label="Pieces" size="parent" options={SIZE_OPTIONS} value={String(n) as '2' | '3' | '4'} onchange={(s) => resize(Number(s))}>
+		{#snippet parent()}
+			<Segmented label="Pieces" size="parent" bare options={SIZE_OPTIONS} value={String(n) as '2' | '3' | '4'} onchange={(s) => resize(Number(s))}>
 				{#snippet face(s)}<Icon name="grid{s}" size={26} />{/snippet}
 			</Segmented>
 		{/snippet}

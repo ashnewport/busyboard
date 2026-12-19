@@ -16,7 +16,7 @@
 		{/each}
 	</TileGrid>
 	<div class="parent">
-		<IconButton label="Settings" icon="settings" href="#/settings" size="parent" />
+		<IconButton label="Settings" icon="settings" href="#/settings" size="parent" hold />
 	</div>
 </Page>
 

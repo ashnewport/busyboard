@@ -62,7 +62,7 @@
 
 <GameShell back="#/christmas">
 	{#snippet controls()}
-		<IconButton label="Start again" icon="restart" onclick={clear} />
+		<IconButton label="Start again" icon="restart" onclick={clear} hold />
 	{/snippet}
 	<StickerScene
 		{stickers}

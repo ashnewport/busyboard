@@ -1,12 +1,14 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { SAFE_HOLD_MS } from '../../core/gesture.ts';
 	import type { Toy } from '../../core/palette.ts';
 	import { pressable } from '../pressable.ts';
 	import { buzz } from '../state.svelte.ts';
 	import Icon, { type IconName } from './Icon.svelte';
 
 	// The round button for chrome (home, back, restart, lights, settings). White by default, or a
-	// toy colour. With `hold`, it fires only after a long press, with a ring that fills meanwhile.
+	// toy colour. With `hold`, it fires only after a long press (SAFE_HOLD_MS), with a ring that
+	// fills meanwhile; a quick tap just wiggles it, as a hint. For leaving, clearing and Settings.
 	let {
 		label,
 		icon,
@@ -43,7 +45,7 @@
 {/snippet}
 
 {#if hold}
-	<button class="btn {size}" class:toned={tone} style:--tone={tone && `var(--${tone})`} aria-label={label} aria-pressed={pressed} use:pressable={{ kind: 'hold', fire }}>
+	<button class="btn {size}" class:toned={tone} style:--tone={tone && `var(--${tone})`} aria-label={label} aria-pressed={pressed} style:--hold="{SAFE_HOLD_MS}ms" use:pressable={{ kind: 'hold', holdMs: SAFE_HOLD_MS, fire }}>
 		<span class="face">{@render face()}</span>
 		<svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" pathLength="1" /></svg>
 	</button>
@@ -125,11 +127,13 @@
 		stroke-linecap: round;
 		stroke-dasharray: 1;
 		stroke-dashoffset: 1;
+		opacity: 0;
 	}
 
-	/* pressable adds .holding while the press lasts; the ring fills in HOLD_MS (450 ms). */
+	/* pressable adds .holding while the press lasts; the ring fills as the hold runs. */
 	.btn:global(.holding) .ring circle {
 		stroke-dashoffset: 0;
-		transition: stroke-dashoffset 450ms linear;
+		opacity: 1;
+		transition: stroke-dashoffset var(--hold) linear;
 	}
 </style>

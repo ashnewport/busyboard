@@ -7,6 +7,7 @@
 	import Button from './kit/Button.svelte';
 	import GameShell from './kit/GameShell.svelte';
 	import Hud from './kit/Hud.svelte';
+	import ScoreRow from './kit/ScoreRow.svelte';
 	import Overlay from './kit/Overlay.svelte';
 	import { BOSS_HP, collect, drop, HEARTS, nextBoss, POWER_UPS, type PowerUp } from '../core/jets.ts';
 	import { buzz } from './state.svelte.ts';
@@ -538,6 +539,7 @@
 			{#if rapidOn}<span aria-label="Rapid fire on"><Emoji text="⚡" /></span>{/if}
 			{#if shield}<span aria-label="Shield on"><Emoji text="🛡️" /></span>{/if}
 			<span><Emoji text="⭐" /> {score}</span>
+			{#snippet below()}<ScoreRow count={score} />{/snippet}
 		</Hud>
 	{/snippet}
 	<canvas bind:this={canvas} onpointerdown={aim} onpointermove={aim} aria-label="Dino Jets: drag to fly the jet; it fires by itself"></canvas>

@@ -8,14 +8,15 @@
 		title,
 		back,
 		children,
-		width = 1040
-	}: { title: string; back?: string; children: Snippet; width?: number } = $props();
+		width = 1040,
+		hold = false
+	}: { title: string; back?: string; children: Snippet; width?: number; hold?: boolean } = $props();
 </script>
 
 <main class="page" style:--width="{width}px">
 	<header>
 		{#if back}
-			<IconButton label={back === '#/' ? 'Home' : 'Back'} icon={back === '#/' ? 'home' : 'back'} href={back} />
+			<IconButton label={back === '#/' ? 'Home' : 'Back'} icon={back === '#/' ? 'home' : 'back'} href={back} {hold} />
 		{/if}
 		<h1>{title}</h1>
 	</header>

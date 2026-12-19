@@ -4,6 +4,8 @@ import { track, type GestureKind, type Tracker } from '../core/gesture.ts';
 export interface PressOptions {
 	kind: GestureKind;
 	alsoDrag?: 'x' | 'y' | 'any';
+	/** How long a 'hold' takes; HOLD_MS by default. */
+	holdMs?: number;
 	fire: () => void;
 }
 
@@ -25,7 +27,7 @@ export function pressable(el: HTMLElement, options: PressOptions) {
 		tracker = track(e.clientX, e.clientY, opts.kind, () => {
 			el.classList.remove('holding');
 			opts.fire();
-		}, opts.alsoDrag);
+		}, opts.alsoDrag, opts.holdMs);
 	}
 
 	function move(e: PointerEvent) {
