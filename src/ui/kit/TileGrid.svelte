@@ -2,18 +2,28 @@
 	import type { Snippet } from 'svelte';
 	import { popIn } from '../motion.ts';
 
-	// Tiles in rows; `min` is the smallest a tile may be before the grid drops a column.
-	let { children, min = 200, label }: { children: Snippet; min?: number; label?: string } = $props();
+	// Tiles in rows, as many across as fit at `min` px each, up to `max`. A short last row is centred, so an odd
+	// tile count still looks balanced.
+	let { children, min = 200, max = 6, label }: { children: Snippet; min?: number; max?: number; label?: string } = $props();
+	const GAP = 24; // --space-5
+	let width = $state(0);
+	const cols = $derived(Math.max(1, Math.min(max, Math.floor((width + GAP) / (min + GAP)))));
 </script>
 
-<nav class="grid" aria-label={label} style:--min="{min}px" use:popIn>
+<nav class="grid" aria-label={label} bind:clientWidth={width} style:--tile="calc((100% - {cols - 1} * var(--space-5)) / {cols})" use:popIn>
 	{@render children()}
 </nav>
 
 <style>
 	.grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min)), 1fr));
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
 		gap: var(--space-5);
+	}
+
+	.grid > :global(*) {
+		flex: 0 0 var(--tile);
+		min-width: 0;
 	}
 </style>

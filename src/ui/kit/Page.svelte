@@ -9,8 +9,20 @@
 		back,
 		children,
 		width = 1040,
-		hold = false
-	}: { title: string; back?: string; children: Snippet; width?: number; hold?: boolean } = $props();
+		hold = false,
+		heading,
+		corner
+	}: {
+		title: string;
+		back?: string;
+		children: Snippet;
+		width?: number;
+		hold?: boolean;
+		/** Drawn in place of the plain title (which stays as the heading's accessible name). */
+		heading?: Snippet;
+		/** A small control in the top-right corner, such as Settings. */
+		corner?: Snippet;
+	} = $props();
 </script>
 
 <main class="page enter" style:--width="{width}px">
@@ -18,7 +30,12 @@
 		{#if back}
 			<IconButton label={back === '#/' ? 'Home' : 'Back'} icon={back === '#/' ? 'home' : 'back'} href={back} {hold} />
 		{/if}
-		<h1>{title}</h1>
+		{#if heading}
+			<h1 aria-label={title}>{@render heading()}</h1>
+		{:else}
+			<h1>{title}</h1>
+		{/if}
+		{#if corner}<div class="corner">{@render corner()}</div>{/if}
 	</header>
 	{@render children()}
 </main>
@@ -36,6 +53,12 @@
 		align-items: center;
 		min-height: var(--hit);
 		margin-bottom: var(--space-5);
+	}
+
+	.corner {
+		grid-column: 3;
+		align-self: start;
+		justify-self: end;
 	}
 
 	h1 {

@@ -8,8 +8,8 @@ export interface Game {
 	/** The route: #/<id>, or #/<hub>/<id> for a game inside a hub. */
 	id: string;
 	label: string;
-	/** Emoji art for its tile. */
-	icon: string;
+	/** Emoji art for its tile: the main emoji, then up to two smaller ones around it. */
+	scene: string[];
 	tone: Toy;
 	load: () => Promise<{ default: Component }>;
 	/** Games shown inside this one's hub page. */
@@ -17,24 +17,24 @@ export interface Game {
 }
 
 export const GAMES: Game[] = [
-	{ id: 'board', label: 'Busy Board', icon: '🧸', tone: 'tangerine', load: () => import('./Board.svelte') },
-	{ id: 'sounds', label: 'Sounds', icon: '🎵', tone: 'mint', load: () => import('./Soundboard.svelte') },
-	{ id: 'colour', label: 'Colouring', icon: '🎨', tone: 'lilac', load: () => import('./Colouring.svelte') },
-	{ id: 'jigsaw', label: 'Jigsaw', icon: '🧩', tone: 'sky', load: () => import('./Jigsaw.svelte') },
-	{ id: 'sorter', label: 'Shapes', icon: '🔺', tone: 'coral', load: () => import('./Sorter.svelte') },
+	{ id: 'board', label: 'Busy Board', scene: ['🧸', '🔔', '💡'], tone: 'tangerine', load: () => import('./Board.svelte') },
+	{ id: 'sounds', label: 'Sounds', scene: ['🥁', '🎵', '🎺'], tone: 'mint', load: () => import('./Soundboard.svelte') },
+	{ id: 'colour', label: 'Colouring', scene: ['🎨', '🖌️', '🌈'], tone: 'lilac', load: () => import('./Colouring.svelte') },
+	{ id: 'jigsaw', label: 'Jigsaw', scene: ['🧩', '🚀', '⭐'], tone: 'sky', load: () => import('./Jigsaw.svelte') },
+	{ id: 'sorter', label: 'Shapes', scene: ['🔷', '🔺', '🟡'], tone: 'coral', load: () => import('./Sorter.svelte') },
 	{
 		id: 'christmas',
 		label: 'Christmas',
-		icon: '🎄',
+		scene: ['🎄', '🎁', '⛄'],
 		tone: 'sun',
 		load: () => import('./christmas/Christmas.svelte'),
 		children: [
-			{ id: 'tree', label: 'Decorate the tree', icon: '🎄', tone: 'mint', load: () => import('./christmas/Tree.svelte') },
-			{ id: 'catch', label: 'Catch the presents', icon: '🎁', tone: 'coral', load: () => import('./christmas/Catch.svelte') },
-			{ id: 'snowman', label: 'Build a snowman', icon: '⛄', tone: 'sky', load: () => import('./christmas/Snowman.svelte') }
+			{ id: 'tree', label: 'Decorate the tree', scene: ['🎄', '⭐', '🔔'], tone: 'mint', load: () => import('./christmas/Tree.svelte') },
+			{ id: 'catch', label: 'Catch the presents', scene: ['🎁', '🎅', '❄️'], tone: 'coral', load: () => import('./christmas/Catch.svelte') },
+			{ id: 'snowman', label: 'Build a snowman', scene: ['⛄', '🥕', '❄️'], tone: 'sky', load: () => import('./christmas/Snowman.svelte') }
 		]
 	},
-	{ id: 'jets', label: 'Dino Jets', icon: '✈️', tone: 'blush', load: () => import('./Jets.svelte') }
+	{ id: 'jets', label: 'Dino Jets', scene: ['✈️', '🦖', '💥'], tone: 'blush', load: () => import('./Jets.svelte') }
 ];
 
 const loaded = new Map<Game, Promise<{ default: Component }>>();
