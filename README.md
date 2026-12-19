@@ -26,4 +26,4 @@ pnpm dev
 
 ## GitHub Pages
 
-Run `pnpm gh-pages` once. Then, in the repository's **Settings → Pages**, set the source to **Deploy from a branch**, branch `gh-pages`, folder `/`. The site appears at `https://ashnewport.github.io/busyboard/`.
+Run `pnpm gh-pages` once. Then, in the repository's **Settings → Pages**, set the source to **Deploy from a branch**, branch `gh-pages`, folder `/`. The site appears at https://ashnewport.com/busyboard/.
