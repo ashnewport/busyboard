@@ -13,6 +13,8 @@ export interface Handlers {
 	gesture?: GestureKind;
 	/** For a tap: a drag this way counts too. */
 	drag?: 'x' | 'y' | 'any';
+	/** For things picked up and moved: called with points on a plane `height` in front of the board. */
+	grab?: { height: number; start(): void; move(x: number, y: number): void; end(x: number, y: number): void };
 }
 
 export interface Stage {
@@ -81,11 +83,24 @@ export function createStage(container: HTMLElement): Stage {
 	const targets: THREE.Object3D[] = [];
 	const raycaster = new THREE.Raycaster();
 	let gesture: Tracker | undefined;
+	let grabbing: Handlers['grab'];
+	const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1));
+	const hit = new THREE.Vector3();
+
+	function aim(e: PointerEvent) {
+		const rect = canvas.getBoundingClientRect();
+		raycaster.setFromCamera(new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1), camera);
+	}
+
+	/** Where the pointer meets the plane `height` in front of the board. */
+	function onPlane(e: PointerEvent, height: number): THREE.Vector3 {
+		aim(e);
+		plane.constant = -height;
+		return raycaster.ray.intersectPlane(plane, hit) ?? hit;
+	}
 
 	function handlersAt(e: PointerEvent): Handlers | undefined {
-		const rect = canvas.getBoundingClientRect();
-		const ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
-		raycaster.setFromCamera(ndc, camera);
+		aim(e);
 		// The nearest hit may be any part of an object; walk up to the one with handlers.
 		let object: THREE.Object3D | null = raycaster.intersectObjects(targets, true)[0]?.object ?? null;
 		while (object && !object.userData.handlers) object = object.parent;
@@ -94,20 +109,38 @@ export function createStage(container: HTMLElement): Stage {
 
 	function down(e: PointerEvent) {
 		const handlers = handlersAt(e);
-		if (!handlers || gesture) return;
-		gesture = track(e.clientX, e.clientY, handlers.gesture ?? 'tap', handlers.tap, handlers.drag);
+		if (!handlers || gesture || grabbing) return;
 		canvas.setPointerCapture(e.pointerId);
+		if (handlers.grab) {
+			grabbing = handlers.grab;
+			grabbing.start();
+			return;
+		}
+		gesture = track(e.clientX, e.clientY, handlers.gesture ?? 'tap', handlers.tap, handlers.drag);
+	}
+
+	function move(e: PointerEvent) {
+		gesture?.move(e.clientX, e.clientY);
+		if (grabbing) {
+			const p = onPlane(e, grabbing.height);
+			grabbing.move(p.x, p.y);
+		}
 	}
 
 	function up(e: PointerEvent) {
 		gesture?.up(e.clientX, e.clientY);
 		gesture = undefined;
+		if (grabbing) {
+			const p = onPlane(e, grabbing.height);
+			grabbing.end(p.x, p.y);
+			grabbing = undefined;
+		}
 	}
 
 	canvas.addEventListener('pointerdown', down);
-	canvas.addEventListener('pointermove', (e) => gesture?.move(e.clientX, e.clientY));
+	canvas.addEventListener('pointermove', move);
 	canvas.addEventListener('pointerup', up);
-	canvas.addEventListener('pointercancel', () => (gesture?.cancel(), (gesture = undefined)));
+	canvas.addEventListener('pointercancel', up);
 
 	const frames: ((dt: number, t: number) => void)[] = [];
 	const timer = new THREE.Timer();

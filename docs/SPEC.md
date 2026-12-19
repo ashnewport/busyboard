@@ -26,9 +26,9 @@ A digital busy board, a sounds board and a few simple games for small children. 
 Home (big buttons, scrolls as the list grows)
  ├─ Busy Board     2D or 3D
  ├─ Sounds         one board of musical toys and silly sounds
- ├─ Colouring     five pictures to fill in
+ ├─ Colouring     ten pictures and a blank page; fill or brush
  ├─ Jigsaw
- ├─ Shape Sorter   2D or 3D (planned)
+ ├─ Shapes         shape sorter, 2D or 3D
  └─ ⚙ Settings     volume, mute, vibration, reset
 ```
 
@@ -74,7 +74,9 @@ src/assets/sounds  Optional CC0 samples named by sound id
 7. ✅ **Phase B:** in 3D, a picker at the bottom flips between four boards: the classic board; chain reactions (crank → gears → wheel, lever → ball → bell, dominoes → drum); wires and lights (a spark runs to a bulb, star, fan or siren; all four on is a party); and a marble run (two gates pick one of three buckets; one route plays xylophone bars). The connected boards are 3D only.
 8. ✅ **Phase C:** Colouring in: five pictures (house, fish, flower, car, rocket). Pick a colour, tap an area to fill it; each fill plays a rising xylophone note. A finished picture gets a party. Colours are saved per picture; 🔄 starts again. Tap only: painting on drag repainted too much by accident.
 9. ✅ **Phase D:** Jigsaw (2D): drag pieces into place, with 4, 9 or 16 pieces.
-10. **Phase E:** Shape sorter (2D and 3D): drag shapes into matching holes.
+10. ✅ **Colouring v2:** five more pictures (dinosaur, cat, butterfly, castle, train) and a blank page; a fill/brush toggle with three brush sizes, where a stroke stays inside the area it starts in; gold, silver and copper metallics, three glitters and rainbow. Strokes are saved per picture.
+11. ✅ **Gestures:** the 3D camera is fixed (no rotation). Switches and the lever slide, the bolt and zip slide only, the crank turns with a drag round, and the doors and marble-run button take a long press. A keyboard click still works everything.
+12. ✅ **Phase E:** Shape sorter (2D and 3D): drag six shapes into matching holes; a wrong hole bounces the shape back; all six is a party and a new shuffled round.
 
 ## Deferred
 

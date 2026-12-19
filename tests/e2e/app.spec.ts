@@ -187,3 +187,61 @@ test('a jigsaw can be solved by dragging every piece home', async ({ page }) => 
 	await expect(page.locator('svg.piece.placed')).toHaveCount(9);
 	expect(errors).toEqual([]);
 });
+
+test('the shape sorter can be finished by dragging, and wrong holes bounce', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('pageerror', (e) => errors.push(e.message));
+
+	await page.goto('/');
+	await page.getByRole('link', { name: 'Shapes' }).click();
+	await expect(page.locator('.piece')).toHaveCount(6);
+	const centre = async (sel: string) => {
+		const b = (await page.locator(sel).boundingBox())!;
+		return [b.x + b.width / 2, b.y + b.height / 2];
+	};
+	const drag = async (from: number[], to: number[]) => {
+		await page.mouse.move(from[0], from[1]);
+		await page.mouse.down();
+		await page.mouse.move(to[0], to[1], { steps: 8 });
+		await page.mouse.up();
+		await page.waitForTimeout(400);
+	};
+	const holes = page.locator('.hole');
+	for (let i = 0; i < 6; i++) {
+		const hole = await centre(`.hole >> nth=${i}`);
+		const holeShape = await holes.nth(i).getAttribute('data-shape');
+		const piece = page.locator(`.piece[data-shape="${holeShape}"]`);
+		// A shape dropped on a wrong hole goes back to the tray.
+		if (i === 0) {
+			const other = page.locator(`.piece:not([data-shape="${holeShape}"]):not(.placed)`).first();
+			const from = await other.boundingBox();
+			await drag([from!.x + from!.width / 2, from!.y + from!.height / 2], hole);
+			await expect(page.locator('.piece.placed')).toHaveCount(0);
+		}
+		const b = (await piece.boundingBox())!;
+		await drag([b.x + b.width / 2, b.y + b.height / 2], hole);
+		await expect(page.locator('.piece.placed')).toHaveCount(i + 1);
+	}
+	await expect(page.locator('body > canvas')).toHaveCount(1);
+	// A new round starts.
+	await expect(page.locator('.piece.placed')).toHaveCount(0, { timeout: 5000 });
+	expect(errors).toEqual([]);
+});
+
+test('the 3D shape sorter loads and takes shapes', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('pageerror', (e) => errors.push(e.message));
+	page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+
+	await page.goto('/#/sorter');
+	await page.getByRole('button', { name: '3D' }).click();
+	await expect(page.locator('.stage canvas')).toHaveCount(1);
+	await page.waitForTimeout(500);
+	for (const button of await page.locator('.sr-only button').all()) await button.dispatchEvent('click');
+	await page.mouse.move(640, 600);
+	await page.mouse.down();
+	await page.mouse.move(640, 200, { steps: 8 });
+	await page.mouse.up();
+	await page.waitForTimeout(1500);
+	expect(errors).toEqual([]);
+});

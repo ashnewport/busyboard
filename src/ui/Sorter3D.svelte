@@ -1,0 +1,54 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { play } from '../audio/engine.ts';
+	import { SHAPES } from '../core/sorter.ts';
+	import type { Sorter3D } from '../three/sorter.ts';
+	import { burst, party } from './confetti.ts';
+	import { buzz } from './state.svelte.ts';
+
+	let { onfail }: { onfail: () => void } = $props();
+	let container: HTMLDivElement;
+	let sorter: Sorter3D | undefined;
+
+	onMount(() => {
+		let disposed = false;
+		let dispose = () => {};
+		Promise.all([import('../three/stage.ts'), import('../three/sorter.ts')])
+			.then(([{ createStage }, { buildSorter }]) => {
+				if (disposed) return;
+				const stage = createStage(container);
+				dispose = stage.dispose;
+				sorter = buildSorter(stage, {
+					sound: (id) => (void play(id), buzz()),
+					celebrate: (kind) => (kind === 'party' ? party() : burst(24))
+				});
+			})
+			.catch(onfail);
+		return () => {
+			disposed = true;
+			dispose();
+		};
+	});
+</script>
+
+<div class="stage" bind:this={container} role="img" aria-label="3D shape sorter"></div>
+<ul class="sr-only">
+	{#each SHAPES as s (s.id)}
+		<li><button onclick={() => sorter?.post(s.id)}>Put the {s.label.toLowerCase()} in</button></li>
+	{/each}
+</ul>
+
+<style>
+	.stage {
+		position: fixed;
+		inset: 0;
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+</style>
