@@ -32,6 +32,8 @@
 
 	let order: Shape[] = $state(shuffle(SHAPES));
 	let pieces = $state(newPieces());
+	/** The hole the dragged piece is close to and fits, which glows. */
+	let near: string | undefined = $state();
 	let dragging: { piece: (typeof pieces)[number]; id: number; dx: number; dy: number } | undefined;
 
 	function newPieces() {
@@ -83,8 +85,12 @@
 	function move(e: PointerEvent) {
 		if (!dragging || e.pointerId !== dragging.id) return;
 		const p = toSvg(e);
-		dragging.piece.x = p.x + dragging.dx;
-		dragging.piece.y = p.y + dragging.dy;
+		const piece = dragging.piece;
+		piece.x = p.x + dragging.dx;
+		piece.y = p.y + dragging.dy;
+		// Glow the right hole as the piece comes near it.
+		const hole = holeAt(holes, piece.x, piece.y, HOLE_R * 1.6);
+		near = hole?.shape.id === piece.shape.id ? hole.shape.id : undefined;
 	}
 
 	function up(e: PointerEvent) {
@@ -94,6 +100,7 @@
 		removeEventListener('pointercancel', up);
 		const { piece } = dragging;
 		dragging = undefined;
+		near = undefined;
 		piece.lifted = false;
 		const hole = holeAt(holes, piece.x, piece.y, HOLE_R * 1.2);
 		if (hole?.shape.id === piece.shape.id) return post(piece);
@@ -120,9 +127,20 @@
 	<div class="inner" bind:clientWidth={width} bind:clientHeight={height}>
 	{#if width}
 		<svg bind:this={svg} viewBox="0 0 {W} {H}" aria-hidden="true">
+			<defs>
+				<!-- A shadow inside each hole, from its top edge, so the holes look cut into the lid. -->
+				<filter id="inset" x="-20%" y="-20%" width="140%" height="140%">
+					<feFlood flood-color="black" flood-opacity="0.55" />
+					<feComposite in2="SourceAlpha" operator="out" />
+					<feOffset dy="12" />
+					<feGaussianBlur stdDeviation="5" />
+					<feComposite in2="SourceAlpha" operator="in" />
+					<feMerge><feMergeNode in="SourceGraphic" /><feMergeNode /></feMerge>
+				</filter>
+			</defs>
 			<rect class="box" x={lid.x} y={lid.y} width={lid.w} height={lid.h} rx="36" />
 			{#each holes as h (h.shape.id)}
-				<path class="hole" data-shape={h.shape.id} d={shapePath(h.shape, h.x, h.y, HOLE_R)} />
+				<path class="hole" class:near={near === h.shape.id} data-shape={h.shape.id} d={shapePath(h.shape, h.x, h.y, HOLE_R)} filter="url(#inset)" />
 			{/each}
 			{#each pieces as p (p.shape.id)}
 				<g
@@ -136,7 +154,12 @@
 					onpointerdown={(e) => down(e, p)}
 					role="presentation"
 				>
-					<path d={shapePath(p.shape, 0, 0, R)} fill={p.shape.color} />
+					<!-- Moulded: a darker copy below for the lip, the face on top, a soft shine. -->
+					<g class="mould">
+						<path class="lip" d={shapePath(p.shape, 0, 8, R)} fill={p.shape.color} />
+						<path class="face" d={shapePath(p.shape, 0, 0, R)} fill={p.shape.color} />
+						<path class="shine" d={shapePath(p.shape, -R * 0.12, -R * 0.14, R * 0.45)} />
+					</g>
 				</g>
 			{/each}
 		</svg>
@@ -175,7 +198,23 @@
 	}
 
 	.hole {
-		fill: var(--ink);
+		fill: color-mix(in srgb, var(--ink) 88%, var(--tangerine-lip));
+		stroke: var(--tangerine-lip);
+		stroke-width: 6;
+		stroke-linejoin: round;
+		transition: stroke var(--dur-ui);
+	}
+
+	.hole.near {
+		stroke: var(--sun);
+		stroke-width: 10;
+		animation: near 0.8s ease-in-out infinite alternate;
+	}
+
+	@keyframes near {
+		to {
+			stroke: var(--surface);
+		}
 	}
 
 	.piece {
@@ -183,24 +222,35 @@
 		cursor: grab;
 	}
 
-	.piece path {
-		stroke: var(--ink);
-		stroke-width: 5;
-		stroke-linejoin: round;
-		filter: drop-shadow(0 6px 0 rgb(46 42 59 / 0.2));
+	.mould {
+		filter: drop-shadow(0 6px 4px rgb(46 42 59 / 0.18));
 		transition: scale 0.15s;
 	}
 
-	.piece.lifted path {
+	.lip {
+		filter: brightness(0.72);
+	}
+
+	.face {
+		stroke: rgb(46 42 59 / 0.15);
+		stroke-width: 3;
+		stroke-linejoin: round;
+	}
+
+	.shine {
+		fill: rgb(255 255 255 / 0.28);
+	}
+
+	.piece.lifted .mould {
 		scale: 1.12;
-		filter: drop-shadow(0 14px 6px rgb(46 42 59 / 0.2));
+		filter: drop-shadow(0 16px 8px rgb(46 42 59 / 0.22));
 	}
 
 	.piece.placed {
 		pointer-events: none;
 	}
 
-	.piece.placed path {
+	.piece.placed .mould {
 		scale: 0.85;
 		filter: none;
 		opacity: 0.9;
