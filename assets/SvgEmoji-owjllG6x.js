@@ -1,0 +1,1 @@
+import{A as e,P as t,W as n,c as r,et as i,ht as a,mt as o,q as s}from"./index-DENIbq4R.js";var c=s(`<image></image>`);function l(s,l){a(l,!0);let u=e(l,`x`,3,0),d=e(l,`y`,3,0);var f=c();i(e=>{t(f,`href`,e),t(f,`x`,u()-l.size/2),t(f,`y`,d()-l.size/2),t(f,`width`,l.size),t(f,`height`,l.size)},[()=>r(l.char)]),n(s,f),o()}export{l as t};
