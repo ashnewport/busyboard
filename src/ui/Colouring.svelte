@@ -266,6 +266,13 @@
 		--swatch-size: var(--hit);
 	}
 
+	/* Wide screens: four across, so the palette sits closer to the picture and the pair looks centred. */
+	@media (orientation: landscape) and (min-aspect-ratio: 4/3) {
+		.palette {
+			grid-template-columns: repeat(4, var(--swatch-size));
+		}
+	}
+
 	.palette button {
 		width: var(--swatch-size);
 		height: var(--swatch-size);
@@ -298,7 +305,8 @@
 			justify-content: center;
 			gap: var(--space-2);
 			height: auto;
-			padding: var(--space-1);
+			/* Room for the chosen swatch to grow without being clipped. */
+			padding: var(--space-2);
 		}
 	}
 </style>
