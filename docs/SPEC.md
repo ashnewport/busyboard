@@ -14,7 +14,9 @@ A digital version of a wooden busy board, plus a soundboard. Kids open it, tap a
 | Age modes | **Little (1 to 3):** a 2D board with big tap targets, no camera and simple gestures. **Big (3 to 6):** a 3D board you can rotate, with the full set of widgets |
 | Boards | One hand-designed board for each age mode |
 | Style | Flat cartoon to start, because it is quickest to build. Colours and shapes live in a single `theme.ts`, so other styles (wooden toy, low-poly) can be added later as a setting |
-| Parent gate | A simple sum (for example "tap 7 + 5") protects settings |
+| Parent gate | None in v1: Settings are open. A gate is deferred |
+| Offline budget | 10 MB total precache |
+| Language | English only. No recorded voices |
 | Audio | A Web Audio synth for clicks, beeps and switches. Short CC0 samples for animals, vehicles and silly sounds. Credits go in `public/sounds/CREDITS.md` |
 | Feedback | Sound, haptics (`navigator.vibrate`, which works on Android but not on iOS), confetti, and hidden surprises behind doors |
 
@@ -27,7 +29,7 @@ Home (big buttons, scrolls as the list grows)
  ├─ Vehicles     │ Soundboard pages: a grid of big picture buttons
  ├─ Instruments  │
  ├─ Silly        ┘
- └─ ⚙ (math gate) → Settings
+ └─ ⚙ Settings
 ```
 
 - Every page except Home has one large Home button in a fixed corner.
@@ -67,7 +69,7 @@ Four pages, each with about 8 to 12 big picture buttons:
 
 Each tap restarts its sound, and the soundboard plays at most 4 sounds at once.
 
-## Settings (behind the gate)
+## Settings
 
 - Age mode: Little or Big
 - Volume and mute
@@ -100,15 +102,12 @@ public/sounds  CC0 samples (.mp3 or .ogg) and CREDITS.md
 ## Milestones
 
 1. Scaffold the project, PWA manifest and icons, deploy to Pages, and confirm it works offline.
-2. Home page and soundboard pages, including audio and the math gate.
+2. Home page and soundboard pages, including audio.
 3. Little-mode 2D board.
 4. Big-mode 3D board.
 5. Polish: confetti, haptics, surprises, and Playwright smoke tests.
 
-## Open questions
+## Deferred
 
-1. **App name and icon:** keep "Busyboard"? The URL will be `ashnewport.github.io/busyboard`.
-2. **Download budget:** how large can the offline install be? 5 MB is suggested, which allows about 40 short samples.
-3. **Languages:** English only, or should animal names be spoken in more than one language?
-4. **Recorded voice:** do you want a voice to say the name of each animal or vehicle?
-5. **Style examples:** add a hidden theme switcher in Settings later, to compare flat, wooden and low-poly styles?
+- Parent gate in front of Settings (for example a simple sum)
+- Style switcher in Settings: flat, wooden and low-poly

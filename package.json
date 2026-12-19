@@ -1,0 +1,31 @@
+{
+	"name": "busyboard",
+	"private": true,
+	"version": "0.1.0",
+	"type": "module",
+	"description": "A digital busy board and soundboard for small children. Works offline.",
+	"scripts": {
+		"dev": "vite",
+		"build": "vite build",
+		"preview": "vite preview",
+		"check": "svelte-check --tsconfig ./tsconfig.json",
+		"test": "vitest run --passWithNoTests",
+		"test:e2e": "playwright test",
+		"icons": "node scripts/icons.ts",
+		"gh-pages": "bash scripts/gh-pages.sh"
+	},
+	"devDependencies": {
+		"@playwright/test": "^1.66.1",
+		"@sveltejs/vite-plugin-svelte": "^7.3.3",
+		"@types/node": "^26.6.12",
+		"playwright": "^1.66.1",
+		"svelte": "^5.61.1",
+		"svelte-check": "^4.8.1",
+		"typescript": "^6.0.3",
+		"vite": "^8.4.4",
+		"vite-plugin-pwa": "^2.0.0",
+		"vitest": "^5.1.2",
+		"workbox-build": "^7.4.1",
+		"workbox-window": "^7.4.1"
+	}
+}
