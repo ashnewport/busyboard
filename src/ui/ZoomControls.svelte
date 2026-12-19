@@ -1,12 +1,14 @@
 <script lang="ts">
+	import Icon, { type IconName } from './kit/Icon.svelte';
+	import { useDock } from './kit/shell.svelte.ts';
 	import { buzz } from './state.svelte.ts';
 
+	// Zoom buttons, and arrows to move around once zoomed. They go in the game shell's dock.
 	let {
 		zoom,
 		max,
 		onzoom,
-		onpan,
-		lift = false
+		onpan
 	}: {
 		/** Current level, 0 for no zoom. */
 		zoom: number;
@@ -14,81 +16,74 @@
 		onzoom: (step: number) => void;
 		/** Moves the view by a fraction of the screen: -1 to 1 on each axis, y up. */
 		onpan: (fx: number, fy: number) => void;
-		/** Sits higher, above a picker at the bottom of the screen. */
-		lift?: boolean;
 	} = $props();
 
-	const arrows = [
-		{ label: 'Move up', icon: '▲', fx: 0, fy: 0.3, area: 'up' },
-		{ label: 'Move left', icon: '◀', fx: -0.3, fy: 0, area: 'left' },
-		{ label: 'Move right', icon: '▶', fx: 0.3, fy: 0, area: 'right' },
-		{ label: 'Move down', icon: '▼', fx: 0, fy: -0.3, area: 'down' }
+	const arrows: { label: string; icon: IconName; fx: number; fy: number }[] = [
+		{ label: 'Move up', icon: 'up', fx: 0, fy: 0.3 },
+		{ label: 'Move left', icon: 'left', fx: -0.3, fy: 0 },
+		{ label: 'Move right', icon: 'right', fx: 0.3, fy: 0 },
+		{ label: 'Move down', icon: 'down', fx: 0, fy: -0.3 }
 	];
+
+	const docked = useDock(controls);
 </script>
 
-<div class="zoom" class:lift>
-	{#if zoom > 0}
-		<div class="pad">
-			{#each arrows as a (a.area)}
-				<button aria-label={a.label} style:grid-area={a.area} onclick={() => (onpan(a.fx, a.fy), buzz())}>{a.icon}</button>
-			{/each}
+{#snippet controls()}
+	<div class="zoom">
+		{#if zoom > 0}
+			<div class="pill pad">
+				{#each arrows as a (a.icon)}
+					<button aria-label={a.label} style:grid-area={a.icon} onclick={() => (onpan(a.fx, a.fy), buzz())}><Icon name={a.icon} size={26} /></button>
+				{/each}
+			</div>
+		{/if}
+		<div class="pill">
+			<button aria-label="Zoom out" disabled={zoom === 0} onclick={() => (onzoom(-1), buzz())}><Icon name="minus" size={26} /></button>
+			<button aria-label="Zoom in" disabled={zoom === max} onclick={() => (onzoom(1), buzz())}><Icon name="plus" size={26} /></button>
 		</div>
-	{/if}
-	<div class="levels">
-		<button aria-label="Zoom out" disabled={zoom === 0} onclick={() => (onzoom(-1), buzz())}>−</button>
-		<button aria-label="Zoom in" disabled={zoom === max} onclick={() => (onzoom(1), buzz())}>+</button>
 	</div>
-</div>
+{/snippet}
+
+{#if !docked}{@render controls()}{/if}
 
 <style>
 	.zoom {
-		position: fixed;
-		left: max(12px, env(safe-area-inset-left));
-		bottom: max(12px, env(safe-area-inset-bottom));
-		z-index: 10;
+		position: relative;
 		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 8px;
+		align-items: flex-end;
+		gap: var(--space-2);
 	}
 
-	.zoom.lift {
-		bottom: calc(max(12px, env(safe-area-inset-bottom)) + 92px);
-	}
-
-	.levels,
-	.pad {
+	.pill {
 		display: flex;
-		gap: 4px;
-		padding: 5px;
-		border-radius: 999px;
-		background: #fff;
-		box-shadow: 0 4px 0 #0002;
+		gap: var(--space-1);
+		padding: 6px;
+		border-radius: var(--r-pill);
+		background: var(--surface);
+		box-shadow: var(--shadow-2);
 	}
 
+	/* The arrows sit above the zoom buttons, over the play area: it is zoomed in by then. */
 	.pad {
+		position: absolute;
+		bottom: calc(100% + var(--space-2));
+		left: 0;
 		display: grid;
 		grid-template-areas: '. up .' 'left . right' '. down .';
-		border-radius: 24px;
+		border-radius: var(--r-md);
 	}
 
 	button {
-		width: 52px;
-		height: 52px;
+		display: grid;
+		place-items: center;
+		width: var(--hit-parent);
+		height: var(--hit-parent);
+		padding: 0;
 		border: none;
 		border-radius: 50%;
 		background: none;
-		font: inherit;
-		font-size: 2rem;
-		font-weight: 800;
 		color: var(--ink);
 		cursor: pointer;
-	}
-
-	.pad button {
-		width: 40px;
-		height: 40px;
-		font-size: 1.1rem;
 	}
 
 	button:disabled {
@@ -96,6 +91,7 @@
 	}
 
 	button:active:not(:disabled) {
-		background: #ffe3cf;
+		background: var(--bg-deep);
+		transform: scale(0.92);
 	}
 </style>

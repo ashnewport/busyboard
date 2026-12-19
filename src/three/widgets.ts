@@ -1,5 +1,6 @@
 // Low-poly models of each busy board widget, built from primitives.
 // Each widget sits in a 1 × 1 cell on the board's front face (z = 0) and sticks out towards +z.
+import { palette } from '../core/palette.ts';
 import gsap from 'gsap';
 import * as THREE from 'three';
 import { ABACUS_BEADS, type WidgetDef } from '../core/board.ts';
@@ -58,7 +59,7 @@ export function createModel(def: WidgetDef): Model {
 			group.add(box(0.34, 0.72, 0.06, WHITE));
 			group.add(disc(0.12, 0.1, c, 0, -0.18, 0.08));
 			const bell = pivot(group, 0, 0.3, 0.12);
-			bell.add(mesh(new THREE.ConeGeometry(0.13, 0.2, 24), mat('#ffd166'), 0, -0.1, 0), sphere(0.04, '#ffd166', 0, -0.22, 0));
+			bell.add(mesh(new THREE.ConeGeometry(0.13, 0.2, 24), mat(palette.sun), 0, -0.1, 0), sphere(0.04, palette.sun, 0, -0.22, 0));
 			let amp = 0;
 			return {
 				group,
@@ -70,7 +71,7 @@ export function createModel(def: WidgetDef): Model {
 			};
 		}
 		case 'toggle': {
-			const led = glow('#ef476f');
+			const led = glow(palette.coral);
 			group.add(sphere(0.12, led, 0, 0.22, 0.08));
 			const track = box(0.52, 0.22, 0.08, '#ced4da', 0, -0.18);
 			group.add(track);
@@ -81,7 +82,7 @@ export function createModel(def: WidgetDef): Model {
 				group,
 				set: (s) => {
 					e.target = s;
-					const color = s ? '#06d6a0' : '#ef476f';
+					const color = s ? palette.mint : palette.coral;
 					led.color.set(color);
 					led.emissive.set(color);
 					track.material = mat(s ? c : '#ced4da');
@@ -103,7 +104,7 @@ export function createModel(def: WidgetDef): Model {
 			return { group, set: (s) => (e.target = s), update: (dt) => (bar.position.x = -e.step(dt) * 0.16) };
 		}
 		case 'latch': {
-			group.add(box(0.42, 0.9, 0.05, '#d4a05a', -0.24, 0), box(0.42, 0.9, 0.05, '#d4a05a', 0.24, 0));
+			group.add(box(0.42, 0.9, 0.05, palette.woodRim, -0.24, 0), box(0.42, 0.9, 0.05, palette.woodRim, 0.24, 0));
 			group.add(box(0.14, 0.14, 0.08, GREY, -0.22, 0, 0.09));
 			const eye = mesh(new THREE.TorusGeometry(0.06, 0.02, 8, 24), mat('#495057'), 0.28, 0, 0.1);
 			group.add(eye);
@@ -127,13 +128,13 @@ export function createModel(def: WidgetDef): Model {
 			animal.position.z = 0.03;
 			group.add(animal);
 			const hinge = pivot(group, -0.32, 0, 0.04);
-			hinge.add(box(0.62, 0.82, 0.05, c, 0.31, 0, 0), sphere(0.04, '#ffd166', 0.54, 0, 0.06));
+			hinge.add(box(0.62, 0.82, 0.05, c, 0.31, 0, 0), sphere(0.04, palette.sun, 0.54, 0, 0.06));
 			const e = new Ease(0, 'elastic.out(1, 0.6)', 1);
 			return { group, set: (s) => (e.target = s), update: (dt) => (hinge.rotation.y = -e.step(dt) * 1.9) };
 		}
 		case 'spinner': {
 			const wheel = pivot(group, 0, -0.04, 0.02);
-			const colors = ['#ef476f', '#ffd166', '#06d6a0', '#118ab2', '#9b5de5', '#ff8a3d'];
+			const colors = [palette.coral, palette.sun, palette.mint, palette.ocean, palette.lilac, palette.tangerine];
 			colors.forEach((color, i) => {
 				const seg = mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.06, 8, 1, false, (i / 6) * Math.PI * 2, Math.PI / 3), mat(color), 0, 0, 0.03);
 				seg.rotation.x = Math.PI / 2;
@@ -156,7 +157,7 @@ export function createModel(def: WidgetDef): Model {
 		case 'gears': {
 			const big = gear(0.24, 10, c);
 			big.position.set(-0.12, -0.12, 0);
-			const small = gear(0.15, 7, '#ef476f');
+			const small = gear(0.15, 7, palette.coral);
 			small.position.set(0.24, 0.22, 0);
 			group.add(big, small);
 			const e = new Ease(0, 'elastic.out(1, 0.4)', 1);
@@ -174,7 +175,7 @@ export function createModel(def: WidgetDef): Model {
 			group.add(box(0.86, 0.06, 0.08, wood, 0, 0.36), box(0.86, 0.06, 0.08, wood, 0, -0.36));
 			group.add(box(0.06, 0.78, 0.08, wood, -0.4, 0), box(0.06, 0.78, 0.08, wood, 0.4, 0));
 			const beads: THREE.Mesh[][] = [];
-			['#ef476f', '#118ab2', '#06d6a0'].forEach((color, row) => {
+			[palette.coral, palette.ocean, palette.mint].forEach((color, row) => {
 				const y = 0.2 - row * 0.2;
 				const rod = mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.76, 8), mat(wood), 0, y, 0.06);
 				rod.rotation.z = Math.PI / 2;
@@ -234,15 +235,15 @@ export function createModel(def: WidgetDef): Model {
 			return { group, set: (s) => (e.target = s), update: (dt) => (strap.rotation.z = e.step(dt) * 0.7) };
 		}
 		case 'laces': {
-			const shoe = '#118ab2';
+			const shoe = palette.ocean;
 			group.add(box(0.7, 0.22, 0.24, shoe, 0, -0.22), sphere(0.2, shoe, 0.25, -0.18, 0.12), box(0.36, 0.3, 0.22, shoe, -0.16, 0.0));
 			group.add(box(0.74, 0.06, 0.26, WHITE, 0, -0.34));
 			const bow = pivot(group, -0.04, 0.12, 0.26);
-			const loop = (x: number) => mesh(new THREE.TorusGeometry(0.07, 0.018, 8, 20), mat('#ffd166'), x, 0, 0);
+			const loop = (x: number) => mesh(new THREE.TorusGeometry(0.07, 0.018, 8, 20), mat(palette.sun), x, 0, 0);
 			bow.add(loop(-0.08), loop(0.08));
 			const loose = pivot(group, -0.04, 0.08, 0.26);
 			const end = (x: number, r: number) => {
-				const m = box(0.03, 0.26, 0.03, '#ffd166', x, -0.12, 0);
+				const m = box(0.03, 0.26, 0.03, palette.sun, x, -0.12, 0);
 				m.rotation.z = r;
 				return m;
 			};

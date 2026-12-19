@@ -1,23 +1,24 @@
 // Chain reactions: a crank turns a train of gears that spins a wheel; a lever drops a ball down
 // a ramp onto a bell; tipping the first domino knocks the whole row into a drum.
+import { palette } from '../../core/palette.ts';
 import gsap from 'gsap';
 import * as THREE from 'three';
 import { box, DARK, disc, gear, GREY, mat, mesh, pivot, Polyline, roll, sphere, track, WHITE } from '../parts.ts';
 import { pad } from '../stage.ts';
 import type { BoardContent, BoardContext } from './types.ts';
 
-const SECTORS = ['#ef476f', '#ffd166', '#06d6a0', '#118ab2', '#9b5de5', '#ff8a3d'];
+const SECTORS = [palette.coral, palette.sun, palette.mint, palette.ocean, palette.lilac, palette.tangerine];
 
 export function build({ stage, sound, celebrate }: BoardContext): BoardContent {
 	const root = stage.root;
 
 	// Gears: each meshes with the next, so neighbours turn the opposite way, faster when smaller.
 	const train: { x: number; r: number; teeth: number; color: string }[] = [
-		{ x: -1.55, r: 0.34, teeth: 12, color: '#ff8a3d' },
-		{ x: -0.9, r: 0.22, teeth: 8, color: '#06d6a0' },
-		{ x: -0.36, r: 0.24, teeth: 9, color: '#118ab2' },
-		{ x: 0.2, r: 0.24, teeth: 9, color: '#9b5de5' },
-		{ x: 0.98, r: 0.46, teeth: 16, color: '#ffd166' }
+		{ x: -1.55, r: 0.34, teeth: 12, color: palette.tangerine },
+		{ x: -0.9, r: 0.22, teeth: 8, color: palette.mint },
+		{ x: -0.36, r: 0.24, teeth: 9, color: palette.ocean },
+		{ x: 0.2, r: 0.24, teeth: 9, color: palette.lilac },
+		{ x: 0.98, r: 0.46, teeth: 16, color: palette.sun }
 	];
 	const Y = 1.45;
 	const gears = train.map(({ x, r, teeth, color }) => {
@@ -27,7 +28,7 @@ export function build({ stage, sound, celebrate }: BoardContext): BoardContent {
 		return g;
 	});
 	// The crank's handle, and the wheel fixed to the last gear.
-	gears[0].add(box(0.06, 0.3, 0.06, DARK, 0, 0.18, 0.13), disc(0.07, 0.22, '#ef476f', 0, 0.3, 0.22));
+	gears[0].add(box(0.06, 0.3, 0.06, DARK, 0, 0.18, 0.13), disc(0.07, 0.22, palette.coral, 0, 0.3, 0.22));
 	const wheel = pivot(gears[4], 0, 0, 0.14);
 	SECTORS.forEach((color, i) => {
 		const seg = mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.05, 8, 1, false, (i / 6) * Math.PI * 2, Math.PI / 3), mat(color));
@@ -54,14 +55,14 @@ export function build({ stage, sound, celebrate }: BoardContext): BoardContent {
 	const RADIUS = 0.09;
 	const ramp: [number, number][] = [[-1.2, 0.55], [1.45, 0.15], [1.6, -0.05], [-1.4, -0.5]];
 	root.add(track(ramp, RADIUS, '#9c6644'));
-	const ball = sphere(RADIUS, '#ef476f', ramp[0][0], ramp[0][1], 0.2);
+	const ball = sphere(RADIUS, palette.coral, ramp[0][0], ramp[0][1], 0.2);
 	root.add(ball);
 	const lever = pivot(root, -1.7, 0.45, 0.1);
-	lever.add(box(0.5, 0.07, 0.07, '#118ab2', 0.2, 0, 0), sphere(0.08, '#118ab2', 0.45, 0, 0));
+	lever.add(box(0.5, 0.07, 0.07, palette.ocean, 0.2, 0, 0), sphere(0.08, palette.ocean, 0.45, 0, 0));
 	root.add(disc(0.06, 0.12, GREY, -1.7, 0.45, 0.06));
 	lever.rotation.z = 0.5;
 	const bell = pivot(root, -1.55, -0.28, 0.16);
-	bell.add(mesh(new THREE.ConeGeometry(0.17, 0.26, 24), mat('#ffd166'), 0, -0.13, 0), sphere(0.05, '#ffd166', 0, -0.28, 0));
+	bell.add(mesh(new THREE.ConeGeometry(0.17, 0.26, 24), mat(palette.sun), 0, -0.13, 0), sphere(0.05, palette.sun, 0, -0.28, 0));
 	root.add(box(0.06, 0.14, 0.1, GREY, -1.55, -0.21, 0.1));
 	let rolling = false;
 	const leverPad = pad(1.1, 0.7);
@@ -95,7 +96,7 @@ export function build({ stage, sound, celebrate }: BoardContext): BoardContent {
 		return hinge;
 	});
 	const drum = pivot(root, 1.6, -1.35, 0.05);
-	drum.add(disc(0.34, 0.3, '#ef476f'), disc(0.3, 0.32, WHITE, 0, 0, 0.17));
+	drum.add(disc(0.34, 0.3, palette.coral), disc(0.3, 0.32, WHITE, 0, 0, 0.17));
 	let fallen = false;
 	let busy = false;
 	const dominoPad = pad(3.2, 0.9);

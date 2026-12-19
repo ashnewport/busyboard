@@ -1,6 +1,8 @@
 // Shared building blocks for the 3D boards: toon materials, primitive shapes and tweened values.
+import { palette } from '../core/palette.ts';
 import gsap from 'gsap';
 import * as THREE from 'three';
+import { emojiUrl } from '../core/emoji.ts';
 
 /** A value that springs to each new target with a GSAP tween, so motion overshoots and settles. */
 export class Ease {
@@ -64,23 +66,25 @@ export function glow(color: string) {
 	return new THREE.MeshToonMaterial({ color, emissive: color, emissiveIntensity: 0 });
 }
 
+/** Bundled emoji art as a texture. It fills in once the art has loaded. */
 export function emojiTexture(emoji: string) {
 	const canvas = document.createElement('canvas');
 	canvas.width = canvas.height = 256;
-	const ctx = canvas.getContext('2d')!;
-	ctx.font = '200px sans-serif';
-	ctx.textAlign = 'center';
-	ctx.textBaseline = 'middle';
-	ctx.fillText(emoji, 128, 140);
 	const texture = new THREE.CanvasTexture(canvas);
 	texture.colorSpace = THREE.SRGBColorSpace;
+	const img = new Image();
+	img.onload = () => {
+		canvas.getContext('2d')!.drawImage(img, 16, 16, 224, 224);
+		texture.needsUpdate = true;
+	};
+	img.src = emojiUrl(emoji);
 	return texture;
 }
 
 export function gear(r: number, teeth: number, color: string) {
 	const g = new THREE.Group();
 	g.add(disc(r, 0.1, color));
-	g.add(disc(r * 0.35, 0.12, '#fff6e0'));
+	g.add(disc(r * 0.35, 0.12, palette.bg));
 	for (let i = 0; i < teeth; i++) {
 		const tooth = box(0.08, 0.1, 0.1, color);
 		const a = (i / teeth) * Math.PI * 2;
@@ -92,7 +96,7 @@ export function gear(r: number, teeth: number, color: string) {
 }
 
 export const GREY = '#adb5bd';
-export const DARK = '#2b2140';
+export const DARK = palette.ink;
 export const WHITE = '#ffffff';
 
 

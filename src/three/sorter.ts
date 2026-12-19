@@ -1,5 +1,6 @@
 // The 3D shape sorter: a box front with six holes cut in it, and six chunky shapes to pick up and
 // post through the matching hole.
+import { palette } from '../core/palette.ts';
 import gsap from 'gsap';
 import * as THREE from 'three';
 import { holeAt, SHAPES, shuffle, type Shape } from '../core/sorter.ts';
@@ -50,7 +51,7 @@ export function buildSorter(stage: Stage, cb: SorterCallbacks): Sorter3D {
 			front.holes.push(new THREE.Path(outline(hole.shape, HOLE_R).map((p) => p.add(new THREE.Vector2(hole.x - PANEL.x, hole.y - PANEL.y)))));
 		}
 		const geo = new THREE.ExtrudeGeometry(front, { depth: PANEL.depth, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2, curveSegments: 4 });
-		panel = mesh(geo, mat('#ff8a3d'), PANEL.x, PANEL.y, 0);
+		panel = mesh(geo, mat(palette.tangerine), PANEL.x, PANEL.y, 0);
 		root.add(panel);
 	}
 

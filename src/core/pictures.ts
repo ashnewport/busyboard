@@ -1,6 +1,8 @@
 // Colouring pictures. Each is a 400 Ã— 400 drawing made of regions, painted in order, so later
 // regions sit on top. A region is one SVG path.
 
+import { palette } from './palette.ts';
+
 export interface Region {
 	id: string;
 	d: string;
@@ -53,7 +55,7 @@ export const pictures: Picture[] = [
 			{ id: 'trunk', d: rect(330, 230, 20, 80) },
 			{ id: 'leaves', d: circle(340, 215, 38) }
 		],
-		colours: { sky: '#8ecae6', sun: '#ffd166', ground: '#06d6a0', chimney: '#9c6644', wall: '#ff8fab', roof: '#ef476f', door: '#9c6644', 'window-left': '#ffd166', 'window-right': '#ffd166', trunk: '#9c6644', leaves: '#06d6a0' }
+		colours: { sky: palette.sky, sun: palette.sun, ground: palette.mint, chimney: '#9c6644', wall: palette.blush, roof: palette.coral, door: '#9c6644', 'window-left': palette.sun, 'window-right': palette.sun, trunk: '#9c6644', leaves: palette.mint }
 	},
 	{
 		id: 'fish',
@@ -74,7 +76,7 @@ export const pictures: Picture[] = [
 			{ id: 'bubble-2', d: circle(355, 70, 10) },
 			{ id: 'bubble-3', d: circle(330, 40, 8) }
 		],
-		colours: { water: '#118ab2', sand: '#ffd166', seaweed: '#06d6a0', tail: '#ff8a3d', 'top-fin': '#ff8a3d', body: '#ffd166', stripe: '#ef476f', 'side-fin': '#ff8a3d', eye: '#ffffff', pupil: '#2b2140', 'bubble-1': '#8ecae6', 'bubble-2': '#8ecae6', 'bubble-3': '#8ecae6' }
+		colours: { water: palette.ocean, sand: palette.sun, seaweed: palette.mint, tail: palette.tangerine, 'top-fin': palette.tangerine, body: palette.sun, stripe: palette.coral, 'side-fin': palette.tangerine, eye: '#ffffff', pupil: palette.ink, 'bubble-1': palette.sky, 'bubble-2': palette.sky, 'bubble-3': palette.sky }
 	},
 	{
 		id: 'flower',
@@ -90,7 +92,7 @@ export const pictures: Picture[] = [
 			...petals,
 			{ id: 'centre', d: circle(200, 140, 28) }
 		],
-		colours: { background: '#fff3b0', stem: '#06d6a0', 'leaf-left': '#06d6a0', 'leaf-right': '#06d6a0', pot: '#ff8a3d', rim: '#9c6644', 'petal-1': '#ff8fab', 'petal-2': '#9b5de5', 'petal-3': '#ff8fab', 'petal-4': '#9b5de5', 'petal-5': '#ff8fab', 'petal-6': '#9b5de5', centre: '#ffd166' }
+		colours: { background: '#fff3b0', stem: palette.mint, 'leaf-left': palette.mint, 'leaf-right': palette.mint, pot: palette.tangerine, rim: '#9c6644', 'petal-1': palette.blush, 'petal-2': palette.lilac, 'petal-3': palette.blush, 'petal-4': palette.lilac, 'petal-5': palette.blush, 'petal-6': palette.lilac, centre: palette.sun }
 	},
 	{
 		id: 'car',
@@ -111,7 +113,7 @@ export const pictures: Picture[] = [
 			{ id: 'hub-left', d: circle(125, 268, 13) },
 			{ id: 'hub-right', d: circle(275, 268, 13) }
 		],
-		colours: { sky: '#8ecae6', cloud: '#ffffff', road: '#495057', lines: '#ffd166', cabin: '#ef476f', body: '#ef476f', 'window-left': '#cdeefd', 'window-right': '#cdeefd', light: '#ffd166', 'wheel-left': '#2b2140', 'wheel-right': '#2b2140', 'hub-left': '#adb5bd', 'hub-right': '#adb5bd' }
+		colours: { sky: palette.sky, cloud: '#ffffff', road: '#495057', lines: palette.sun, cabin: palette.coral, body: palette.coral, 'window-left': '#cdeefd', 'window-right': '#cdeefd', light: palette.sun, 'wheel-left': palette.ink, 'wheel-right': palette.ink, 'hub-left': '#adb5bd', 'hub-right': '#adb5bd' }
 	},
 	{
 		id: 'rocket',
@@ -131,7 +133,7 @@ export const pictures: Picture[] = [
 			{ id: 'nose', d: 'M160 150Q200 40 240 150Z' },
 			{ id: 'window', d: circle(200, 195, 22) }
 		],
-		colours: { space: '#2b2140', 'star-1': '#ffd166', 'star-2': '#ffd166', 'star-3': '#ffd166', planet: '#9b5de5', ring: '#ff8fab', flame: '#ff8a3d', 'fin-left': '#ef476f', 'fin-right': '#ef476f', body: '#ffffff', nose: '#ef476f', window: '#8ecae6' }
+		colours: { space: palette.ink, 'star-1': palette.sun, 'star-2': palette.sun, 'star-3': palette.sun, planet: palette.lilac, ring: palette.blush, flame: palette.tangerine, 'fin-left': palette.coral, 'fin-right': palette.coral, body: '#ffffff', nose: palette.coral, window: palette.sky }
 	},
 	{
 		id: 'dino',
@@ -152,7 +154,7 @@ export const pictures: Picture[] = [
 			{ id: 'spots', d: circle(165, 222, 13) + circle(205, 255, 10) + circle(130, 250, 8) },
 			{ id: 'eye', d: circle(314, 92, 7) }
 		],
-		colours: { sky: '#8ecae6', sun: '#ffd166', ground: '#9c6644', trunk: '#9c6644', leaves: '#06d6a0', tail: '#06d6a0', 'back-leg': '#06d6a0', 'front-leg': '#06d6a0', body: '#06d6a0', neck: '#06d6a0', head: '#06d6a0', spots: '#118ab2', eye: '#2b2140' }
+		colours: { sky: palette.sky, sun: palette.sun, ground: '#9c6644', trunk: '#9c6644', leaves: palette.mint, tail: palette.mint, 'back-leg': palette.mint, 'front-leg': palette.mint, body: palette.mint, neck: palette.mint, head: palette.mint, spots: palette.ocean, eye: palette.ink }
 	},
 	{
 		id: 'cat',
@@ -176,7 +178,7 @@ export const pictures: Picture[] = [
 			{ id: 'cheek-left', d: circle(138, 226, 15) },
 			{ id: 'cheek-right', d: circle(262, 226, 15) }
 		],
-		colours: { background: '#fff3b0', body: '#ff8a3d', 'ear-left': '#ff8a3d', 'ear-right': '#ff8a3d', 'inner-left': '#ff8fab', 'inner-right': '#ff8fab', head: '#ff8a3d', collar: '#118ab2', bell: '#ffd166', 'eye-left': '#06d6a0', 'eye-right': '#06d6a0', 'pupil-left': '#2b2140', 'pupil-right': '#2b2140', nose: '#ff8fab', 'cheek-left': '#ff8fab', 'cheek-right': '#ff8fab' }
+		colours: { background: '#fff3b0', body: palette.tangerine, 'ear-left': palette.tangerine, 'ear-right': palette.tangerine, 'inner-left': palette.blush, 'inner-right': palette.blush, head: palette.tangerine, collar: palette.ocean, bell: palette.sun, 'eye-left': palette.mint, 'eye-right': palette.mint, 'pupil-left': palette.ink, 'pupil-right': palette.ink, nose: palette.blush, 'cheek-left': palette.blush, 'cheek-right': palette.blush }
 	},
 	{
 		id: 'butterfly',
@@ -198,7 +200,7 @@ export const pictures: Picture[] = [
 			{ id: 'body', d: ellipse(200, 218, 13, 72) },
 			{ id: 'head', d: circle(200, 135, 17) }
 		],
-		colours: { sky: '#8ecae6', grass: '#06d6a0', 'wing-top-left': '#9b5de5', 'wing-top-right': '#9b5de5', 'wing-bottom-left': '#ff8fab', 'wing-bottom-right': '#ff8fab', 'spot-top-left': '#ffd166', 'spot-top-right': '#ffd166', 'spot-bottom-left': '#ffd166', 'spot-bottom-right': '#ffd166', 'antenna-left': '#2b2140', 'antenna-right': '#2b2140', body: '#2b2140', head: '#2b2140' }
+		colours: { sky: palette.sky, grass: palette.mint, 'wing-top-left': palette.lilac, 'wing-top-right': palette.lilac, 'wing-bottom-left': palette.blush, 'wing-bottom-right': palette.blush, 'spot-top-left': palette.sun, 'spot-top-right': palette.sun, 'spot-bottom-left': palette.sun, 'spot-bottom-right': palette.sun, 'antenna-left': palette.ink, 'antenna-right': palette.ink, body: palette.ink, head: palette.ink }
 	},
 	{
 		id: 'castle',
@@ -220,7 +222,7 @@ export const pictures: Picture[] = [
 			{ id: 'window-left', d: rect(88, 190, 24, 38, 10) },
 			{ id: 'window-right', d: rect(288, 190, 24, 38, 10) }
 		],
-		colours: { sky: '#8ecae6', sun: '#ffd166', hill: '#06d6a0', battlements: '#adb5bd', 'tower-left': '#adb5bd', 'tower-right': '#adb5bd', wall: '#ced4da', 'flag-left': '#ef476f', 'flag-right': '#ef476f', 'roof-left': '#9b5de5', 'roof-right': '#9b5de5', door: '#9c6644', 'window-left': '#ffd166', 'window-right': '#ffd166' }
+		colours: { sky: palette.sky, sun: palette.sun, hill: palette.mint, battlements: '#adb5bd', 'tower-left': '#adb5bd', 'tower-right': '#adb5bd', wall: '#ced4da', 'flag-left': palette.coral, 'flag-right': palette.coral, 'roof-left': palette.lilac, 'roof-right': palette.lilac, door: '#9c6644', 'window-left': palette.sun, 'window-right': palette.sun }
 	},
 	{
 		id: 'train',
@@ -246,7 +248,7 @@ export const pictures: Picture[] = [
 			{ id: 'wheel-3', d: circle(290, 306, 24) },
 			{ id: 'wheel-4', d: circle(340, 308, 20) }
 		],
-		colours: { sky: '#8ecae6', hills: '#06d6a0', track: '#9c6644', smoke: '#ced4da', coupling: '#495057', carriage: '#118ab2', 'carriage-window': '#cdeefd', chimney: '#2b2140', 'chimney-top': '#2b2140', boiler: '#ef476f', cab: '#ef476f', 'cab-roof': '#2b2140', 'cab-window': '#cdeefd', light: '#ffd166', 'wheel-1': '#2b2140', 'wheel-2': '#2b2140', 'wheel-3': '#2b2140', 'wheel-4': '#2b2140' }
+		colours: { sky: palette.sky, hills: palette.mint, track: '#9c6644', smoke: '#ced4da', coupling: '#495057', carriage: palette.ocean, 'carriage-window': '#cdeefd', chimney: palette.ink, 'chimney-top': palette.ink, boiler: palette.coral, cab: palette.coral, 'cab-roof': palette.ink, 'cab-window': '#cdeefd', light: palette.sun, 'wheel-1': palette.ink, 'wheel-2': palette.ink, 'wheel-3': palette.ink, 'wheel-4': palette.ink }
 	}
 ];
 
@@ -256,5 +258,5 @@ export const blankPage: Picture = { id: 'blank', label: 'Blank page', emoji: 'ðŸ
 /** Everything that can be coloured: the blank page first, then the pictures. */
 export const colourables: Picture[] = [blankPage, ...pictures];
 
-export const PALETTE = ['#ef476f', '#ff8a3d', '#ffd166', '#06d6a0', '#118ab2', '#8ecae6', '#9b5de5', '#ff8fab', '#9c6644', '#2b2140'];
+export const PALETTE = [palette.coral, palette.tangerine, palette.sun, palette.mint, palette.ocean, palette.sky, palette.lilac, palette.blush, '#9c6644', palette.ink];
 export const BLANK = '#ffffff';

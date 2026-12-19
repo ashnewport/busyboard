@@ -113,7 +113,7 @@ test('every region of every colouring picture can be tapped, and finishing one i
 	for (const name of names) {
 		await page.goto('/#/colour');
 		await page.getByRole('link', { name }).click();
-		await page.getByRole('radio', { name: 'Colour #ef476f' }).click();
+		await page.getByRole('radio', { name: 'Colour #f2685c' }).click();
 		// For each region, find a point where a tap lands on that region and not on one above it.
 		const points = await page.locator('.canvas path.fill').evaluateAll((paths) =>
 			paths.map((path) => {
@@ -140,7 +140,7 @@ test('every region of every colouring picture can be tapped, and finishing one i
 
 test('the brush paints strokes that stay after a reload', async ({ page }) => {
 	await page.goto('/#/colour/house');
-	await page.getByRole('radio', { name: 'Brush big' }).click();
+	await page.getByRole('button', { name: 'Brush big' }).click();
 	await page.getByRole('radio', { name: 'Gold' }).click();
 	const box = (await page.locator('.canvas').boundingBox())!;
 	await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.1);

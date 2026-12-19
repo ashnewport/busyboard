@@ -1,43 +1,16 @@
 <script lang="ts">
+	import Icon from './kit/Icon.svelte';
+	import Segmented from './kit/Segmented.svelte';
 	import { setView, viewOf } from './state.svelte.ts';
 
+	// Flat or 3D, remembered per game. A parent control, so it is small.
 	let { game }: { game: string } = $props();
-	const view = $derived(viewOf(game));
+	const options = [
+		{ value: '2d' as const, label: '2D' },
+		{ value: '3d' as const, label: '3D' }
+	];
 </script>
 
-<div class="toggle" role="group" aria-label="View">
-	<button aria-pressed={view === '2d'} onclick={() => setView(game, '2d')}>2D</button>
-	<button aria-pressed={view === '3d'} onclick={() => setView(game, '3d')}>3D</button>
-</div>
-
-<style>
-	.toggle {
-		position: fixed;
-		top: max(12px, env(safe-area-inset-top));
-		right: max(12px, env(safe-area-inset-right));
-		z-index: 10;
-		display: flex;
-		padding: 6px;
-		border-radius: 999px;
-		background: #fff;
-		box-shadow: 0 4px 0 #0002;
-	}
-
-	button {
-		min-width: 64px;
-		height: 60px;
-		border: none;
-		border-radius: 999px;
-		background: none;
-		font: inherit;
-		font-size: 1.4rem;
-		font-weight: 800;
-		color: var(--ink);
-		cursor: pointer;
-	}
-
-	button[aria-pressed='true'] {
-		background: var(--accent);
-		color: #fff;
-	}
-</style>
+<Segmented label="View" size="parent" {options} value={viewOf(game)} onchange={(v) => setView(game, v)}>
+	{#snippet face(v)}<Icon name={v === '2d' ? 'flat' : 'cube'} size={24} />{/snippet}
+</Segmented>

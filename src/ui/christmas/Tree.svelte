@@ -1,18 +1,23 @@
 <script lang="ts">
+	import { palette } from '../../core/palette.ts';
 	import { play } from '../../audio/engine.ts';
 	import { loadPlaced, savePlaced, type DropRule, type Placed } from '../../core/stickers.ts';
 	import { party } from '../confetti.ts';
+	import GameShell from '../kit/GameShell.svelte';
+	import IconButton from '../kit/IconButton.svelte';
 	import StickerScene from '../StickerScene.svelte';
 	import { buzz } from '../state.svelte.ts';
 	import Snow from './Snow.svelte';
+	import Emoji from '../kit/Emoji.svelte';
+	import SvgEmoji from '../kit/SvgEmoji.svelte';
 
 	const KEY = 'busyboard.tree';
 	const stickers = [
-		{ id: 'bauble-red', label: 'Red bauble', colour: '#ef476f' },
-		{ id: 'bauble-gold', label: 'Gold bauble', colour: '#ffd166' },
-		{ id: 'bauble-blue', label: 'Blue bauble', colour: '#118ab2' },
-		{ id: 'bauble-purple', label: 'Purple bauble', colour: '#9b5de5' },
-		{ id: 'light', label: 'Fairy light', colour: '#ff8a3d' },
+		{ id: 'bauble-red', label: 'Red bauble', colour: palette.coral },
+		{ id: 'bauble-gold', label: 'Gold bauble', colour: palette.sun },
+		{ id: 'bauble-blue', label: 'Blue bauble', colour: palette.ocean },
+		{ id: 'bauble-purple', label: 'Purple bauble', colour: palette.lilac },
+		{ id: 'light', label: 'Fairy light', colour: palette.tangerine },
 		{ id: 'star', label: 'Star', emoji: '⭐' },
 		{ id: 'bell', label: 'Bell', emoji: '🔔' },
 		{ id: 'candy', label: 'Candy cane', emoji: '🍬' },
@@ -22,7 +27,7 @@
 		{ id: 'teddy', label: 'Teddy', emoji: '🧸' }
 	];
 	type Sticker = (typeof stickers)[number];
-	const LIGHT_COLOURS = ['#ff8a3d', '#06d6a0', '#ef476f', '#ffd166', '#8ecae6'];
+	const LIGHT_COLOURS = [palette.tangerine, palette.mint, palette.coral, palette.sun, palette.sky];
 	const TOP = { x: 200, y: 62 };
 
 	let placed: Placed[] = $state(loadPlaced(KEY, stickers.map((s) => s.id)));
@@ -57,11 +62,12 @@
 	}
 </script>
 
-<div class="controls">
-	<button class="switch" aria-pressed={lit} aria-label="Lights" onclick={toggle}>{lit ? '🌟' : '💡'}</button>
-	<button aria-label="Start again" onclick={clear}>🔄</button>
-</div>
-<main class="game" class:lit>
+<GameShell back="#/christmas">
+	{#snippet controls()}
+		<IconButton label="Lights" pressed={lit} onclick={toggle}><Emoji text={lit ? '🌟' : '💡'} /></IconButton>
+		<IconButton label="Start again" icon="restart" onclick={clear} />
+	{/snippet}
+<div class="game" class:lit>
 	<StickerScene {stickers} bind:placed {rule} available={(id) => id !== 'star' || !placed.some((p) => p.id === 'star')} onchange={save}>
 		{#snippet scene()}
 			<defs>
@@ -95,56 +101,16 @@
 					<ellipse cy="0" rx="9" ry="13" fill={c} />
 				</g>
 			{:else}
-				<text class:twinkle={s.id === 'star'} class="emoji" style:--delay="0s" font-size={s.id === 'star' ? 56 : 44} text-anchor="middle" dominant-baseline="central">{s.emoji}</text>
+				<g class:twinkle={s.id === 'star'} style:--delay="0s"><SvgEmoji char={s.emoji!} size={s.id === 'star' ? 60 : 48} /></g>
 			{/if}
 		{/snippet}
 	</StickerScene>
-</main>
+</div>
+</GameShell>
 
 <style>
 	.game {
-		position: fixed;
-		inset: calc(max(12px, env(safe-area-inset-top)) + 84px) 12px 12px;
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(150px, 30%);
-		grid-template-rows: minmax(0, 1fr);
-		gap: 16px;
-	}
-
-	@media (orientation: portrait) {
-		.game {
-			grid-template-columns: none;
-			grid-template-rows: minmax(0, 1fr) auto;
-		}
-	}
-
-	.controls {
-		position: fixed;
-		top: max(12px, env(safe-area-inset-top));
-		right: max(12px, env(safe-area-inset-right));
-		z-index: 10;
-		display: flex;
-		gap: 10px;
-	}
-
-	.controls button {
-		width: 72px;
-		height: 72px;
-		border: none;
-		border-radius: 50%;
-		background: #fff;
-		box-shadow: 0 4px 0 #0002;
-		font-size: 36px;
-		cursor: pointer;
-	}
-
-	.switch[aria-pressed='true'] {
-		background: #fff3b0;
-		box-shadow: 0 0 0 4px var(--accent), 0 4px 0 #0002;
-	}
-
-	.emoji {
-		user-select: none;
+		display: contents;
 	}
 
 	/* Lit: baubles, lights and the star glow and twinkle, each a little out of step. */
@@ -153,13 +119,13 @@
 	}
 
 	.lit :global(.bulb) {
-		filter: drop-shadow(0 0 6px #fff);
+		filter: drop-shadow(0 0 6px var(--surface));
 	}
 
 	@keyframes twinkle {
 		from {
 			opacity: 1;
-			filter: drop-shadow(0 0 8px #fff8);
+			filter: drop-shadow(0 0 8px rgb(255 255 255 / 0.5));
 		}
 		to {
 			opacity: 0.55;

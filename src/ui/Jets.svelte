@@ -1,11 +1,16 @@
 <script lang="ts">
+	import { palette } from '../core/palette.ts';
 	import { onMount } from 'svelte';
 	import { play } from '../audio/engine.ts';
 	import { best, canvasGame, emoji, type CanvasGame } from './canvasGame.ts';
 	import { burst, party } from './confetti.ts';
-	import HomeButton from './HomeButton.svelte';
+	import Button from './kit/Button.svelte';
+	import GameShell from './kit/GameShell.svelte';
+	import Hud from './kit/Hud.svelte';
+	import Overlay from './kit/Overlay.svelte';
 	import { BOSS_HP, collect, drop, HEARTS, nextBoss, POWER_UPS, type PowerUp } from '../core/jets.ts';
 	import { buzz } from './state.svelte.ts';
+	import Emoji from './kit/Emoji.svelte';
 
 	// Dino Jets: a side-scrolling shooter. Drag to fly; the jet fires by itself. Dinosaurs come
 	// from the right, on the ground and in the air, and pop into stars when hit. Three hearts.
@@ -367,7 +372,7 @@
 		}
 
 		for (const s of shots) {
-			ctx.fillStyle = '#ffd166';
+			ctx.fillStyle = palette.sun;
 			ctx.beginPath();
 			ctx.ellipse(s.x, s.y, u * 0.22, u * 0.08, 0, 0, Math.PI * 2);
 			ctx.fill();
@@ -392,8 +397,8 @@
 		// The jet, blinking while it recovers from a bump.
 		if (!(jet.hurt > 0 && Math.floor(jet.hurt * 10) % 2)) drawJet(ctx, jet.x, jet.y, u);
 		if (shield) {
-			ctx.strokeStyle = '#8ecae6';
-			ctx.fillStyle = '#8ecae633';
+			ctx.strokeStyle = palette.sky;
+			ctx.fillStyle = `${palette.sky}33`;
 			ctx.lineWidth = 4;
 			ctx.beginPath();
 			ctx.arc(jet.x, jet.y, u * 0.85, 0, Math.PI * 2);
@@ -418,16 +423,16 @@
 		ctx.translate(x, y);
 		ctx.lineJoin = 'round';
 		ctx.lineWidth = u * 0.06;
-		ctx.strokeStyle = '#2b2140';
+		ctx.strokeStyle = palette.ink;
 		// Flame
-		ctx.fillStyle = '#ff8a3d';
+		ctx.fillStyle = palette.tangerine;
 		ctx.beginPath();
 		ctx.moveTo(-u * 0.55, -u * 0.1);
 		ctx.lineTo(-u * (0.8 + Math.random() * 0.15), 0);
 		ctx.lineTo(-u * 0.55, u * 0.1);
 		ctx.fill();
 		// Wing and tail
-		ctx.fillStyle = '#118ab2';
+		ctx.fillStyle = palette.ocean;
 		ctx.beginPath();
 		ctx.moveTo(-u * 0.1, 0);
 		ctx.lineTo(-u * 0.35, u * 0.45);
@@ -440,7 +445,7 @@
 		ctx.fill();
 		ctx.stroke();
 		// Body
-		ctx.fillStyle = '#ef476f';
+		ctx.fillStyle = palette.coral;
 		ctx.beginPath();
 		ctx.moveTo(-u * 0.55, -u * 0.12);
 		ctx.quadraticCurveTo(u * 0.3, -u * 0.2, u * 0.6, 0);
@@ -461,8 +466,8 @@
 		const flap = Math.sin(phase * 1.5) * u * 0.35;
 		ctx.lineJoin = 'round';
 		ctx.lineWidth = u * 0.05;
-		ctx.strokeStyle = '#2b2140';
-		ctx.fillStyle = '#9b5de5';
+		ctx.strokeStyle = palette.ink;
+		ctx.fillStyle = palette.lilac;
 		ctx.beginPath();
 		ctx.moveTo(-u * 0.1, 0);
 		ctx.lineTo(-u * 0.1, -u * 0.1 - flap);
@@ -475,7 +480,7 @@
 		ctx.fill();
 		ctx.stroke();
 		// Head with a crest and beak, facing left towards the jet.
-		ctx.fillStyle = '#ff8fab';
+		ctx.fillStyle = palette.blush;
 		ctx.beginPath();
 		ctx.ellipse(0, 0, u * 0.28, u * 0.12, 0, 0, Math.PI * 2);
 		ctx.moveTo(-u * 0.25, -u * 0.05);
@@ -486,7 +491,7 @@
 		ctx.lineTo(u * 0.1, -u * 0.05);
 		ctx.fill();
 		ctx.stroke();
-		ctx.fillStyle = '#2b2140';
+		ctx.fillStyle = palette.ink;
 		ctx.beginPath();
 		ctx.arc(-u * 0.12, -u * 0.02, u * 0.03, 0, Math.PI * 2);
 		ctx.fill();
@@ -525,37 +530,35 @@
 </script>
 
 <svelte:window onkeydown={key} />
-<HomeButton />
-<div class="hud" aria-live="polite">
-	<span class="hearts" aria-label="{hearts} hearts left">{'❤️'.repeat(Math.max(0, hearts))}{'🤍'.repeat(HEARTS - Math.max(0, hearts))}</span>
-	{#if tripleOn}<span aria-label="Triple shot on">🔱</span>{/if}
-	{#if rapidOn}<span aria-label="Rapid fire on">⚡</span>{/if}
-	{#if shield}<span aria-label="Shield on">🛡️</span>{/if}
-	<span>⭐ {score}</span>
-</div>
-{#if bossHp > 0}
-	<div class="boss" role="meter" aria-label="Boss health" aria-valuemin="0" aria-valuemax={BOSS_HP} aria-valuenow={bossHp}>
-		<span>👑🦖</span>
-		<div class="bar"><div style:width="{(bossHp / BOSS_HP) * 100}%"></div></div>
-	</div>
-{/if}
-<main class="game">
+<GameShell overlay>
+	{#snippet controls()}
+		<Hud>
+			<span class="hearts" aria-label="{hearts} hearts left"><Emoji text={'❤️'.repeat(Math.max(0, hearts)) + '🤍'.repeat(HEARTS - Math.max(0, hearts))} /></span>
+			{#if tripleOn}<span aria-label="Triple shot on"><Emoji text="🔱" /></span>{/if}
+			{#if rapidOn}<span aria-label="Rapid fire on"><Emoji text="⚡" /></span>{/if}
+			{#if shield}<span aria-label="Shield on"><Emoji text="🛡️" /></span>{/if}
+			<span><Emoji text="⭐" /> {score}</span>
+		</Hud>
+	{/snippet}
 	<canvas bind:this={canvas} onpointerdown={aim} onpointermove={aim} aria-label="Dino Jets: drag to fly the jet; it fires by itself"></canvas>
-	{#if over}
-		<div class="over">
-			<h2>Great flying!</h2>
-			<p>⭐ {score} &nbsp; 🏆 {top}</p>
-			<button onclick={again}>▶️ Play again</button>
+	{#if bossHp > 0}
+		<div class="boss" role="meter" aria-label="Boss health" aria-valuemin="0" aria-valuemax={BOSS_HP} aria-valuenow={bossHp}>
+			<span><Emoji text="👑🦖" /></span>
+			<div class="bar"><div style:width="{(bossHp / BOSS_HP) * 100}%"></div></div>
 		</div>
 	{/if}
-</main>
+</GameShell>
+{#if over}
+	<Overlay title="Great flying!">
+		{#snippet art()}<Emoji text="🏆" />{/snippet}
+		<p class="scores"><Emoji text="⭐" /> {score} &nbsp; <Emoji text="🏆" /> {top}</p>
+		{#snippet actions()}
+			<Button onclick={again}><Emoji text="▶️" /> Play again</Button>
+		{/snippet}
+	</Overlay>
+{/if}
 
 <style>
-	.game {
-		position: fixed;
-		inset: 0;
-	}
-
 	canvas {
 		display: block;
 		width: 100%;
@@ -563,34 +566,18 @@
 		touch-action: none;
 	}
 
-	.hud {
-		position: fixed;
-		top: max(12px, env(safe-area-inset-top));
-		right: max(12px, env(safe-area-inset-right));
-		z-index: 10;
-		display: flex;
-		gap: 16px;
-		padding: 12px 20px;
-		border-radius: 999px;
-		background: #fff;
-		box-shadow: 0 4px 0 #0002;
-		font-size: 1.5rem;
-		font-weight: 800;
-	}
-
 	.boss {
-		position: fixed;
-		top: calc(max(12px, env(safe-area-inset-top)) + 84px);
+		position: absolute;
+		top: calc(var(--edge-t) + var(--hit) + var(--space-3));
 		left: 50%;
-		z-index: 10;
 		display: flex;
 		align-items: center;
-		gap: 10px;
+		gap: var(--space-3);
 		width: min(70vw, 420px);
-		padding: 8px 16px;
-		border-radius: 999px;
-		background: #fff;
-		box-shadow: 0 4px 0 #0002;
+		padding: var(--space-2) var(--space-4);
+		border-radius: var(--r-pill);
+		background: var(--surface);
+		box-shadow: var(--shadow-2);
 		font-size: 1.5rem;
 		translate: -50% 0;
 	}
@@ -599,51 +586,21 @@
 		flex: 1;
 		height: 16px;
 		overflow: hidden;
-		border-radius: 999px;
-		background: #ffe3cf;
+		border-radius: var(--r-pill);
+		background: var(--bg-deep);
+		box-shadow: var(--well);
 	}
 
 	.bar div {
 		height: 100%;
-		border-radius: 999px;
-		background: #ef476f;
+		border-radius: var(--r-pill);
+		background: var(--coral);
+		box-shadow: var(--lip);
 		transition: width 0.15s;
 	}
 
-	.over {
-		position: absolute;
-		inset: 0;
-		display: grid;
-		place-content: center;
-		justify-items: center;
-		gap: 8px;
-		background: #0005;
-		color: #fff;
-		text-align: center;
-	}
-
-	.over h2 {
+	.scores {
 		margin: 0;
-		font-size: clamp(2rem, 7vw, 3.5rem);
-	}
-
-	.over p {
-		margin: 0;
-		font-size: 1.8rem;
-		font-weight: 800;
-	}
-
-	.over button {
-		margin-top: 12px;
-		padding: 16px 32px;
-		border: none;
-		border-radius: 999px;
-		background: var(--accent);
-		box-shadow: 0 6px 0 #0003;
-		color: #fff;
-		font: inherit;
-		font-size: 1.8rem;
-		font-weight: 800;
-		cursor: pointer;
+		font-weight: 600;
 	}
 </style>

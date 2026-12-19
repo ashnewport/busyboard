@@ -155,8 +155,8 @@
 
 <style>
 	.play {
-		position: fixed;
-		inset: calc(max(12px, env(safe-area-inset-top)) + 84px) 12px 12px;
+		position: absolute;
+		inset: 0;
 	}
 
 	.inner {
@@ -171,13 +171,13 @@
 	}
 
 	.box {
-		fill: #ff8a3d;
-		stroke: #c85f1a;
+		fill: var(--tangerine);
+		stroke: var(--tangerine-lip);
 		stroke-width: 8;
 	}
 
 	.hole {
-		fill: #2b2140;
+		fill: var(--ink);
 	}
 
 	.piece {
@@ -186,16 +186,16 @@
 	}
 
 	.piece path {
-		stroke: #2b2140;
+		stroke: var(--ink);
 		stroke-width: 5;
 		stroke-linejoin: round;
-		filter: drop-shadow(0 6px 0 #0003);
+		filter: drop-shadow(0 6px 0 rgb(46 42 59 / 0.2));
 		transition: scale 0.15s;
 	}
 
 	.piece.lifted path {
 		scale: 1.12;
-		filter: drop-shadow(0 14px 6px #0003);
+		filter: drop-shadow(0 14px 6px rgb(46 42 59 / 0.2));
 	}
 
 	.piece.placed {

@@ -1,6 +1,8 @@
 // Shared plumbing for the canvas games: a sharp canvas that tracks its size, and a frame loop that
 // pauses while the app is hidden, so a game left open in the background costs nothing.
 
+import { emojiUrl } from '../core/emoji.ts';
+
 export interface CanvasGame {
 	ctx: CanvasRenderingContext2D;
 	/** Size in CSS pixels. */
@@ -76,11 +78,33 @@ export function canvasGame(canvas: HTMLCanvasElement, step: (dt: number, game: C
 }
 
 /** Draws an emoji centred at x, y, `size` pixels tall. */
+const art = new Map<string, HTMLImageElement>();
+const sprites = new Map<string, HTMLCanvasElement>();
+
+/**
+ * Draws bundled emoji art centred on (x, y), `size` across. Each emoji is drawn to a small bitmap
+ * once per size, so frames copy pixels rather than re-render the SVG.
+ */
 export function emoji(ctx: CanvasRenderingContext2D, char: string, x: number, y: number, size: number) {
-	ctx.font = `${size}px system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
-	ctx.textAlign = 'center';
-	ctx.textBaseline = 'middle';
-	ctx.fillText(char, x, y);
+	let img = art.get(char);
+	if (!img) {
+		img = new Image();
+		img.src = emojiUrl(char);
+		art.set(char, img);
+	}
+	if (!img.complete || !img.naturalWidth) return;
+	const t = ctx.getTransform();
+	const px = Math.max(1, Math.round(size * Math.hypot(t.a, t.b)));
+	const key = `${char} ${px}`;
+	let sprite = sprites.get(key);
+	if (!sprite) {
+		if (sprites.size > 300) sprites.clear();
+		sprite = document.createElement('canvas');
+		sprite.width = sprite.height = px;
+		sprite.getContext('2d')!.drawImage(img, 0, 0, px, px);
+		sprites.set(key, sprite);
+	}
+	ctx.drawImage(sprite, x - size / 2, y - size / 2, size, size);
 }
 
 /** Best scores, kept per game. */

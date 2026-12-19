@@ -5,17 +5,20 @@
 	import Board3D from './Board3D.svelte';
 	import { boards3d } from './boards.ts';
 	import { burst, party } from './confetti.ts';
-	import HomeButton from './HomeButton.svelte';
+	import GameShell from './kit/GameShell.svelte';
+	import Segmented from './kit/Segmented.svelte';
 	import { popIn, squash } from './motion.ts';
 	import { pressable } from './pressable.ts';
 	import { buzz, viewOf } from './state.svelte.ts';
 	import ViewToggle from './ViewToggle.svelte';
 	import Zoomable from './Zoomable.svelte';
+	import Emoji from './kit/Emoji.svelte';
 
 	const states: Record<string, number> = $state(Object.fromEntries(board.map((w) => [w.id, 0])));
 	let webglFailed = $state(false);
 	let which = $state('classic');
 	const widgets: Record<string, HTMLElement> = {};
+	const is3d = $derived(viewOf('board') === '3d' && !webglFailed);
 
 	function press(def: WidgetDef, el?: Element) {
 		const before = { ...states };
@@ -33,21 +36,21 @@
 	}
 </script>
 
-<HomeButton />
-{#if !webglFailed}
-	<ViewToggle game="board" />
-{/if}
-{#if viewOf('board') === '3d' && !webglFailed}
+{#snippet picker()}
+	<Segmented label="Boards" options={boards3d.map((b) => ({ value: b.id, label: b.label }))} value={which} onchange={(id) => (which = id)}>
+		{#snippet face(id)}<Emoji text={boards3d.find((b) => b.id === id)!.emoji} />{/snippet}
+	</Segmented>
+{/snippet}
+
+<GameShell dock={is3d ? picker : undefined}>
+	{#snippet controls()}
+		{#if !webglFailed}<ViewToggle game="board" />{/if}
+	{/snippet}
+{#if is3d}
 	{#key which}
 		<Board3D {which} {states} onpress={press} onfail={() => (webglFailed = true)} />
 	{/key}
-	<nav class="picker" aria-label="Boards">
-		{#each boards3d as b (b.id)}
-			<button aria-label={b.label} aria-pressed={which === b.id} onclick={() => ((which = b.id), buzz())}>{b.emoji}</button>
-		{/each}
-	</nav>
 {:else}
-	<main>
 		<Zoomable>
 		<div class="board" use:popIn>
 			{#each board as def (def.id)}
@@ -62,28 +65,24 @@
 			{/each}
 		</div>
 		</Zoomable>
-	</main>
 {/if}
+</GameShell>
 
 <style>
-	main {
-		position: fixed;
-		inset: calc(max(12px, env(safe-area-inset-top)) + 84px) 0 0;
-	}
-
 	.board {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(36vw, 170px), 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(30vw, 170px), 1fr));
 		gap: 14px;
 		width: calc(100% - 24px);
 		max-width: 1100px;
 		margin: 0 auto 24px;
 		padding: 18px;
 		border-radius: 28px;
-		background: #e9b872;
+		background: var(--wood);
 		box-shadow:
-			inset 0 0 0 6px #d4a05a,
-			0 8px 0 #b9843f;
+			inset 0 0 0 6px var(--wood-rim),
+			0 8px 0 var(--wood-lip),
+			var(--shadow-2);
 	}
 
 	button {
@@ -91,12 +90,13 @@
 		padding: 8%;
 		border: none;
 		border-radius: 22px;
-		background: #fff5;
+		background: rgb(255 255 255 / 0.4);
+		box-shadow: var(--well);
 		cursor: pointer;
 	}
 
 	button:active {
-		background: #fff8;
+		background: rgb(255 255 255 / 0.6);
 	}
 
 	.widget {
@@ -112,34 +112,5 @@
 	.hold:global(.holding) .widget {
 		scale: 0.85;
 		transition: scale 0.45s ease-in;
-	}
-
-	.picker {
-		position: fixed;
-		bottom: max(16px, env(safe-area-inset-bottom));
-		left: 50%;
-		z-index: 10;
-		display: flex;
-		gap: 10px;
-		padding: 8px;
-		border-radius: 999px;
-		background: #fff;
-		box-shadow: 0 4px 0 #0002;
-		transform: translateX(-50%);
-	}
-
-	.picker button {
-		width: 64px;
-		height: 64px;
-		padding: 0;
-		border-radius: 50%;
-		background: none;
-		font-size: 34px;
-		aspect-ratio: auto;
-	}
-
-	.picker button[aria-pressed='true'] {
-		background: #ffe3cf;
-		box-shadow: inset 0 0 0 4px var(--accent);
 	}
 </style>

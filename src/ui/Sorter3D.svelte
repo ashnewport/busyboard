@@ -48,7 +48,7 @@
 
 <style>
 	.stage {
-		position: fixed;
+		position: absolute;
 		inset: 0;
 	}
 

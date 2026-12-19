@@ -1,9 +1,13 @@
 <script lang="ts">
+	import { palette } from '../../core/palette.ts';
 	import { onMount } from 'svelte';
 	import { play } from '../../audio/engine.ts';
 	import { best, canvasGame, emoji, type CanvasGame } from '../canvasGame.ts';
 	import { burst, party } from '../confetti.ts';
+	import GameShell from '../kit/GameShell.svelte';
+	import Hud from '../kit/Hud.svelte';
 	import { buzz } from '../state.svelte.ts';
+	import Emoji from '../kit/Emoji.svelte';
 
 	// Catch the presents: move Santa's sack along the bottom; presents score, coal takes one away.
 	const GIFTS = ['🎁', '🧸', '🍬', '⭐', '🎀', '🍪', '🪀', '🚂'];
@@ -104,7 +108,7 @@
 			ctx.translate(it.x, it.y);
 			ctx.rotate(it.angle);
 			if (it.coal) {
-				ctx.fillStyle = '#2b2140';
+				ctx.fillStyle = palette.ink;
 				ctx.beginPath();
 				for (let i = 0; i < 7; i++) {
 					const a = (i / 7) * Math.PI * 2;
@@ -128,7 +132,7 @@
 		ctx.quadraticCurveTo(sackW / 2 + size * 0.2, size * 0.7, sackW / 2, -size * 0.3);
 		ctx.closePath();
 		ctx.fill();
-		ctx.fillStyle = '#ef476f';
+		ctx.fillStyle = palette.coral;
 		ctx.fillRect(-sackW / 2, -size * 0.38, sackW, size * 0.18);
 		ctx.restore();
 	}
@@ -155,17 +159,14 @@
 </script>
 
 <svelte:window onkeydown={key} />
-<div class="score" aria-live="polite">🎁 {score} <span>⭐ {top}</span></div>
-<main class="game">
+<GameShell back="#/christmas" overlay>
+	{#snippet controls()}
+		<Hud><Emoji text="🎁" /> {score} <span class="best"><Emoji text="⭐" /> {top}</span></Hud>
+	{/snippet}
 	<canvas bind:this={canvas} onpointerdown={aim} onpointermove={aim} aria-label="Catch the presents: move the sack with your finger, or the arrow keys"></canvas>
-</main>
+</GameShell>
 
 <style>
-	.game {
-		position: fixed;
-		inset: 0;
-	}
-
 	canvas {
 		display: block;
 		width: 100%;
@@ -174,22 +175,8 @@
 		cursor: pointer;
 	}
 
-	.score {
-		position: fixed;
-		top: max(12px, env(safe-area-inset-top));
-		right: max(12px, env(safe-area-inset-right));
-		z-index: 10;
-		padding: 12px 20px;
-		border-radius: 999px;
-		background: #fff;
-		box-shadow: 0 4px 0 #0002;
-		font-size: 1.6rem;
-		font-weight: 800;
-	}
-
-	.score span {
-		margin-left: 10px;
-		opacity: 0.6;
+	.best {
+		color: var(--ink-soft);
 		font-size: 1.1rem;
 	}
 </style>

@@ -1,5 +1,6 @@
 // A marble run: the button drops a marble, two gates decide where it goes, and each of the three
 // buckets makes its own sound. The right-hand route rolls over xylophone bars.
+import { palette } from '../../core/palette.ts';
 import gsap from 'gsap';
 import * as THREE from 'three';
 import { GATES, LEGS, nextLeg, type LegId } from '../../core/ballrun.ts';
@@ -8,13 +9,13 @@ import { pad } from '../stage.ts';
 import type { BoardContent, BoardContext } from './types.ts';
 
 const RADIUS = 0.09;
-const MARBLES = ['#ef476f', '#118ab2', '#06d6a0', '#9b5de5', '#ff8a3d'];
+const MARBLES = [palette.coral, palette.ocean, palette.mint, palette.lilac, palette.tangerine];
 const BUCKETS = [
-	{ color: '#ef476f', sound: 'drum' },
-	{ color: '#06d6a0', sound: 'bell' },
-	{ color: '#9b5de5', sound: 'tada' }
+	{ color: palette.coral, sound: 'drum' },
+	{ color: palette.mint, sound: 'bell' },
+	{ color: palette.lilac, sound: 'tada' }
 ];
-const BARS = ['#ef476f', '#ff8a3d', '#ffd166', '#06d6a0', '#118ab2'];
+const BARS = [palette.coral, palette.tangerine, palette.sun, palette.mint, palette.ocean];
 const MAX_MARBLES = 3;
 
 export function build({ stage, sound, celebrate }: BoardContext): BoardContent {
@@ -47,7 +48,7 @@ export function build({ stage, sound, celebrate }: BoardContext): BoardContent {
 	for (const id of ['a', 'b'] as const) {
 		const [x, y] = GATES[id];
 		const paddle = pivot(root, x, y - 0.02, 0.2);
-		paddle.add(box(0.06, 0.34, 0.06, '#ffd166', 0, -0.17, 0), disc(0.07, 0.08, GREY));
+		paddle.add(box(0.06, 0.34, 0.06, palette.sun, 0, -0.17, 0), disc(0.07, 0.08, GREY));
 		paddle.rotation.z = -0.6;
 		const hit = pad(0.7, 0.7);
 		hit.position.set(x, y - 0.1, 0.005);
@@ -67,7 +68,7 @@ export function build({ stage, sound, celebrate }: BoardContext): BoardContent {
 	const hopper = mesh(new THREE.CylinderGeometry(0.22, 0.08, 0.3, 24, 1, true), mat(GREY), sx, sy + 0.12, 0.2);
 	root.add(hopper);
 	const button = pivot(root, -1.75, 1.75, 0);
-	button.add(disc(0.3, 0.08, '#2b2140'), disc(0.22, 0.18, '#ef476f', 0, 0, 0.12));
+	button.add(disc(0.3, 0.08, palette.ink), disc(0.22, 0.18, palette.coral, 0, 0, 0.12));
 	let rolling = 0;
 	let next = 0;
 

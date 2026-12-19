@@ -3,6 +3,7 @@
 import gsap from 'gsap';
 import * as THREE from 'three';
 import { track, type GestureKind, type Tracker } from '../core/gesture.ts';
+import { palette } from '../core/palette.ts';
 import { mat } from './parts.ts';
 
 export const BOARD_SIZE = 4.7;
@@ -51,7 +52,7 @@ export function createStage(container: HTMLElement): Stage {
 
 	const scene = new THREE.Scene();
 	const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
-	scene.add(new THREE.HemisphereLight('#ffffff', '#e9b872', 1.6));
+	scene.add(new THREE.HemisphereLight('#ffffff', palette.wood, 1.6));
 	const sun = new THREE.DirectionalLight('#ffffff', 1.6);
 	sun.position.set(-3, 5, 8);
 	sun.castShadow = true;
@@ -60,12 +61,12 @@ export function createStage(container: HTMLElement): Stage {
 	scene.add(sun);
 
 	// The board, with a screw in each corner.
-	const wood = new THREE.Mesh(new THREE.BoxGeometry(BOARD_SIZE, BOARD_SIZE, 0.3), mat('#e9b872'));
+	const wood = new THREE.Mesh(new THREE.BoxGeometry(BOARD_SIZE, BOARD_SIZE, 0.3), mat(palette.wood));
 	wood.position.z = -0.15;
 	wood.receiveShadow = true;
 	scene.add(wood);
 	for (const [x, y] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
-		const screw = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 16), mat('#b9843f'));
+		const screw = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 16), mat(palette.woodLip));
 		screw.rotation.x = Math.PI / 2;
 		screw.position.set((x * (BOARD_SIZE - 0.2)) / 2, (y * (BOARD_SIZE - 0.2)) / 2, 0.02);
 		scene.add(screw);

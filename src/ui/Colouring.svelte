@@ -4,12 +4,17 @@
 	import { SPECIALS, special } from '../core/paints.ts';
 	import { BLANK, colourables, PALETTE } from '../core/pictures.ts';
 	import { burst, party } from './confetti.ts';
-	import HomeButton from './HomeButton.svelte';
+	import GameShell from './kit/GameShell.svelte';
+	import IconButton from './kit/IconButton.svelte';
+	import Page from './kit/Page.svelte';
+	import Segmented from './kit/Segmented.svelte';
+	import TileGrid from './kit/TileGrid.svelte';
 	import { popIn } from './motion.ts';
 	import Paints from './Paints.svelte';
 	import Picture from './Picture.svelte';
 	import Zoomable from './Zoomable.svelte';
 	import { buzz, route } from './state.svelte.ts';
+	import Emoji from './kit/Emoji.svelte';
 
 	const fills: Fills = $state(loadFills(localStorage));
 	// Strokes are many and never change once drawn, so they are kept raw: replaced, not proxied.
@@ -22,6 +27,10 @@
 	let live: { stroke: Stroke; points: [number, number][]; id: number; travel: number } | undefined = $state.raw();
 
 	const BRUSHES = [8, 18, 36];
+	const TOOLS = [
+		{ value: '0', label: 'Fill' },
+		...BRUSHES.map((size, i) => ({ value: String(size), label: `Brush ${['small', 'medium', 'big'][i]}` }))
+	];
 	const paints = [...PALETTE, ...SPECIALS.map((s) => s.id), BLANK];
 	const picture = $derived(colourables.find((p) => route.path === `colour/${p.id}`));
 
@@ -118,18 +127,35 @@
 <!-- The special paints' gradients and glitter live only on this page, so their animations
 	do not run elsewhere. -->
 <Paints />
-<HomeButton />
 {#if picture}
-	<div class="tools" role="radiogroup" aria-label="Tools" use:popIn>
-		<button role="radio" aria-checked={tool === 0} aria-label="Fill" onclick={() => ((tool = 0), buzz())}>🪣</button>
-		{#each BRUSHES as size, i (size)}
-			<button role="radio" aria-checked={tool === size} aria-label="Brush {['small', 'medium', 'big'][i]}" onclick={() => ((tool = size), buzz())}>
-				<span class="dot" style:--size="{8 + i * 9}px"></span>
-			</button>
-		{/each}
-	</div>
-	<button class="clear" aria-label="Start again" onclick={clear}>🔄</button>
-	<main class="editor">
+	<GameShell back="#/colour">
+		{#snippet controls()}
+			<IconButton label="Start again" icon="restart" onclick={clear} />
+		{/snippet}
+		{#snippet dock()}
+			<div class="tools">
+				<Segmented label="Tools" options={TOOLS} value={String(tool)} onchange={(t) => (tool = Number(t))}>
+					{#snippet face(t)}
+						{#if t === '0'}<Emoji text="🪣" />{:else}<span class="dot" style:--size="{8 + BRUSHES.indexOf(Number(t)) * 9}px"></span>{/if}
+					{/snippet}
+				</Segmented>
+			</div>
+		{/snippet}
+		{#snippet tray()}
+			<div class="palette" role="radiogroup" aria-label="Paints" use:popIn>
+				{#each paints as p (p)}
+					<button
+						role="radio"
+						aria-checked={paint === p}
+						aria-label={label(p)}
+						style:--swatch={special(p)?.css ?? p}
+						onclick={() => ((paint = p), buzz())}
+					>
+						{#if p === BLANK}<Emoji text="🧽" />{/if}
+					</button>
+				{/each}
+			</div>
+		{/snippet}
 		<div class="canvas">
 			<Zoomable fill>
 				<div class="paper" class:brush={tool} data-nopan onpointerdown={down} role="application" aria-label="{picture.label} picture to colour">
@@ -137,60 +163,39 @@
 				</div>
 			</Zoomable>
 		</div>
-		<div class="palette" role="radiogroup" aria-label="Paints" use:popIn>
-			{#each paints as p (p)}
-				<button
-					role="radio"
-					aria-checked={paint === p}
-					aria-label={label(p)}
-					style:--swatch={special(p)?.css ?? p}
-					onclick={() => ((paint = p), buzz())}
-				>
-					{p === BLANK ? '🧽' : ''}
-				</button>
-			{/each}
-		</div>
-	</main>
+	</GameShell>
 {:else}
-	<main class="chooser">
-		<h1>Colouring</h1>
-		<div class="grid" use:popIn>
+	<Page title="Colouring" back="#/">
+		<TileGrid label="Pictures" min={180}>
 			{#each colourables as p (p.id)}
-				<a href="#/colour/{p.id}" aria-label={p.label} onclick={buzz}>
+				<a class="pic" href="#/colour/{p.id}" aria-label={p.label} onclick={buzz}>
 					<Picture picture={p} fills={fills[p.id]} strokes={strokes[p.id]} />
-					{#if p.id === 'blank' && !strokes.blank?.length && !Object.keys(fills.blank ?? {}).length}<span class="hint">✏️</span>{/if}
+					{#if p.id === 'blank' && !strokes.blank?.length && !Object.keys(fills.blank ?? {}).length}<span class="hint"><Emoji text="✏️" /></span>{/if}
 				</a>
 			{/each}
-		</div>
-	</main>
+		</TileGrid>
+	</Page>
 {/if}
 
 <style>
-	.chooser {
-		max-width: 960px;
-		margin: 0 auto;
-		padding: max(16px, env(safe-area-inset-top)) 16px 32px;
-	}
-
-	h1 {
-		margin: 12px 0 20px;
-		min-height: 56px;
-		text-align: center;
-		font-size: clamp(1.8rem, 6vw, 3rem);
-	}
-
-	.grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(40vw, 200px), 1fr));
-		gap: 16px;
-	}
-
-	.grid a {
+	.pic {
 		position: relative;
 		display: block;
 		aspect-ratio: 1;
-		border-radius: 28px;
-		box-shadow: 0 6px 0 #0003;
+		overflow: hidden;
+		border: var(--space-2) solid var(--surface);
+		border-radius: var(--r-lg);
+		background: var(--surface);
+		box-shadow: var(--shadow-2);
+	}
+
+	.pic :global(svg) {
+		border-radius: calc(var(--r-lg) - var(--space-2));
+	}
+
+	.pic:active {
+		transform: translateY(2px) scale(0.97);
+		box-shadow: var(--shadow-1);
 	}
 
 	.hint {
@@ -202,22 +207,19 @@
 		pointer-events: none;
 	}
 
-	.editor {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 20px;
-		height: 100dvh;
-		padding: calc(max(12px, env(safe-area-inset-top)) + 84px) 16px 16px;
-	}
-
 	.canvas {
-		flex: none;
-		width: min(100%, calc(100dvh - 120px));
+		/* Square, as big as the play area allows, centred. */
+		position: absolute;
+		inset: 0;
+		width: min(100%, 100cqh);
+		max-height: 100%;
+		margin: auto;
 		aspect-ratio: 1;
 		/* Without this, zoomed content would stretch the box instead of scrolling inside it. */
 		overflow: hidden;
-		border-radius: 24px;
+		border-radius: var(--r-md);
+		background: var(--surface);
+		box-shadow: var(--shadow-2);
 		touch-action: none;
 	}
 
@@ -229,112 +231,56 @@
 		cursor: crosshair;
 	}
 
+	.tools {
+		margin: 0 auto;
+	}
+
 	.palette {
 		display: grid;
-		grid-template-columns: repeat(3, 56px);
-		gap: 10px;
+		grid-template-columns: repeat(3, 64px);
+		align-content: center;
+		gap: var(--space-3);
+		height: 100%;
+		padding: var(--space-3);
+		overflow: auto;
 	}
 
 	.palette button {
-		width: 56px;
-		height: 56px;
-		border: 4px solid #fff;
+		width: 64px;
+		height: 64px;
+		border: 4px solid var(--surface);
 		border-radius: 50%;
 		background: var(--swatch);
-		box-shadow: 0 4px 0 #0003;
-		font-size: 26px;
+		box-shadow: var(--shadow-1);
+		font-size: 28px;
 		cursor: pointer;
-		transition: transform 0.15s;
+		transition: transform var(--dur-ui) var(--ease-spring);
 	}
 
 	.palette button[aria-checked='true'] {
 		border-color: var(--ink);
-		transform: scale(1.15);
-	}
-
-	.tools {
-		position: fixed;
-		top: max(12px, env(safe-area-inset-top));
-		left: 50%;
-		z-index: 10;
-		display: flex;
-		gap: 6px;
-		padding: 6px;
-		border-radius: 40px;
-		background: #fff;
-		box-shadow: 0 4px 0 #0002;
-		translate: -50% 0;
-	}
-
-	.tools button {
-		display: grid;
-		place-items: center;
-		width: 60px;
-		height: 60px;
-		border: none;
-		border-radius: 50%;
-		background: none;
-		font-size: 30px;
-		cursor: pointer;
-	}
-
-	.tools button[aria-checked='true'] {
-		background: var(--accent, #ff8a3d);
+		transform: scale(1.12);
 	}
 
 	.dot {
 		width: var(--size);
 		height: var(--size);
 		border-radius: 50%;
-		background: var(--ink);
-	}
-
-	.clear {
-		position: fixed;
-		top: max(12px, env(safe-area-inset-top));
-		right: max(12px, env(safe-area-inset-right));
-		z-index: 10;
-		width: 72px;
-		height: 72px;
-		border: none;
-		border-radius: 50%;
-		background: #fff;
-		box-shadow: 0 4px 0 #0002;
-		font-size: 36px;
-		cursor: pointer;
+		background: currentColor;
 	}
 
 	@media (orientation: portrait) {
-		.editor {
-			flex-direction: column;
-			justify-content: flex-start;
-		}
-
-		.canvas {
-			width: min(100%, calc(100dvh - 330px));
-		}
-
 		.palette {
-			grid-template-columns: repeat(6, 48px);
-			gap: 8px;
+			grid-template-columns: repeat(auto-fill, 52px);
+			justify-content: center;
+			gap: var(--space-2);
+			height: auto;
+			padding: 0;
 		}
 
 		.palette button {
-			width: 48px;
-			height: 48px;
-		}
-	}
-
-	@media (max-width: 480px) {
-		.tools button {
-			width: 50px;
-			height: 50px;
-		}
-
-		.clear {
-			width: 60px;
-			height: 60px;
-			font-size: 30px;
+			width: 52px;
+			height: 52px;
 		}
 	}
 </style>

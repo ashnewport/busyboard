@@ -11,19 +11,19 @@ _Nothing queued: add the next ideas here._
 From the UX and visual review (see REVIEW.md). Foundation first; most per-screen polish then becomes small CSS changes.
 
 **Foundation**
-- [ ] Add `src/styles/tokens.css` (colour, lip, radius, spacing, shadow, hit size, motion) and a matching `src/core/palette.ts` for canvas and Three.js
-- [ ] Replace hard-coded hex colours and `0 Npx 0 #000N` shadows in UI components with tokens
-- [ ] Bundle Fredoka variable (Latin WOFF2, about 30 KB) with preload and a size-adjusted fallback
-- [ ] Single game registry (`games.ts`) used by Home, the Christmas hub and the router; lazy-load each game
-- [ ] `IconButton` component (round chrome button with an optional hold); replace HomeButton and the 🔄 / 💡 buttons
-- [ ] `Segmented` component; replace ViewToggle, jigsaw 4/9/16, colouring tools and the 3D board picker
-- [ ] `Tile` and `TileGrid` plus a shared page header; use on Home, the Christmas hub, the Colouring and Jigsaw choosers and Sounds
-- [ ] `GameShell` layout (top bar, bottom dock, side tray, content that the chrome never overlaps)
-- [ ] `Overlay` component for celebration, game over and round complete, with big pictorial buttons
-- [ ] Shared press state (scale and lip compress) and a `:focus-visible` ring on every button
-- [ ] SVG icon set for chrome (home, back, restart, zoom, 2D/3D, settings, bulb, piece counts)
-- [ ] Bundle the emoji the app uses as SVGs from an open set (Fluent Emoji Flat or Noto), and draw them in canvas via cached images
-- [ ] Optional: a lint check that fails on raw hex outside tokens, palette and picture data
+- [x] Add `src/styles/tokens.css` (colour, lip, radius, spacing, shadow, hit size, motion) and a matching `src/core/palette.ts` for canvas and Three.js
+- [x] Replace hard-coded hex colours and `0 Npx 0 #000N` shadows in UI components with tokens
+- [x] Bundle Fredoka variable (Latin WOFF2, about 30 KB) with a size-adjusted fallback (no preload: it is precached, and swap avoids blocking)
+- [x] Single game registry (`games.ts`) used by Home, the Christmas hub and the router; lazy-load each game
+- [x] `IconButton` component (round chrome button with an optional hold); replace HomeButton and the 🔄 / 💡 buttons (hold is supported but not yet used; see UX safety)
+- [x] `Segmented` component; replace ViewToggle, jigsaw 4/9/16, colouring tools and the 3D board picker
+- [x] `Tile` and `TileGrid` plus a shared page header; use on Home, the Christmas hub, the Colouring and Jigsaw choosers and Sounds
+- [x] `GameShell` layout (top bar, bottom dock, side tray, content that the chrome never overlaps)
+- [x] `Overlay` component for celebration, game over and round complete, with big pictorial buttons
+- [x] Shared press state (scale and lip compress) and a `:focus-visible` ring on every button
+- [x] SVG icon set for chrome (home, back, restart, zoom, 2D/3D, settings, bulb, piece counts)
+- [x] Bundle the emoji the app uses as SVGs from an open set (Fluent Emoji Flat or Noto), and draw them in canvas via cached images
+- [x] A unit test that fails on raw hex colours in component styles, and on emoji without bundled art
 
 **UX safety**
 - [ ] Hold-to-exit on in-game Home buttons (pressable `hold` with a fill ring)

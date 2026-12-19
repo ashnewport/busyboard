@@ -1,5 +1,7 @@
 // The busy board's widgets and what a tap does to each, shared by the 2D and 3D boards.
 
+import { palette } from './palette.ts';
+
 export type WidgetKind =
 	| 'switch'
 	| 'button'
@@ -49,22 +51,22 @@ export const ALSO_DRAG: Partial<Record<WidgetKind, 'x' | 'y' | 'any'>> = {
 };
 
 export const board: WidgetDef[] = [
-	{ id: 'switch', kind: 'switch', label: 'Light switch', color: '#ffd166' },
-	{ id: 'button', kind: 'button', label: 'Big red button', color: '#ef476f' },
-	{ id: 'door-star', kind: 'door', label: 'Blue door', color: '#118ab2', reveal: { emoji: '⭐', sound: 'sparkle' } },
-	{ id: 'spinner', kind: 'spinner', label: 'Spinning wheel', color: '#06d6a0' },
+	{ id: 'switch', kind: 'switch', label: 'Light switch', color: palette.sun },
+	{ id: 'button', kind: 'button', label: 'Big red button', color: palette.coral },
+	{ id: 'door-star', kind: 'door', label: 'Blue door', color: palette.ocean, reveal: { emoji: '⭐', sound: 'sparkle' } },
+	{ id: 'spinner', kind: 'spinner', label: 'Spinning wheel', color: palette.mint },
 	{ id: 'bolt', kind: 'bolt', label: 'Sliding bolt', color: '#8d99ae' },
-	{ id: 'zip', kind: 'zip', label: 'Zip', color: '#9b5de5' },
-	{ id: 'doorbell', kind: 'doorbell', label: 'Doorbell', color: '#ff8a3d' },
-	{ id: 'gears', kind: 'gears', label: 'Gears', color: '#ffd166' },
-	{ id: 'padlock', kind: 'padlock', label: 'Padlock', color: '#ef476f' },
-	{ id: 'buckle', kind: 'buckle', label: 'Buckle', color: '#118ab2' },
-	{ id: 'toggle', kind: 'toggle', label: 'Toggle switch', color: '#06d6a0' },
-	{ id: 'abacus', kind: 'abacus', label: 'Abacus', color: '#ff8a3d' },
-	{ id: 'latch', kind: 'latch', label: 'Latch', color: '#9b5de5' },
-	{ id: 'door-balloon', kind: 'door', label: 'Red door', color: '#ef476f', reveal: { emoji: '🎈', sound: 'boing' } },
-	{ id: 'velcro', kind: 'velcro', label: 'Velcro strap', color: '#ffd166' },
-	{ id: 'laces', kind: 'laces', label: 'Shoe laces', color: '#118ab2' }
+	{ id: 'zip', kind: 'zip', label: 'Zip', color: palette.lilac },
+	{ id: 'doorbell', kind: 'doorbell', label: 'Doorbell', color: palette.tangerine },
+	{ id: 'gears', kind: 'gears', label: 'Gears', color: palette.sun },
+	{ id: 'padlock', kind: 'padlock', label: 'Padlock', color: palette.coral },
+	{ id: 'buckle', kind: 'buckle', label: 'Buckle', color: palette.ocean },
+	{ id: 'toggle', kind: 'toggle', label: 'Toggle switch', color: palette.mint },
+	{ id: 'abacus', kind: 'abacus', label: 'Abacus', color: palette.tangerine },
+	{ id: 'latch', kind: 'latch', label: 'Latch', color: palette.lilac },
+	{ id: 'door-balloon', kind: 'door', label: 'Red door', color: palette.coral, reveal: { emoji: '🎈', sound: 'boing' } },
+	{ id: 'velcro', kind: 'velcro', label: 'Velcro strap', color: palette.sun },
+	{ id: 'laces', kind: 'laces', label: 'Shoe laces', color: palette.ocean }
 ];
 
 /**

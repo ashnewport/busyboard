@@ -1,12 +1,9 @@
 <script lang="ts">
-	import HomeButton from './HomeButton.svelte';
+	import Page from './kit/Page.svelte';
 	import { resetSettings, settings, updateSettings } from './state.svelte.ts';
-
 </script>
 
-<HomeButton />
-<main>
-	<h1>Settings</h1>
+<Page title="Settings" back="#/" width={600}>
 
 	<section>
 		<h2><label for="volume">Volume</label></h2>
@@ -35,28 +32,22 @@
 	<p class="tip">No sound on an iPhone or iPad? Check that the silent switch is off.</p>
 
 	<button class="reset" onclick={resetSettings}>Reset to defaults</button>
-</main>
+</Page>
 
 <style>
-	main {
-		max-width: 560px;
-		margin: 0 auto;
-		padding: max(16px, env(safe-area-inset-top)) 16px 32px;
-		font-size: 1.2rem;
-	}
-
-	h1 {
-		margin: 12px 0 24px;
-		min-height: 56px;
-		text-align: center;
+	section {
+		margin-bottom: var(--space-5);
+		padding: var(--space-4) var(--space-5);
+		border-radius: var(--r-md);
+		background: var(--surface);
+		box-shadow: var(--shadow-1);
+		font-size: var(--fs-body);
 	}
 
 	h2 {
-		font-size: 1.2rem;
-	}
-
-	section {
-		margin-bottom: 28px;
+		margin: 0 0 var(--space-2);
+		font-size: var(--fs-body);
+		font-weight: 600;
 	}
 
 	input[type='range'] {
@@ -68,28 +59,27 @@
 	.toggle {
 		display: flex;
 		align-items: center;
-		gap: 12px;
-		min-height: 56px;
+		gap: var(--space-3);
+		min-height: var(--hit-parent);
 	}
 
 	.toggle input {
-		width: 32px;
-		height: 32px;
+		width: 28px;
+		height: 28px;
 		accent-color: var(--accent);
 	}
 
 	.tip {
-		font-size: 1rem;
-		opacity: 0.75;
+		color: var(--ink-soft);
 	}
 
 	.reset {
-		min-height: 56px;
-		padding: 0 20px;
+		min-height: var(--hit-parent);
+		padding: 0 var(--space-5);
 		border: none;
-		border-radius: 16px;
-		background: #0001;
+		border-radius: var(--r-pill);
+		background: var(--bg-deep);
+		color: var(--ink);
 		font: inherit;
-		color: inherit;
 	}
 </style>

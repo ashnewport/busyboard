@@ -107,6 +107,7 @@
 	}
 </script>
 
+<div class="stickers">
 <div class="scene">
 	<svg bind:this={svg} viewBox="0 0 {W} {H}" aria-hidden="true">
 		{@render scene()}
@@ -131,8 +132,26 @@
 		</button>
 	{/each}
 </div>
+</div>
 
 <style>
+	/* The scene beside its tray (below it in portrait), filling the play area. */
+	.stickers {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(170px, 30%);
+		grid-template-rows: minmax(0, 1fr);
+		gap: var(--space-4);
+	}
+
+	@media (orientation: portrait) {
+		.stickers {
+			grid-template-columns: none;
+			grid-template-rows: minmax(0, 1fr) auto;
+		}
+	}
+
 	.scene {
 		min-width: 0;
 		min-height: 0;
@@ -144,7 +163,7 @@
 		width: 100%;
 		height: 100%;
 		overflow: visible;
-		border-radius: 24px;
+		border-radius: var(--r-md);
 		touch-action: none;
 	}
 
@@ -158,26 +177,31 @@
 
 	.dragging {
 		pointer-events: none;
-		filter: drop-shadow(0 10px 6px #0004);
+		filter: drop-shadow(0 10px 6px rgb(46 42 59 / 0.3));
 	}
 
 	.tray {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, 64px);
+		grid-template-columns: repeat(auto-fill, var(--hit));
 		align-content: start;
 		justify-content: center;
-		gap: 10px;
+		gap: var(--space-2);
+		overflow: auto;
+		padding: var(--space-3);
+		border-radius: var(--r-lg);
+		background: var(--surface);
+		box-shadow: var(--shadow-2);
 		touch-action: none;
 	}
 
 	.tray button {
-		width: 64px;
-		height: 64px;
-		padding: 6px;
+		width: var(--hit);
+		height: var(--hit);
+		padding: var(--space-2);
 		border: none;
-		border-radius: 18px;
-		background: #fff;
-		box-shadow: 0 4px 0 #0002;
+		border-radius: var(--r-md);
+		background: var(--bg-deep);
+		box-shadow: var(--well);
 		cursor: grab;
 	}
 

@@ -61,9 +61,23 @@ src/core     Board logic, sound catalog, settings. No DOM, unit tested
 src/audio    Web Audio synth and sample player
 src/two      2D renderer (SVG)
 src/three    3D stage, shared parts, and one module per board in src/three/boards. Loaded on demand
-src/ui       Svelte pages
+src/ui       Svelte pages; src/ui/games.ts lists every game
+src/ui/kit   Shared components (the design system)
+src/styles   tokens.css: design tokens
 src/assets/sounds  Optional CC0 samples named by sound id
+public/emoji Bundled emoji art (made by `pnpm emoji`)
 ```
+
+## Design system
+
+Direction: "calm chrome, vivid toys". Pages, panels and buttons are warm paper and white trays with soft shadows; the things a child touches are bright toy colours, each with a darker lip for a moulded edge. See docs/REVIEW.md for the reasoning.
+
+- **Tokens** live in `src/styles/tokens.css` (colour, lip, radius, spacing, shadow, hit size, type, motion) and, for canvas, SVG attributes and Three.js, in `src/core/palette.ts`. Component styles use tokens only; a unit test fails on raw hex colours in a `<style>` block.
+- **Font:** Fredoka (variable, Latin, about 30 KB), bundled, with a size-matched fallback.
+- **Art:** emoji are drawn from bundled Fluent Emoji Flat SVGs (MIT), never the device font: `<Emoji>` in HTML, `<SvgEmoji>` in SVG scenes, `emoji()` in canvas games, `emojiTexture()` in 3D. After adding an emoji, run `pnpm emoji`; a unit test fails until you do. Chrome icons are line icons in `kit/Icon.svelte`.
+- **Components** (`src/ui/kit`): `Page` (menu pages), `Tile` and `TileGrid` (menus and choosers), `GameShell` (every game: top bar with the way out and parent controls, play area, optional side tray and bottom dock; `overlay` for full-screen canvas games), `IconButton` (round chrome button; optional `hold`), `Segmented` (pill of choices), `Button` (main action), `Hud` (status pill), `Overlay` (game over and round done), `Lazy` (loads a game on first open).
+- **Hit sizes:** child controls 76 px (`--hit`), parent controls 48 px (`--hit-parent`).
+- **Adding a game:** add an entry to `src/ui/games.ts` (id, label, emoji, tone, `load`), and wrap the game in `GameShell`. Home, the router and lazy loading follow from the entry.
 
 ## Milestones
 
@@ -82,6 +96,8 @@ src/assets/sounds  Optional CC0 samples named by sound id
 13. ✅ **Zoom and battery:** + / − buttons zoom every game (busy board 2D and 3D, colouring, jigsaw, shapes); once zoomed, arrows or a drag on anything not itself draggable move the view. The browser's own pinch and double-tap zoom are off. The 3D scene draws only while something moves; brush strokes are stored raw and drawn without redrawing older strokes; saves are batched; paint animations run only on the colouring page. Loose jigsaw pieces have a rim and shadow so a pile reads as many pieces.
 14. ✅ **Christmas:** a menu of three games. Decorate the tree: drag baubles, fairy lights, a star (one, which snaps to the top), bells and presents onto a night-time tree with falling snow; 💡 lights it, so decorations twinkle, with a Jingle Bells chime and confetti. Catch the presents: move Santa's sack to catch falling presents (+1) and avoid coal (−1); every 10 is a party; best score kept. Build a snowman: stack three snowballs biggest first (a dashed ring shows where), then add a hat, nose, coal, scarf, twig arms, mittens and a robin. Tree and snowman are saved; drag a sticker off the picture to put it away.
 15. ✅ **Dino Jets:** drag to fly a jet that fires by itself; pterodactyls fly, T-rexes run and big sauropods take three hits; hit dinosaurs pop into stars. Three hearts; a bump makes the jet blink and safe for a moment; game over shows the score, best score and Play again. The pace rises over two minutes. Popped dinosaurs sometimes drop a power-up bubble: 🔱 triple shot and ⚡ rapid fire for 10 seconds, 🛡️ a shield that takes one bump, ❤️ an extra heart. Every 30 points a crowned boss T-rex with a health bar throws slow rocks while other dinosaurs wait; beating it gives a party, +10 points and a heart.
+
+16. ✅ **Foundation:** design tokens and palette; Fredoka bundled; bundled emoji art everywhere (HTML, SVG, canvas, 3D); one game registry with each game loaded on demand; shared kit components, with every screen moved onto `Page` or `GameShell` so chrome no longer covers play; line icons for chrome; a press state and focus ring on every button; unit tests guard the tokens and emoji art.
 
 ## Deferred
 

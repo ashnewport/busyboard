@@ -56,7 +56,7 @@
 
 <div class="stage" bind:this={container} role="img" aria-label="3D board"></div>
 {#if stage}
-	<ZoomControls {zoom} max={2} lift onzoom={(step) => (stage!.zoomBy(step), (zoom = stage!.zoom))} onpan={(fx, fy) => stage!.panBy(fx, fy)} />
+	<ZoomControls {zoom} max={2} onzoom={(step) => (stage!.zoomBy(step), (zoom = stage!.zoom))} onpan={(fx, fy) => stage!.panBy(fx, fy)} />
 {/if}
 {#if which === 'classic'}
 	<!-- The same widgets as plain buttons, for keyboards and screen readers. -->
@@ -69,7 +69,7 @@
 
 <style>
 	.stage {
-		position: fixed;
+		position: absolute;
 		inset: 0;
 	}
 

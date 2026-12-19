@@ -1,17 +1,22 @@
 <script lang="ts">
+	import { palette } from '../core/palette.ts';
 	import gsap from 'gsap';
 	import { untrack } from 'svelte';
 	import { play } from '../audio/engine.ts';
 	import { makeEdges, nearHome, piecePath, scatter, spot, type Piece } from '../core/jigsaw.ts';
 	import { pictures } from '../core/pictures.ts';
 	import { burst, party } from './confetti.ts';
-	import HomeButton from './HomeButton.svelte';
-	import { popIn } from './motion.ts';
+	import GameShell from './kit/GameShell.svelte';
+	import Icon from './kit/Icon.svelte';
+	import Page from './kit/Page.svelte';
+	import Segmented from './kit/Segmented.svelte';
+	import TileGrid from './kit/TileGrid.svelte';
 	import Picture from './Picture.svelte';
 	import { buzz, route } from './state.svelte.ts';
 	import Zoomable from './Zoomable.svelte';
 
 	const SIZES = [2, 3, 4];
+	const SIZE_OPTIONS = SIZES.map((s) => ({ value: String(s) as '2' | '3' | '4', label: `${s * s} pieces` }));
 	const PAD = 0.3; // room around a cell for its tabs, in cells
 
 	let n = $state(2);
@@ -120,18 +125,17 @@
 	function resize(size: number) {
 		n = size;
 		pieces = [];
-		buzz();
 	}
 </script>
 
-<HomeButton />
 {#if picture}
-	<div class="sizes" role="group" aria-label="Pieces">
-		{#each SIZES as s (s)}
-			<button aria-pressed={n === s} aria-label="{s * s} pieces" onclick={() => resize(s)}>{s * s}</button>
-		{/each}
-	</div>
-	<main class="play">
+	<GameShell back="#/jigsaw">
+		{#snippet controls()}
+			<Segmented label="Pieces" size="parent" options={SIZE_OPTIONS} value={String(n) as '2' | '3' | '4'} onchange={(s) => resize(Number(s))}>
+				{#snippet face(s)}<Icon name="grid{s}" size={26} />{/snippet}
+			</Segmented>
+		{/snippet}
+	<div class="play">
 		<Zoomable fill bind:scale>
 		<div class="inner" bind:clientWidth={width} bind:clientHeight={height}>
 		{#if width}
@@ -151,7 +155,7 @@
 				</g>
 				{#if !done}
 					{#each paths as d, i (i)}
-						<path {d} fill="none" stroke="#2b2140" stroke-opacity="0.25" stroke-width="0.02" />
+						<path {d} fill="none" stroke={palette.ink} stroke-opacity="0.25" stroke-width="0.02" />
 					{/each}
 				{/if}
 			</svg>
@@ -179,63 +183,56 @@
 						onpointerup={up}
 						onpointercancel={up}
 					>
-						<rect x="0" y="0" width={n} height={n} fill="#fff" />
+						<rect x="0" y="0" width={n} height={n} fill={palette.surface} />
 						<g transform="scale({n / 400})">
 							{#each picture.regions as r (r.id)}
 								<path d={r.d} fill={picture.colours[r.id]} />
 							{/each}
 						</g>
 					</g>
-					<path {d} fill="none" stroke="#2b2140" stroke-width="0.025" />
+					<path {d} fill="none" stroke={palette.ink} stroke-width="0.025" />
 				</svg>
 			{/each}
 		{/if}
 		</div>
 		</Zoomable>
-	</main>
+	</div>
+	</GameShell>
 {:else}
-	<main class="chooser">
-		<h1>Jigsaw</h1>
-		<div class="grid" use:popIn>
+	<Page title="Jigsaw" back="#/">
+		<TileGrid label="Pictures" min={180}>
 			{#each pictures as p (p.id)}
-				<a href="#/jigsaw/{p.id}" aria-label={p.label} onclick={buzz}>
+				<a class="pic" href="#/jigsaw/{p.id}" aria-label={p.label} onclick={buzz}>
 					<Picture picture={p} fills={p.colours} />
 				</a>
 			{/each}
-		</div>
-	</main>
+		</TileGrid>
+	</Page>
 {/if}
 
 <style>
-	.chooser {
-		max-width: 960px;
-		margin: 0 auto;
-		padding: max(16px, env(safe-area-inset-top)) 16px 32px;
-	}
-
-	h1 {
-		margin: 12px 0 20px;
-		min-height: 56px;
-		text-align: center;
-		font-size: clamp(1.8rem, 6vw, 3rem);
-	}
-
-	.grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(40vw, 200px), 1fr));
-		gap: 16px;
-	}
-
-	.grid a {
+	.pic {
 		display: block;
 		aspect-ratio: 1;
-		border-radius: 28px;
-		box-shadow: 0 6px 0 #0003;
+		overflow: hidden;
+		border: var(--space-2) solid var(--surface);
+		border-radius: var(--r-lg);
+		background: var(--surface);
+		box-shadow: var(--shadow-2);
+	}
+
+	.pic :global(svg) {
+		border-radius: calc(var(--r-lg) - var(--space-2));
+	}
+
+	.pic:active {
+		transform: translateY(2px) scale(0.97);
+		box-shadow: var(--shadow-1);
 	}
 
 	.play {
-		position: fixed;
-		inset: calc(max(12px, env(safe-area-inset-top)) + 84px) 0 0;
+		position: absolute;
+		inset: 0;
 		overflow: hidden;
 		touch-action: none;
 	}
@@ -248,9 +245,9 @@
 
 	.ghost {
 		position: absolute;
-		border-radius: 8px;
-		background: #fff;
-		box-shadow: 0 6px 0 #0002;
+		border-radius: var(--r-sm);
+		background: var(--surface);
+		box-shadow: var(--shadow-2);
 		transition: opacity 0.5s;
 	}
 
@@ -261,7 +258,7 @@
 		overflow: visible;
 		pointer-events: none;
 		/* A dark rim and a lift shadow, so pieces piled on each other read as separate. */
-		filter: drop-shadow(0 0 1.5px #0009) drop-shadow(0 6px 4px #0005);
+		filter: drop-shadow(0 0 1.5px rgb(46 42 59 / 0.6)) drop-shadow(0 6px 4px rgb(46 42 59 / 0.3));
 		transition: opacity 0.6s 0.3s;
 	}
 
@@ -276,35 +273,5 @@
 
 	.placed .grab {
 		pointer-events: none;
-	}
-
-	.sizes {
-		position: fixed;
-		top: max(12px, env(safe-area-inset-top));
-		right: max(12px, env(safe-area-inset-right));
-		z-index: 10;
-		display: flex;
-		padding: 6px;
-		border-radius: 999px;
-		background: #fff;
-		box-shadow: 0 4px 0 #0002;
-	}
-
-	.sizes button {
-		min-width: 60px;
-		height: 60px;
-		border: none;
-		border-radius: 999px;
-		background: none;
-		font: inherit;
-		font-size: 1.4rem;
-		font-weight: 800;
-		color: var(--ink);
-		cursor: pointer;
-	}
-
-	.sizes button[aria-pressed='true'] {
-		background: var(--accent);
-		color: #fff;
 	}
 </style>

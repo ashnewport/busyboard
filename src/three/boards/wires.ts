@@ -1,5 +1,6 @@
 // Wires and lights: each switch sends a spark along its wire to something elsewhere on the board.
 // Turn all four on for a party.
+import { palette } from '../../core/palette.ts';
 import gsap from 'gsap';
 import * as THREE from 'three';
 import { box, DARK, disc, glow, GREY, mesh, pivot, sphere, WHITE } from '../parts.ts';
@@ -92,10 +93,10 @@ function siren(color: string): Device {
 export function build({ stage, sound, celebrate }: BoardContext): BoardContent {
 	const root = stage.root;
 	const circuits = [
-		{ color: '#ef476f', y: 1.4, device: bulb('#ffd166'), at: [1.35, 1.35], sound: 'click-high' },
-		{ color: '#ffd166', y: 0.47, device: star('#ffd166'), at: [0.1, 0.75], sound: 'sparkle' },
-		{ color: '#118ab2', y: -0.47, device: fan('#118ab2'), at: [1.35, -0.3], sound: 'whirr' },
-		{ color: '#06d6a0', y: -1.4, device: siren('#ef476f'), at: [0.3, -1.4], sound: 'slide-up' }
+		{ color: palette.coral, y: 1.4, device: bulb(palette.sun), at: [1.35, 1.35], sound: 'click-high' },
+		{ color: palette.sun, y: 0.47, device: star(palette.sun), at: [0.1, 0.75], sound: 'sparkle' },
+		{ color: palette.ocean, y: -0.47, device: fan(palette.ocean), at: [1.35, -0.3], sound: 'whirr' },
+		{ color: palette.mint, y: -1.4, device: siren(palette.coral), at: [0.3, -1.4], sound: 'slide-up' }
 	];
 	const on = circuits.map(() => false);
 

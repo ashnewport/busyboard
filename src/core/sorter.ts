@@ -1,6 +1,8 @@
 // The shape sorter: six shapes, each with a matching hole. Shapes are outlines of points on a unit
 // circle, so the 2D view draws them as SVG paths and the 3D view extrudes them.
 
+import { palette } from './palette.ts';
+
 export interface Shape {
 	id: string;
 	label: string;
@@ -25,12 +27,12 @@ const heart: [number, number][] = Array.from({ length: 48 }, (_, i) => {
 });
 
 export const SHAPES: Shape[] = [
-	{ id: 'circle', label: 'Circle', color: '#ef476f', sound: 'pop', points: around(40, () => 0.9) },
-	{ id: 'square', label: 'Square', color: '#118ab2', sound: 'pop', points: around(4, () => 1, Math.PI / 4) },
-	{ id: 'triangle', label: 'Triangle', color: '#ffd166', sound: 'pop', points: around(3, () => 0.95).map(([x, y]) => [x, y - 0.12]) },
-	{ id: 'star', label: 'Star', color: '#9b5de5', sound: 'pop', points: around(10, (i) => (i % 2 ? 0.45 : 1.05)) },
-	{ id: 'heart', label: 'Heart', color: '#ff8fab', sound: 'pop', points: heart },
-	{ id: 'hexagon', label: 'Hexagon', color: '#06d6a0', sound: 'pop', points: around(6, () => 0.95, Math.PI / 6) }
+	{ id: 'circle', label: 'Circle', color: palette.coral, sound: 'pop', points: around(40, () => 0.9) },
+	{ id: 'square', label: 'Square', color: palette.ocean, sound: 'pop', points: around(4, () => 1, Math.PI / 4) },
+	{ id: 'triangle', label: 'Triangle', color: palette.sun, sound: 'pop', points: around(3, () => 0.95).map(([x, y]) => [x, y - 0.12]) },
+	{ id: 'star', label: 'Star', color: palette.lilac, sound: 'pop', points: around(10, (i) => (i % 2 ? 0.45 : 1.05)) },
+	{ id: 'heart', label: 'Heart', color: palette.blush, sound: 'pop', points: heart },
+	{ id: 'hexagon', label: 'Hexagon', color: palette.mint, sound: 'pop', points: around(6, () => 0.95, Math.PI / 6) }
 ];
 
 /** An SVG path for a shape at (cx, cy) with radius r. SVG's y runs down, so the outline flips. */

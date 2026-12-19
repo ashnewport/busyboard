@@ -12,9 +12,11 @@
 		"test": "vitest run --passWithNoTests",
 		"test:e2e": "playwright test",
 		"icons": "node scripts/icons.ts",
+		"emoji": "node scripts/emoji.ts",
 		"gh-pages": "bash scripts/gh-pages.sh"
 	},
 	"devDependencies": {
+		"@iconify-json/fluent-emoji-flat": "^1.2.6",
 		"@playwright/test": "^1.66.1",
 		"@sveltejs/vite-plugin-svelte": "^7.3.3",
 		"@types/node": "^26.6.12",
@@ -30,6 +32,7 @@
 		"workbox-window": "^7.4.1"
 	},
 	"dependencies": {
+		"@fontsource-variable/fredoka": "^5.3.1",
 		"gsap": "^3.15.1",
 		"three": "^0.187.0"
 	}

@@ -1,6 +1,8 @@
 // Special paints. A paint is a plain colour (#rrggbb) or the name of one of these, drawn with an
 // SVG gradient or pattern from Paints.svelte (`url(#paint-<name>)`), and shown in the palette with CSS.
 
+import { palette } from './palette.ts';
+
 export interface Special {
 	id: string;
 	label: string;
@@ -12,6 +14,8 @@ export interface Special {
 	/** CSS background for the palette swatch. */
 	css: string;
 }
+
+export const RAINBOW = [palette.coral, palette.tangerine, palette.sun, palette.mint, palette.ocean, palette.lilac];
 
 // Glitter flecks for the metal swatches, as in the paint itself.
 const FLECKS = [
@@ -51,11 +55,10 @@ export const SPECIALS: Special[] = [
 	metal('copper', 'Copper', ['#7a3b1d', '#e0915e', '#ffd2b0', '#b5602f', '#e0915e']),
 	sparkle('glitter-pink', 'Pink glitter', '#ff5fa2'),
 	sparkle('glitter-blue', 'Blue glitter', '#3a86ff'),
-	sparkle('glitter-purple', 'Purple glitter', '#9b5de5'),
-	{ id: 'rainbow', label: 'Rainbow', kind: 'sparkle', base: '#ffd166', css: 'linear-gradient(135deg, #ef476f, #ff8a3d, #ffd166, #06d6a0, #118ab2, #9b5de5)' }
+	sparkle('glitter-purple', 'Purple glitter', palette.lilac),
+	{ id: 'rainbow', label: 'Rainbow', kind: 'sparkle', base: palette.sun, css: `linear-gradient(135deg, ${RAINBOW.join(', ')})` }
 ];
 
-export const RAINBOW = ['#ef476f', '#ff8a3d', '#ffd166', '#06d6a0', '#118ab2', '#9b5de5'];
 
 const HEX = /^#[0-9a-f]{6}$/i;
 

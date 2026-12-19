@@ -71,7 +71,7 @@
 		width: 100%;
 		height: 100%;
 		border-radius: 24px;
-		background: #fff;
+		background: var(--surface);
 	}
 
 	.fill {
@@ -98,7 +98,7 @@
 
 	.line {
 		fill: none;
-		stroke: #2b2140;
+		stroke: var(--ink);
 		stroke-width: 5;
 		stroke-linejoin: round;
 		pointer-events: none;

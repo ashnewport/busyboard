@@ -11,14 +11,12 @@
 	let {
 		children,
 		fill = false,
-		scale = $bindable(1),
-		lift = false
+		scale = $bindable(1)
 	}: {
 		children: Snippet;
 		/** The content is exactly the box's size, rather than its own height. */
 		fill?: boolean;
 		scale?: number;
-		lift?: boolean;
 	} = $props();
 
 	let box: HTMLDivElement;
@@ -87,7 +85,7 @@
 		</div>
 	</div>
 </div>
-<ZoomControls zoom={level} max={ZOOMS.length - 1} onzoom={zoomBy} onpan={panBy} {lift} />
+<ZoomControls zoom={level} max={ZOOMS.length - 1} onzoom={zoomBy} onpan={panBy} />
 
 <style>
 	.zoomable {

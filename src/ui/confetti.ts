@@ -1,6 +1,8 @@
 // Confetti drawn on one full-screen canvas that ignores the pointer.
 
-const COLORS = ['#ef476f', '#ffd166', '#06d6a0', '#118ab2', '#9b5de5', '#ff8a3d'];
+import { palette } from '../core/palette.ts';
+
+const COLORS = [palette.coral, palette.sun, palette.mint, palette.ocean, palette.lilac, palette.tangerine];
 
 interface Bit {
 	x: number;
