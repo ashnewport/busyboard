@@ -69,6 +69,7 @@ src/ui/kit   Shared components (the design system)
 src/styles   tokens.css: design tokens
 src/assets/sounds  Optional CC0 samples named by sound id
 public/emoji Bundled emoji art (made by `pnpm emoji`)
+public/boards Pictures of each 3D board for its picker (made by `pnpm build && pnpm thumbs`)
 ```
 
 ## Design system
@@ -102,6 +103,7 @@ Direction: "calm chrome, vivid toys". Pages, panels and buttons are warm paper a
 16. ✅ **Foundation:** design tokens and palette; Fredoka bundled; bundled emoji art everywhere (HTML, SVG, canvas, 3D); one game registry with each game loaded on demand; shared kit components, with every screen moved onto `Page` or `GameShell` so chrome no longer covers play; line icons for chrome; a press state and focus ring on every button; unit tests guard the tokens and emoji art.
 17. ✅ **UX safety:** hold-to-leave, hold-to-clear and hold-to-open Settings; the grown-up pill; picture score rows in Catch and Dino Jets; bigger colour swatches.
 18. ✅ **Motion and feedback:** screens fade in; chrome buttons tick and page changes whoosh; three reward tiers (a sparkle for a tap, a burst for a step, a party with a finish overlay offering pictorial Again and Next); an idle ghost hand shows how to drag or hold, after 5 s and then 20 s, until the child has done it.
+19. ✅ **Per-screen polish:** emoji-scene tiles and a toy-letter wordmark on Home; sound families in colour; deeper wells on the 2D board; a warm light, contact shadow and picture picker on the 3D board; a tidy, sized jigsaw tray with a snap glint; moulded shapes with a near-hole glow; a snowy Christmas hub; bigger sticker trays.
 
 ## Deferred
 

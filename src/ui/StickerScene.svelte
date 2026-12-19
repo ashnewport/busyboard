@@ -117,7 +117,9 @@
 <div class="stickers">
 <div class="scene">
 	<svg bind:this={svg} viewBox="0 0 {W} {H}" aria-hidden="true">
-		{@render scene()}
+		<!-- The backdrop is clipped to rounded corners; stickers may still hang over the edge. -->
+		<clipPath id="scene-corners"><rect width={W} height={H} rx={W * 0.05} /></clipPath>
+		<g clip-path="url(#scene-corners)">{@render scene()}</g>
 		{#each placed as p (p.uid)}
 			{#if byId[p.id]}
 				<g class="placed" class:locked={locked(p)} transform="translate({p.x} {p.y})" onpointerdown={(e) => pick(e, p)} role="presentation">
@@ -135,7 +137,7 @@
 <div class="tray" role="group" aria-label="Stickers" bind:this={tray}>
 	{#each stickers as s (s.id)}
 		<button aria-label={s.label} disabled={!available(s.id)} onpointerdown={(e) => fromTray(e, s)}>
-			<svg viewBox="-40 -40 80 80" aria-hidden="true">{@render sticker(s, undefined)}</svg>
+			<svg viewBox="-34 -34 68 68" aria-hidden="true">{@render sticker(s, undefined)}</svg>
 		</button>
 	{/each}
 </div>
@@ -196,8 +198,10 @@
 	}
 
 	.tray {
+		/* Bigger items where the side tray has room. */
+		--item: var(--hit);
 		display: grid;
-		grid-template-columns: repeat(auto-fill, var(--hit));
+		grid-template-columns: repeat(auto-fill, var(--item));
 		align-content: start;
 		justify-content: center;
 		gap: var(--space-2);
@@ -209,10 +213,16 @@
 		touch-action: none;
 	}
 
+	@media (orientation: landscape) {
+		.tray {
+			--item: clamp(var(--hit), 8.5vw, 112px);
+		}
+	}
+
 	.tray button {
-		width: var(--hit);
-		height: var(--hit);
-		padding: var(--space-2);
+		width: var(--item);
+		height: var(--item);
+		padding: var(--space-1);
 		border: none;
 		border-radius: var(--r-md);
 		background: var(--bg-deep);

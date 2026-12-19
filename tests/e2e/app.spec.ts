@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /** Presses and holds, for the buttons that leave, clear or open Settings. */
 async function hold(page: Page, target: Locator, ms = 800) {
+	await target.scrollIntoViewIfNeeded();
 	const b = (await target.boundingBox())!;
 	await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
 	await page.mouse.down();

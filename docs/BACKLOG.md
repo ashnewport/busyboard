@@ -39,15 +39,15 @@ From the UX and visual review (see REVIEW.md). Foundation first; most per-screen
 - [x] Synth UI tick for chrome buttons and a soft whoosh on page change
 
 **Per screen**
-- [ ] Home: illustrated tiles, a wordmark, a balanced 3-column grid on tablet, Settings moved to a gated parent corner
-- [ ] Sounds: one hue per sound family, a light-up and bounce state, custom icons
-- [ ] Busy board 2D: higher-contrast cell wells, two-tone widget shading, no zoom pill over widgets on phone
-- [ ] Busy board 3D: fit the camera to portrait height, soft shadows, warm key light, a contact shadow under the board, picker thumbnails
-- [ ] Colouring: saved progress as chooser thumbnails, a centred canvas and palette group, a bottom-padded chooser
-- [ ] Jigsaw: scatter pieces without overlap on phone, piece-count grid icons, snap glint
-- [ ] Shapes 2D: inset holes and moulded pieces matching 3D, a near-target glow
-- [ ] Christmas hub: illustrated scene cards and a snowy background
-- [ ] Tree and Snowman: fit the scene to height (no cropping on tablet), a full-height tray with larger items
+- [x] Home: emoji-scene tiles (`kit/Scene`), a toy-letter wordmark (`kit/Wordmark`), a grid that centres a short last row (4 + 3 on tablet, 2 across on phone), Settings in the top-right corner behind a hold
+- [x] Sounds: one colour per family (instruments, silly, effects), a light-up glow plus the bounce on tap, a pictogram title. Bundled emoji stay as the icons for now
+- [x] Busy board 2D: deeper, darker cell wells and a moulded lip under each widget. The zoom pill already sits above the board since the shell work
+- [x] Busy board 3D: less tilt on tall screens, a warm key light, a soft contact shadow (a texture, not a shadow map), picture thumbnails in the picker (`pnpm thumbs`). A square board still can't fill a tall phone without cropping
+- [x] Colouring: the chooser already shows saved progress; a four-column palette on wide screens so picture and paints sit together; room for the chosen swatch on phones
+- [x] Jigsaw: loose pieces wait smaller in a tidy grid sized to the tray, full size when picked up; grid icons for piece counts; a glint on snap
+- [x] Shapes 2D: holes cut into the lid, moulded pieces with a lip and shine, the right hole glows as its piece comes near
+- [x] Christmas hub: emoji-scene cards, three across on tablet, over a wintry sky with falling snow
+- [x] Tree and Snowman: the scene fits and keeps its rounded corners; bigger tray items in landscape
 - [ ] Catch: a visual score (filling jar), a bouncing sack, coal fully drawn on entry, a parallax skyline
 - [ ] Dino Jets: draw all dinosaurs and power-ups in one style, high-contrast bullets, a visual score, the shared game-over overlay
 - [ ] Settings: custom switch and slider, a version and privacy note
