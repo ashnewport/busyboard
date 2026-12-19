@@ -101,18 +101,21 @@
 		padding: 8%;
 		border: none;
 		border-radius: 22px;
-		background: rgb(255 255 255 / 0.4);
-		box-shadow: var(--well);
+		/* A deep, darker well so the bright widgets stand out from the wood. */
+		background: color-mix(in srgb, var(--wood-lip) 30%, var(--wood));
+		box-shadow: inset 0 4px 10px rgb(46 42 59 / 0.24), inset 0 -2px 0 rgb(255 255 255 / 0.3);
 		cursor: pointer;
 	}
 
 	button:active {
-		background: rgb(255 255 255 / 0.6);
+		background: color-mix(in srgb, var(--wood-lip) 20%, var(--wood));
 	}
 
+	/* Each widget sits on a darker moulded lip, so flat art reads as two-tone plastic. */
 	.widget {
 		width: 100%;
 		height: 100%;
+		filter: drop-shadow(0 4px 0 rgb(46 42 59 / 0.2));
 	}
 
 	/* A long press squeezes the widget slowly, so the wait shows. */
