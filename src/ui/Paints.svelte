@@ -3,6 +3,15 @@
 
 	// Shared paint definitions, drawn once for the whole app. Coordinates are in the 400 × 400
 	// space of the pictures, so a stroke or region gets the same sheen wherever it is.
+	// Glitter flecks for metals: a see-through layer drawn over the metal's sheen.
+	// A fixed scatter (a sine hash), so it looks random but never changes.
+	const hash = (n: number) => Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1;
+	const flecks = Array.from({ length: 16 }, (_, i) => ({
+		x: (2 + hash(i + 1) * 46).toFixed(1),
+		y: (2 + hash(i + 101) * 46).toFixed(1),
+		r: i % 3 ? 1.1 : 1.8,
+		delay: ((i * 0.37) % 1.6).toFixed(2)
+	}));
 	const twinkles = [
 		[8, 10, 0], [30, 6, 0.6], [22, 26, 1.2], [4, 32, 0.3], [36, 34, 0.9], [16, 18, 1.5]
 	];
@@ -10,6 +19,16 @@
 
 <svg class="defs" aria-hidden="true" width="0" height="0">
 	<defs>
+		<pattern id="paint-flecks" patternUnits="userSpaceOnUse" width="50" height="50">
+			{#each flecks as f, i (i)}
+				<circle cx={f.x} cy={f.y} r={f.r} fill={i % 4 ? '#fff' : '#fff6c8'}>
+					<animate attributeName="opacity" values="0.9;0.2;0.9" dur="1.4s" begin="{f.delay}s" repeatCount="indefinite" />
+				</circle>
+			{/each}
+			<path d="M25 21L26 24L29 25L26 26L25 29L24 26L21 25L24 24Z" fill="#fff">
+				<animate attributeName="opacity" values="1;0;1" dur="2.2s" repeatCount="indefinite" />
+			</path>
+		</pattern>
 		{#each SPECIALS as s (s.id)}
 			{#if s.kind === 'metal' && s.stops}
 				<linearGradient id="paint-{s.id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="80" y2="80" spreadMethod="reflect">

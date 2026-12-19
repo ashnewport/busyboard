@@ -149,6 +149,7 @@ test('the brush paints strokes that stay after a reload', async ({ page }) => {
 	await page.mouse.up();
 	await expect(page.locator('.canvas path.stroke')).toHaveCount(1);
 	await expect(page.locator('.canvas path.stroke')).toHaveAttribute('stroke', 'url(#paint-gold)');
+	await expect(page.locator('.canvas path.glint')).toHaveCount(1);
 	await page.reload();
 	await expect(page.locator('.canvas path.stroke')).toHaveCount(1);
 });
@@ -225,6 +226,13 @@ test('the shape sorter can be finished by dragging, and wrong holes bounce', asy
 	await expect(page.locator('body > canvas')).toHaveCount(1);
 	// A new round starts.
 	await expect(page.locator('.piece.placed')).toHaveCount(0, { timeout: 5000 });
+	// Start again puts placed shapes back in the tray.
+	const b = (await page.locator('.piece >> nth=0').boundingBox())!;
+	const hole = await centre(`.hole[data-shape="${await page.locator('.piece >> nth=0').getAttribute('data-shape')}"]`);
+	await drag([b.x + b.width / 2, b.y + b.height / 2], hole);
+	await expect(page.locator('.piece.placed')).toHaveCount(1);
+	await page.getByRole('button', { name: 'Start again' }).click();
+	await expect(page.locator('.piece.placed')).toHaveCount(0);
 	expect(errors).toEqual([]);
 });
 

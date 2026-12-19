@@ -131,7 +131,7 @@ export function build({ stage, sound, celebrate }: BoardContext): BoardContent {
 		hit.position.set(-1.75, c.y, 0.005);
 		root.add(hit);
 		stage.interactive(hit, {
-			gesture: 'y',
+			drag: 'y',
 			tap: () => {
 				on[i] = !on[i];
 				sound('click');

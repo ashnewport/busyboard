@@ -104,8 +104,8 @@ export function build({ stage, sound, celebrate }: BoardContext): BoardContent {
 	const hit = pad(0.8, 0.8);
 	hit.position.set(-1.75, 1.75, 0.005);
 	root.add(hit);
-	stage.interactive(hit, { tap: () => void drop(), gesture: 'hold' });
-	stage.interactive(hopper, { tap: () => void drop(), gesture: 'hold' });
+	stage.interactive(hit, { tap: () => void drop() });
+	stage.interactive(hopper, { tap: () => void drop() });
 
 	return {};
 }

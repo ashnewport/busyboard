@@ -4,7 +4,7 @@
 
 <script lang="ts">
 	import type { Stroke } from '../core/colouring.ts';
-	import { paintValue } from '../core/paints.ts';
+	import { hasFlecks, paintValue } from '../core/paints.ts';
 	import { BLANK, type Picture } from '../core/pictures.ts';
 
 	let {
@@ -33,10 +33,16 @@
 	</defs>
 	{#each picture.regions as r (r.id)}
 		<path class="fill" data-region={r.id} d={r.d} fill={paintValue(fills[r.id] ?? BLANK)} />
+		{#if hasFlecks(fills[r.id] ?? BLANK)}
+			<path class="flecks" d={r.d} fill="url(#paint-flecks)" />
+		{/if}
 		{#if byRegion[r.id]}
 			<g clip-path="url(#{uid}-{r.id})">
 				{#each byRegion[r.id] ?? [] as s, i (i)}
 					<path class="stroke" d={s.d} stroke={paintValue(s.paint)} stroke-width={s.size} />
+					{#if hasFlecks(s.paint)}
+						<path class="glint" d={s.d} stroke="url(#paint-flecks)" stroke-width={s.size} />
+					{/if}
 				{/each}
 			</g>
 		{/if}
@@ -59,7 +65,12 @@
 		transform-origin: center;
 	}
 
-	.stroke {
+	.flecks {
+		pointer-events: none;
+	}
+
+	.stroke,
+	.glint {
 		fill: none;
 		stroke-linecap: round;
 		stroke-linejoin: round;

@@ -13,13 +13,28 @@ export interface Special {
 	css: string;
 }
 
+// Glitter flecks for the metal swatches, as in the paint itself.
+const FLECKS = [
+	[22, 28, 2],
+	[64, 22, 1.5],
+	[45, 52, 2],
+	[78, 60, 1.5],
+	[30, 74, 1.5],
+	[58, 82, 2]
+]
+	.map(([x, y, r]) => `radial-gradient(circle at ${x}% ${y}%, #fff ${r}px, transparent ${r + 1}px)`)
+	.join(', ');
+
+/** Metals get glitter flecks drawn over their sheen. */
+export const hasFlecks = (paint: string) => SPECIALS.some((s) => s.id === paint && s.kind === 'metal');
+
 const metal = (id: string, label: string, stops: string[]): Special => ({
 	id,
 	label,
 	kind: 'metal',
 	base: stops[1],
 	stops,
-	css: `linear-gradient(135deg, ${stops.join(', ')})`
+	css: `${FLECKS}, linear-gradient(135deg, ${stops.join(', ')})`
 });
 
 const sparkle = (id: string, label: string, base: string): Special => ({

@@ -151,10 +151,12 @@ export function track(path: [number, number][], radius: number, color: string): 
 		const angle = Math.atan2(y2 - y1, x2 - x1);
 		// Steep segments are chutes: walls on both sides instead of a floor.
 		const steep = Math.abs(Math.sin(angle)) > 0.7;
+		// The floor goes below the ball whichever way the segment runs, so use the upward normal.
+		const up = Math.cos(angle) >= 0 ? 1 : -1;
 		const offsets = steep ? [radius + 0.03, -(radius + 0.03)] : [-(radius + 0.03)];
 		for (const offset of offsets) {
 			const plank = box(length + 0.06, 0.05, 0.16, color);
-			plank.position.set((x1 + x2) / 2 - Math.sin(angle) * offset, (y1 + y2) / 2 + Math.cos(angle) * offset, 0.08);
+			plank.position.set((x1 + x2) / 2 - Math.sin(angle) * offset * up, (y1 + y2) / 2 + Math.cos(angle) * offset * up, 0.08);
 			plank.rotation.z = angle;
 			g.add(plank);
 		}
