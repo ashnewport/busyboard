@@ -26,7 +26,7 @@ A digital busy board, a sounds board and a few simple games for small children. 
 Home (big buttons, scrolls as the list grows)
  ├─ Busy Board     2D or 3D
  ├─ Sounds         one board of musical toys and silly sounds
- ├─ Colouring      (planned)
+ ├─ Colouring     five pictures to fill in
  ├─ Jigsaw         (planned)
  ├─ Shape Sorter   2D or 3D (planned)
  └─ ⚙ Settings     volume, mute, vibration, reset
@@ -72,7 +72,7 @@ src/assets/sounds  Optional CC0 samples named by sound id
 5. ✅ Confetti and surprises.
 6. ✅ **Phase A:** one Sounds board with better synthesis; age setting removed; 2D/3D button per game; 3D taps only affect the widget touched; GSAP motion.
 7. ✅ **Phase B:** in 3D, a picker at the bottom flips between four boards: the classic board; chain reactions (crank → gears → wheel, lever → ball → bell, dominoes → drum); wires and lights (a spark runs to a bulb, star, fan or siren; all four on is a party); and a marble run (two gates pick one of three buckets; one route plays xylophone bars). The connected boards are 3D only.
-8. **Phase C:** Colouring in (2D): pick a colour, tap an area to fill it; a handful of pictures.
+8. ✅ **Phase C:** Colouring in: five pictures (house, fish, flower, car, rocket). Pick a colour, tap an area to fill it; each fill plays a rising xylophone note. A finished picture gets a party. Colours are saved per picture; 🔄 starts again. Tap only: painting on drag repainted too much by accident.
 9. **Phase D:** Jigsaw (2D): drag pieces into place, with 4, 9 or 16 pieces.
 10. **Phase E:** Shape sorter (2D and 3D): drag shapes into matching holes.
 

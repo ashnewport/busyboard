@@ -4,7 +4,8 @@
 
 	const games = [
 		{ id: 'board', label: 'Busy Board', emoji: '🧸', color: '#ff8a3d' },
-		{ id: 'sounds', label: 'Sounds', emoji: '🎵', color: '#06d6a0' }
+		{ id: 'sounds', label: 'Sounds', emoji: '🎵', color: '#06d6a0' },
+		{ id: 'colour', label: 'Colouring', emoji: '🎨', color: '#9b5de5' }
 	];
 </script>
 

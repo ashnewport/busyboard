@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { setVolume, unlock } from '../audio/engine.ts';
 	import Board from './Board.svelte';
+	import Colouring from './Colouring.svelte';
 	import Home from './Home.svelte';
 	import SettingsPage from './SettingsPage.svelte';
 	import Soundboard from './Soundboard.svelte';
@@ -17,6 +18,8 @@
 
 {#if route.path === 'board'}
 	<Board />
+{:else if route.path === 'colour' || route.path.startsWith('colour/')}
+	<Colouring />
 {:else if route.path === 'sounds'}
 	<Soundboard />
 {:else if route.path === 'settings'}

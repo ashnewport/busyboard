@@ -88,3 +88,37 @@ test('every 3D board loads and survives taps all over it', async ({ page }) => {
 	await page.waitForTimeout(1500);
 	expect(errors).toEqual([]);
 });
+
+test('every region of every colouring picture can be tapped, and finishing one is saved', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('pageerror', (e) => errors.push(e.message));
+
+	await page.goto('/#/colour');
+	const names = await page.locator('.grid a').evaluateAll((links) => links.map((a) => a.getAttribute('aria-label')!));
+	for (const name of names) {
+		await page.goto('/#/colour');
+		await page.getByRole('link', { name }).click();
+		await page.getByRole('radio', { name: 'Colour #ef476f' }).click();
+		// For each region, find a point where a tap lands on that region and not on one above it.
+		const points = await page.locator('.canvas path').evaluateAll((paths) =>
+			paths.map((path) => {
+				const box = path.getBoundingClientRect();
+				for (let fy = 0.5; fy < 1; fy += 0.05)
+					for (const sy of [1, -1])
+						for (let fx = 0.5; fx < 1; fx += 0.05)
+							for (const sx of [1, -1]) {
+								const x = box.left + box.width * (sx > 0 ? fx : 1 - fx);
+								const y = box.top + box.height * (sy > 0 ? fy : 1 - fy);
+								if (document.elementFromPoint(x, y) === path) return [x, y];
+							}
+				return null;
+			})
+		);
+		expect(points.every(Boolean), `${name}: every region reachable`).toBe(true);
+		for (const [x, y] of points as number[][]) await page.mouse.click(x, y);
+		await expect(page.locator('.canvas path[fill="#ffffff"]')).toHaveCount(0);
+	}
+	await page.reload();
+	await expect(page.locator('.canvas path[fill="#ffffff"]')).toHaveCount(0);
+	expect(errors).toEqual([]);
+});
