@@ -28,3 +28,7 @@ pnpm dev
 ## GitHub Pages
 
 Run `pnpm gh-pages` once. Then, in the repository's **Settings → Pages**, set the source to **Deploy from a branch**, branch `gh-pages`, folder `/`. The site appears at https://ashnewport.com/busyboard/.
+
+## Credits
+
+The drum, clap, cymbal and bell recordings are CC0; sources are listed in [docs/CREDITS.md](docs/CREDITS.md).

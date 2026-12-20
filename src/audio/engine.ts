@@ -1,9 +1,10 @@
 import { allSounds } from '../core/catalog.ts';
 
-// A file in src/assets/sounds named after a sound id (cow.mp3, drum.ogg, ...) replaces its synth.
+// A file in src/assets/sounds named after a sound id (drum.mp3, ...) replaces its synth once decoded.
+// MP3, because older iOS Safari cannot decode Ogg. Sources and licences are in docs/CREDITS.md.
 const sampleUrls: Record<string, string> = {};
 for (const [path, url] of Object.entries(
-	import.meta.glob<string>('../assets/sounds/*.{mp3,ogg}', { eager: true, import: 'default', query: '?url' })
+	import.meta.glob<string>('../assets/sounds/*.mp3', { eager: true, import: 'default', query: '?url' })
 )) {
 	sampleUrls[path.split('/').pop()!.replace(/\.\w+$/, '')] = url;
 }
@@ -20,7 +21,8 @@ interface Voice {
 let ac: AudioContext | undefined;
 let master: GainNode;
 const voices: Voice[] = [];
-const buffers = new Map<string, Promise<AudioBuffer | undefined>>();
+// Decoded samples. An id is in here as soon as loading starts; undefined until it is ready (or if it failed).
+const buffers = new Map<string, AudioBuffer | undefined>();
 
 /** A room-like impulse response: stereo noise that dies away. */
 function impulse(ctx: BaseAudioContext, seconds: number): AudioBuffer {
@@ -53,19 +55,18 @@ function context(): AudioContext {
 	return ac;
 }
 
-function sample(id: string): Promise<AudioBuffer | undefined> | undefined {
+/** The decoded sample for a sound, if ready. Starts loading it otherwise, so a later tap gets it. */
+function sample(id: string): AudioBuffer | undefined {
 	const url = sampleUrls[id];
-	if (!url) return undefined;
-	if (!buffers.has(id)) {
-		buffers.set(
-			id,
-			fetch(url)
-				.then((r) => r.arrayBuffer())
-				.then((b) => context().decodeAudioData(b))
-				.catch(() => undefined)
-		);
-	}
-	return buffers.get(id);
+	if (!url || buffers.has(id)) return buffers.get(id);
+	buffers.set(id, undefined);
+	fetch(url)
+		.then((r) => r.arrayBuffer())
+		.then((b) => context().decodeAudioData(b))
+		.then((buffer) => buffers.set(id, buffer))
+		// The synth keeps playing if a sample cannot be loaded.
+		.catch(() => {});
+	return undefined;
 }
 
 function stop(voice: Voice) {
@@ -85,12 +86,15 @@ export function setVolume(volume: number, muted: boolean) {
 /** Starts the audio context. Call from the first user gesture. */
 export function unlock() {
 	context();
+	// Samples are small, so decode them all now and the first tap already sounds real.
+	for (const id in sampleUrls) sample(id);
 }
 
 /** Plays a sound. Tapping a sound again restarts it, and at most four play at once. */
-export async function play(id: string) {
+export function play(id: string) {
 	const ctx = context();
-	const buffer = await sample(id);
+	// Until its sample is decoded, a sound plays its synth.
+	const buffer = sample(id);
 	const synth = synths.get(id);
 	if (!buffer && !synth) return;
 

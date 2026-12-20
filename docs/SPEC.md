@@ -14,7 +14,7 @@ A digital busy board, a sounds board and a few simple games for small children. 
 | Audience | Every game is shown to everyone; there is no age setting |
 | 2D and 3D | Games that have both show a 2D/3D button next to Home. The choice is remembered for each game |
 | Style | Flat cartoon. Colours and shapes live in the components for now; a style switcher is deferred |
-| Audio | Every sound is synthesized with Web Audio, through a compressor and a light reverb. Synthesis is limited to musical toys and silly sounds, because synthesized animals and vehicles were not convincing. A CC0 file named `src/assets/sounds/<id>.mp3` (or `.ogg`) replaces a sound's synth |
+| Audio | Every sound is synthesized with Web Audio, through a compressor and a light reverb. Synthesis is limited to musical toys and silly sounds, because synthesized animals and vehicles were not convincing. A CC0 file named `src/assets/sounds/<id>.mp3` replaces a sound's synth once decoded (all are decoded on the first tap). Drum, clap, cymbal and bell are real recordings, credited in docs/CREDITS.md |
 | Pictures | Emoji for now |
 | Motion | GSAP for squash-and-stretch on taps, pop-in entrances and elastic 3D motion. Reduced-motion settings turn these and confetti off |
 | Offline budget | 10 MB total precache |
@@ -68,7 +68,7 @@ src/three    3D stage, shared parts, and one module per board in src/three/board
 src/ui       Svelte pages; src/ui/games.ts lists every game
 src/ui/kit   Shared components (the design system)
 src/styles   tokens.css: design tokens
-src/assets/sounds  Optional CC0 samples named by sound id
+src/assets/sounds  CC0 recordings named by sound id (MP3; credits in docs/CREDITS.md)
 public/emoji Bundled emoji art (made by `pnpm emoji`)
 public/boards Pictures of each 3D board for its picker (made by `pnpm build && pnpm thumbs`)
 ```
