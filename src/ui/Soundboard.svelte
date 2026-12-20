@@ -31,7 +31,7 @@
 	}
 </script>
 
-<Page title="Sounds" back="#/" hold>
+<Page title="Sounds" back="#/">
 	{#snippet heading()}<Emoji text="🎵" />{/snippet}
 	<div class="families" use:popIn>
 		{#each groups as g (g.tone)}

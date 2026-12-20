@@ -123,15 +123,16 @@
 
 	.looks {
 		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: var(--space-3);
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--space-2);
 	}
 
 	.look {
 		display: grid;
 		gap: var(--space-2);
 		justify-items: center;
-		padding: var(--space-2);
+		min-width: 0;
+		padding: var(--space-1);
 		border: 3px solid transparent;
 		border-radius: var(--r-md);
 		background: none;
@@ -149,7 +150,6 @@
 		place-items: center;
 		width: 100%;
 		aspect-ratio: 4 / 3;
-		min-width: 88px;
 		border-radius: var(--r-md);
 		background: var(--page);
 		background-attachment: scroll;
@@ -158,16 +158,16 @@
 
 	.mini-panel {
 		display: flex;
-		gap: 6px;
-		padding: 8px;
+		gap: 4px;
+		padding: 6px;
 		border-radius: var(--r-sm);
 		background: var(--texture), var(--surface);
 		box-shadow: var(--shadow-1);
 	}
 
 	.mini-toy {
-		width: 18px;
-		height: 22px;
+		width: 14px;
+		height: 20px;
 		border-radius: var(--r-sm);
 		background: var(--texture), var(--tone);
 		box-shadow: var(--lip);

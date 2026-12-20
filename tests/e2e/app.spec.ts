@@ -34,6 +34,46 @@ test('every sound plays without errors', async ({ page }) => {
 	expect(errors).toEqual([]);
 });
 
+test('every screen leaves by a hold on its Home or Back button, with the ring, and a tap stays', async ({ page }) => {
+	// Each screen and where its way out leads: games to Home, hub games to their hub.
+	const screens: [string, string][] = [
+		['sounds', ''],
+		['board', ''],
+		['colour', ''],
+		['colour/house', 'colour'],
+		['jigsaw', ''],
+		['jigsaw/house', 'jigsaw'],
+		['sorter', ''],
+		['christmas', ''],
+		['christmas/tree', 'christmas'],
+		['christmas/snowman', 'christmas'],
+		['christmas/catch', 'christmas'],
+		['xylophone', ''],
+		['steelpan', ''],
+		['words', ''],
+		['stories', ''],
+		['stories/pip', 'stories'],
+		['jets', ''],
+		['settings', '']
+	];
+	for (const [from, to] of screens) {
+		await page.goto(`/#/${from}`);
+		const out = page.getByRole('button', { name: to ? 'Back' : 'Home', exact: true });
+		await expect(out, from).toBeVisible();
+		await out.click();
+		expect(await page.evaluate(() => location.hash), `${from}: a tap stays`).toBe(`#/${from}`);
+		// The ring shows while the press lasts, then the hold leaves.
+		await out.scrollIntoViewIfNeeded();
+		const b = (await out.boundingBox())!;
+		await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+		await page.mouse.down();
+		await expect(out, `${from}: ring`).toHaveClass(/holding/);
+		await page.waitForTimeout(800);
+		await page.mouse.up();
+		await expect.poll(() => page.evaluate(() => location.hash), `${from}: hold`).toBe(`#/${to}`);
+	}
+});
+
 test('back button returns to home', async ({ page }) => {
 	await page.goto('/');
 	await page.getByRole('link', { name: 'Sounds' }).click();

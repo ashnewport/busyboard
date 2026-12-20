@@ -3,13 +3,13 @@
 	import IconButton from './IconButton.svelte';
 
 	// A scrolling menu page (Home, hubs, choosers, Settings): safe-area padding, a centred column,
-	// a title, and a way back unless this is Home.
+	// a title, and a way back unless this is Home. Leaving always takes a hold, as in the games, so
+	// one rule holds everywhere (a plain link also ignores a long press on a phone).
 	let {
 		title,
 		back,
 		children,
 		width = 1040,
-		hold = false,
 		heading,
 		corner
 	}: {
@@ -17,7 +17,6 @@
 		back?: string;
 		children: Snippet;
 		width?: number;
-		hold?: boolean;
 		/** Drawn in place of the plain title (which stays as the heading's accessible name). */
 		heading?: Snippet;
 		/** A small control in the top-right corner, such as Settings. */
@@ -28,7 +27,7 @@
 <main class="page enter" style:--width="{width}px">
 	<header>
 		{#if back}
-			<IconButton label={back === '#/' ? 'Home' : 'Back'} icon={back === '#/' ? 'home' : 'back'} href={back} {hold} />
+			<IconButton label={back === '#/' ? 'Home' : 'Back'} icon={back === '#/' ? 'home' : 'back'} href={back} hold />
 		{/if}
 		{#if heading}
 			<h1 aria-label={title}>{@render heading()}</h1>
