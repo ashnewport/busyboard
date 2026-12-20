@@ -31,6 +31,7 @@ Home (big buttons, scrolls as the list grows)
  ├─ Shapes         shape sorter, 2D or 3D
  ├─ Christmas      decorate the tree, catch the presents, build a snowman
  ├─ Xylophone      eight rainbow bars; slide for a glissando; play-along songs
+ ├─ Steel Drums    two chromatic pans; slide across notes; calypso play-along songs
  ├─ Dino Jets      side-scrolling shooter
  └─ ⚙ Settings     volume, mute, vibration, reset
 ```
@@ -109,6 +110,7 @@ Direction: "calm chrome, vivid toys". Pages, panels and buttons are warm paper a
 21. ✅ **Settings and Dino Jets polish:** Settings has toy switches, a volume slider, a test-sound button, hold-to-reset and a version and privacy note. Dino Jets draws every dinosaur, the boss and the power-up bubbles by hand in one flat style, outlines its bullets, sends each popped dinosaur's stars flying into a jar that turns into a big star every 10, and ends with the shared finish overlay.
 
 22. ✅ **Parent gate:** Settings opens behind a sum (two numbers from 3 to 9) with four big answer buttons; a wrong answer goes Home. It guards a typed or bookmarked #/settings too, and asks again on every visit.
+23. ✅ **Steel drums:** two chrome pans, low (C4 to B4) and a smaller high one (C5 to B5), each with all twelve notes in a ring, C at the bottom rising clockwise; plain notes in colour, sharps in steel. Tap or slide. Play-along songs: 🐠 Under the Sea (chorus, included at the rights holder's request for their demo while approval is sought), and the traditional 🍌 Day-O, 🥭 Mango Walk and 💃 Brown Girl in the Ring, plus 🪜 up the scale.
 
 ## Deferred
 

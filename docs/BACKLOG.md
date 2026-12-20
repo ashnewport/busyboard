@@ -60,7 +60,7 @@ From the UX and visual review (see REVIEW.md). Foundation first; most per-screen
 - [x] Zoom for the Christmas games' scenes (tree and snowman use the shared zoom; stickers still drag under the finger, and a dragged sticker floats above the clipped scene)
 - [ ] Kiosk mode on Android: hide the top status bar and bottom navigation so a child can't close the app or press Back by accident
 - [ ] Words and stories: hear a word read aloud (text-to-speech) while seeing it, plus a few short, simple stories
-- [ ] Steel drums for older children: two pans for a calypso sound, with a few play-along songs (such as Under the Sea)
+- [x] Steel drums for older children: two pans for a calypso sound, with a few play-along songs (two chromatic pans, C4 to B5; Under the Sea for the rights holder's demo, plus traditional Day-O, Mango Walk and Brown Girl in the Ring)
 
 ## Done
 

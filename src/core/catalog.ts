@@ -1,4 +1,5 @@
 import { noise, pluck, repeat, strike, tone, type Out } from '../audio/synth.ts';
+import { NOTES } from './steelpan.ts';
 import { BAR_SOUNDS, BARS } from './xylophone.ts';
 
 export interface Sound {
@@ -102,5 +103,13 @@ export const xyloSounds: Sound[] = BARS.map((f, i) => ({
 	synth: (o) => strike(o, f, [[1, 0.5, 0.7], [3, 0.12, 0.12], [6.3, 0.05, 0.05]])
 }));
 
-export const allSounds = [...sounds, ...boardSounds, ...xyloSounds];
+/** One sound per steel pan note: a bright fundamental with a strong octave, ringing a little. */
+export const panSounds: Sound[] = NOTES.map((n) => ({
+	id: n.sound,
+	label: 'Steel drum note',
+	emoji: '🎶',
+	synth: (o) => strike(o, n.hz, [[1, 0.4, 1.3], [2.005, 0.22, 0.9], [3, 0.07, 0.4], [4.02, 0.04, 0.25]])
+}));
+
+export const allSounds = [...sounds, ...boardSounds, ...xyloSounds, ...panSounds];
 

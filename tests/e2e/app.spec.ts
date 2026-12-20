@@ -532,3 +532,30 @@ test('the xylophone plays, slides and finishes a play-along song', async ({ page
 	await expect(page.getByRole('dialog')).toHaveCount(0);
 	expect(errors).toEqual([]);
 });
+
+test('the steel drums play, slide and finish a play-along song', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('pageerror', (e) => errors.push(e.message));
+	await page.goto('/');
+	await page.getByRole('link', { name: 'Steel Drums' }).click();
+	const notes = page.locator('[data-note]');
+	await expect(notes).toHaveCount(24);
+	// A slide across the low pan.
+	const a = (await notes.nth(0).boundingBox())!;
+	const b = (await notes.nth(6).boundingBox())!;
+	await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+	await page.mouse.down();
+	await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 10 });
+	await page.mouse.up();
+	// Up the stairs: each note in turn glows until it is played.
+	await page.getByRole('button', { name: 'Up the stairs' }).click();
+	for (const i of [0, 2, 4, 5, 7, 9, 11, 12]) {
+		await expect(notes.nth(i)).toHaveClass(/next/);
+		const n = (await notes.nth(i).boundingBox())!;
+		await page.mouse.click(n.x + n.width / 2, n.y + n.height / 2);
+	}
+	await expect(page.getByRole('dialog')).toBeVisible();
+	await page.getByRole('button', { name: 'Play freely' }).last().click();
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+	expect(errors).toEqual([]);
+});

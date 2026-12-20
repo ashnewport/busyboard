@@ -1,5 +1,6 @@
 import type { Component } from 'svelte';
 import type { Toy } from '../core/palette.ts';
+import PanArt from './art/PanArt.svelte';
 import XyloArt from './art/XyloArt.svelte';
 
 // Every game in one list. Home, the hubs and the router all read it, so a new game is one entry
@@ -44,6 +45,14 @@ export const GAMES: Game[] = [
 		art: XyloArt,
 		tone: 'ocean',
 		load: () => import('./Xylophone.svelte')
+	},
+	{
+		id: 'steelpan',
+		label: 'Steel Drums',
+		scene: ['🎶'],
+		art: PanArt,
+		tone: 'sky',
+		load: () => import('./SteelPans.svelte')
 	},
 	{ id: 'jets', label: 'Dino Jets', scene: ['✈️', '🦖', '💥'], tone: 'blush', load: () => import('./Jets.svelte') }
 ];
