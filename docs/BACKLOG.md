@@ -48,7 +48,7 @@ From the UX and visual review (see REVIEW.md). Foundation first; most per-screen
 - [x] Shapes 2D: holes cut into the lid, moulded pieces with a lip and shine, the right hole glows as its piece comes near
 - [x] Christmas hub: emoji-scene cards, three across on tablet, over a wintry sky with falling snow
 - [x] Tree and Snowman: the scene fits and keeps its rounded corners; bigger tray items in landscape
-- [ ] Catch: a visual score (filling jar), a bouncing sack, coal fully drawn on entry, a parallax skyline
+- [x] Catch: a visual score (filling jar), a bouncing sack, coal fully drawn on entry, a parallax skyline (shared StarJar kit component with Dino Jets; coal takes a star back out; outlined coal spawns fully above the top and emoji art preloads; two drifting skyline layers)
 - [x] Dino Jets: draw all dinosaurs and power-ups in one style, high-contrast bullets, a visual score, the shared game-over overlay (hand-drawn T-rex, sauropod, crowned boss and power-up bubbles; sun bullets with an ink outline; stars fly into a jar that becomes a big star every 10; `Celebrate` with the scores)
 - [x] Settings: custom switch and slider, a version and privacy note (plus a test-sound button and hold-to-reset)
 

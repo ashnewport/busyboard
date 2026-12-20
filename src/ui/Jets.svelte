@@ -7,6 +7,7 @@
 	import Celebrate from './kit/Celebrate.svelte';
 	import GameShell from './kit/GameShell.svelte';
 	import Hud from './kit/Hud.svelte';
+	import StarJar from './kit/StarJar.svelte';
 	import { BOSS_HP, collect, drop, HEARTS, nextBoss, type PowerUp } from '../core/jets.ts';
 	import { buzz } from './state.svelte.ts';
 	import Emoji from './kit/Emoji.svelte';
@@ -29,7 +30,7 @@
 	let rapid = 0;
 	// Stars that have landed in the jar; every ten becomes a big star.
 	let jarred = $state(0);
-	let jarEl: HTMLElement;
+	let jarEl = $state<HTMLElement>();
 
 	type Kind = 'trex' | 'sauropod' | 'ptero';
 	interface Dino {
@@ -134,7 +135,7 @@
 	/** Sends n stars from (x, y) to the jar, one after another. */
 	function fly(x: number, y: number, n: number) {
 		const c = canvas.getBoundingClientRect();
-		const j = jarEl.getBoundingClientRect();
+		const j = jarEl!.getBoundingClientRect();
 		const tx = j.left + j.width / 2 - c.left;
 		const ty = j.top + j.height / 2 - c.top;
 		for (let i = 0; i < n; i++) flyers.push({ x, y, tx, ty, t: -i * 0.12 });
@@ -750,18 +751,7 @@
 			{#if tripleOn}<span aria-label="Triple shot on"><Emoji text="🔱" /></span>{/if}
 			{#if rapidOn}<span aria-label="Rapid fire on"><Emoji text="⚡" /></span>{/if}
 			{#if shield}<span aria-label="Shield on"><Emoji text="🛡️" /></span>{/if}
-			<span class="jar" bind:this={jarEl} aria-label="{score} stars">
-				<svg viewBox="0 0 40 48" aria-hidden="true">
-					<defs><clipPath id="jar-inside"><path d="M8 14h24v26a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4Z" /></clipPath></defs>
-					<rect class="fill" clip-path="url(#jar-inside)" x="0" y={44 - (jarred % 10) * 3} width="40" height="48" />
-					<path class="glass" d="M8 14h24v26a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4Z" />
-					<rect class="lid" x="6" y="6" width="28" height="8" rx="3" />
-				</svg>
-				{#if jarred >= 10}
-					{#key Math.floor(jarred / 10)}<span class="big"><Emoji text={'🌟'.repeat(Math.min(5, Math.floor(jarred / 10)))} /></span>{/key}
-				{/if}
-				<small>{score}</small>
-			</span>
+			<StarJar count={jarred} {score} bind:el={jarEl} />
 		</Hud>
 	{/snippet}
 	<canvas bind:this={canvas} onpointerdown={aim} onpointermove={aim} aria-label="Dino Jets: drag to fly the jet; it fires by itself"></canvas>
@@ -817,56 +807,6 @@
 		background: var(--coral);
 		box-shadow: var(--lip);
 		transition: width 0.15s;
-	}
-
-	.jar {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--space-1);
-	}
-
-	.jar svg {
-		width: 40px;
-		height: 48px;
-	}
-
-	.jar .glass {
-		fill: rgb(91 180 229 / 0.15);
-		stroke: var(--ink);
-		stroke-width: 2.5;
-	}
-
-	.jar .fill {
-		fill: var(--sun);
-		transition: y var(--dur-ui) var(--ease-out);
-	}
-
-	.jar .lid {
-		fill: var(--tangerine);
-		stroke: var(--ink);
-		stroke-width: 2.5;
-	}
-
-	.jar .big {
-		display: inline-block;
-		animation: pop 0.5s var(--ease-spring);
-	}
-
-	@keyframes pop {
-		from {
-			scale: 0.2;
-		}
-	}
-
-	.jar small {
-		color: var(--ink-soft);
-		font-size: var(--fs-body);
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.jar .big {
-			animation: none;
-		}
 	}
 
 	.scores {
