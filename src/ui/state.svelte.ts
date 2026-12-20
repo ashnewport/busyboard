@@ -44,3 +44,20 @@ addEventListener('hashchange', () => {
 	route.path = location.hash.slice(2);
 	void play('whoosh');
 });
+
+// Back on Home must never leave the app: in a pinned app (Android App pinning, Guided Access)
+// leaving is blocked, so the phone sticks on the splash screen. A guard entry sits behind the
+// first page; landing on it goes straight back to Home. Chrome skips entries added without a tap
+// when Back is pressed, so the guard is re-armed on every tap as well.
+if (!history.state?.guard) {
+	const start = location.hash || '#/';
+	history.replaceState({ guard: true }, '', '#/');
+	history.pushState({}, '', start);
+}
+
+function rearm() {
+	if (history.state?.guard) history.pushState({}, '', '#/');
+}
+
+addEventListener('popstate', rearm);
+addEventListener('pointerdown', rearm, { capture: true });

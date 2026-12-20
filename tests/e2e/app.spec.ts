@@ -41,6 +41,26 @@ test('back button returns to home', async ({ page }) => {
 	await expect(page.getByRole('link', { name: 'Busy Board' })).toBeVisible();
 });
 
+test('back on Home never leaves the app, so a pinned app never sticks', async ({ page }) => {
+	const home = page.getByRole('link', { name: 'Busy Board' });
+	// From Home, and from a game opened straight from a link, Back again and again stays on Home.
+	for (const start of ['/', '/#/xylophone']) {
+		await page.goto(start);
+		await page.mouse.click(5, 400);
+		for (let i = 0; i < 3; i++) {
+			await page.goBack();
+			await expect(home).toBeVisible();
+			expect(new URL(page.url()).origin).toBe('http://localhost:4178');
+			await page.mouse.click(5, 400);
+		}
+	}
+	// Into a game and back out, then Back once more on Home.
+	await home.click();
+	await page.goBack();
+	await page.goBack();
+	await expect(home).toBeVisible();
+});
+
 test('Settings opens with a hold, and settings persist across reloads', async ({ page }) => {
 	await page.goto('/');
 	const gear = page.getByRole('button', { name: 'Settings' });
