@@ -1,0 +1,1 @@
+import{J as e,P as t,R as n,Z as r,at as i,bt as a,l as o,yt as s}from"./index-LoS-BvcP.js";var c=r(`<image></image>`);function l(r,l){a(l,!0);let u=t(l,`x`,3,0),d=t(l,`y`,3,0);var f=c();i(e=>{n(f,`href`,e),n(f,`x`,u()-l.size/2),n(f,`y`,d()-l.size/2),n(f,`width`,l.size),n(f,`height`,l.size)},[()=>o(l.char)]),e(r,f),s()}export{l as t};
