@@ -4,12 +4,10 @@
 	import { play } from '../audio/engine.ts';
 	import { best, canvasGame, emoji, type CanvasGame } from './canvasGame.ts';
 	import { burst, party } from './confetti.ts';
-	import Button from './kit/Button.svelte';
+	import Celebrate from './kit/Celebrate.svelte';
 	import GameShell from './kit/GameShell.svelte';
 	import Hud from './kit/Hud.svelte';
-	import ScoreRow from './kit/ScoreRow.svelte';
-	import Overlay from './kit/Overlay.svelte';
-	import { BOSS_HP, collect, drop, HEARTS, nextBoss, POWER_UPS, type PowerUp } from '../core/jets.ts';
+	import { BOSS_HP, collect, drop, HEARTS, nextBoss, type PowerUp } from '../core/jets.ts';
 	import { buzz } from './state.svelte.ts';
 	import Emoji from './kit/Emoji.svelte';
 
@@ -29,6 +27,9 @@
 	let rapidOn = $state(false);
 	let triple = 0;
 	let rapid = 0;
+	// Stars that have landed in the jar; every ten becomes a big star.
+	let jarred = $state(0);
+	let jarEl: HTMLElement;
 
 	type Kind = 'trex' | 'sauropod' | 'ptero';
 	interface Dino {
@@ -65,6 +66,14 @@
 		vy: number;
 		spin: number;
 	}
+	/** A star flying from a popped dinosaur to the jar; t runs from 0 to 1 (below 0: waiting). */
+	interface Flyer {
+		x: number;
+		y: number;
+		tx: number;
+		ty: number;
+		t: number;
+	}
 	interface Spark {
 		x: number;
 		y: number;
@@ -80,6 +89,7 @@
 	let sparks: Spark[] = [];
 	let bubbles: Bubble[] = [];
 	let rocks: Rock[] = [];
+	let flyers: Flyer[] = [];
 	let boss: Boss | undefined;
 	let bossAt = nextBoss(0);
 	let fireIn = 0;
@@ -94,6 +104,8 @@
 		sparks = [];
 		bubbles = [];
 		rocks = [];
+		flyers = [];
+		jarred = 0;
 		boss = undefined;
 		bossHp = 0;
 		bossAt = nextBoss(0);
@@ -117,6 +129,15 @@
 			const v = 80 + Math.random() * 160;
 			sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.6 + Math.random() * 0.3 });
 		}
+	}
+
+	/** Sends n stars from (x, y) to the jar, one after another. */
+	function fly(x: number, y: number, n: number) {
+		const c = canvas.getBoundingClientRect();
+		const j = jarEl.getBoundingClientRect();
+		const tx = j.left + j.width / 2 - c.left;
+		const ty = j.top + j.height / 2 - c.top;
+		for (let i = 0; i < n; i++) flyers.push({ x, y, tx, ty, t: -i * 0.12 });
 	}
 
 	function step(dt: number, g: CanvasGame) {
@@ -199,6 +220,14 @@
 			p.life -= dt;
 		}
 		sparks = sparks.filter((p) => p.life > 0);
+		for (const f of flyers) {
+			f.t += dt * 1.4;
+			if (f.t >= 1) {
+				jarred++;
+				if (jarred % 10 === 0) void play('coin');
+			}
+		}
+		flyers = flyers.filter((f) => f.t < 1);
 
 		// Hits: shots on dinosaurs, dinosaurs on the jet.
 		const size = (d: Dino) => (d.kind === 'sauropod' ? u * 1.4 : u);
@@ -210,8 +239,10 @@
 					d.hp--;
 					d.hit = 0.15;
 					if (d.hp <= 0) {
-						score += d.kind === 'sauropod' ? 3 : 1;
-						poof(d.x, d.y + dy);
+						const points = d.kind === 'sauropod' ? 3 : 1;
+						score += points;
+						fly(d.x, d.y + dy, points);
+						poof(d.x, d.y + dy, 6);
 						const kind = drop(Math.random, hearts);
 						if (kind) bubbles.push({ kind, x: d.x, y: Math.min(d.y + dy, ground - u), phase: 0 });
 						void play('pop');
@@ -262,7 +293,6 @@
 		if (hearts <= 0) {
 			over = true;
 			top = best('jets', score);
-			void play('slide-down');
 		}
 	}
 
@@ -304,6 +334,7 @@
 		bossHp = 0;
 		rocks = [];
 		score += 10;
+		fly(b.x, b.y, 10);
 		hearts = Math.min(HEARTS, hearts + 1);
 		bossAt = nextBoss(score);
 		party();
@@ -342,14 +373,7 @@
 
 		for (const b of bubbles) {
 			const y = b.y + Math.sin(b.phase) * u * 0.2;
-			ctx.fillStyle = '#ffffff99';
-			ctx.strokeStyle = '#ffffff';
-			ctx.lineWidth = 3;
-			ctx.beginPath();
-			ctx.arc(b.x, y, u * 0.5, 0, Math.PI * 2);
-			ctx.fill();
-			ctx.stroke();
-			emoji(ctx, POWER_UPS[b.kind].emoji, b.x, y, u * 0.55);
+			drawBubble(ctx, b.kind, b.x, y, u);
 		}
 
 		if (boss) drawBoss(ctx, boss, u);
@@ -372,11 +396,15 @@
 			ctx.restore();
 		}
 
+		// Bright shots with a dark outline, so they stand out against sky and ground alike.
+		ctx.fillStyle = palette.sun;
+		ctx.strokeStyle = palette.ink;
+		ctx.lineWidth = Math.max(2, u * 0.045);
 		for (const s of shots) {
-			ctx.fillStyle = palette.sun;
 			ctx.beginPath();
-			ctx.ellipse(s.x, s.y, u * 0.22, u * 0.08, 0, 0, Math.PI * 2);
+			ctx.ellipse(s.x, s.y, u * 0.24, u * 0.1, Math.atan2(s.vy, 700), 0, Math.PI * 2);
 			ctx.fill();
+			ctx.stroke();
 		}
 
 		for (const d of dinos) {
@@ -385,7 +413,8 @@
 			ctx.translate(d.x, d.y + dy);
 			if (d.hit) ctx.globalAlpha = 0.5;
 			if (d.kind === 'ptero') drawPtero(ctx, u, d.phase);
-			else emoji(ctx, d.kind === 'trex' ? '🦖' : '🦕', 0, 0, d.kind === 'sauropod' ? u * 1.4 : u * 1.1);
+			else if (d.kind === 'trex') drawTrex(ctx, u, d.phase, palette.mint, palette.mintLip);
+			else drawSauropod(ctx, u, d.phase);
 			ctx.restore();
 		}
 
@@ -394,6 +423,14 @@
 			emoji(ctx, '⭐', p.x, p.y, u * 0.35);
 		}
 		ctx.globalAlpha = 1;
+		// Stars on their way to the jar, along a curve that rises first.
+		for (const f of flyers) {
+			if (f.t < 0) continue;
+			const e = 1 - (1 - f.t) ** 2;
+			const x = f.x + (f.tx - f.x) * e;
+			const y = f.y + (f.ty - f.y) * e - Math.sin(f.t * Math.PI) * u * 1.5;
+			emoji(ctx, '⭐', x, y, u * (0.6 - f.t * 0.25));
+		}
 
 		// The jet, blinking while it recovers from a bump.
 		if (!(jet.hurt > 0 && Math.floor(jet.hurt * 10) % 2)) drawJet(ctx, jet.x, jet.y, u);
@@ -413,9 +450,184 @@
 		ctx.translate(b.x, b.y);
 		// A short blink on the first half of each hit, so steady fire flickers rather than fades it.
 		if (b.hit > 0.05) ctx.globalAlpha = 0.7;
-		// A crown, so it reads as the boss, over a giant T-rex.
-		emoji(ctx, '🦖', 0, 0, u * 3);
-		emoji(ctx, '👑', -u * 0.6, -u * 1.5, u * 0.9);
+		// A giant coral T-rex with a crown, so it reads as the boss.
+		ctx.scale(2.6, 2.6);
+		drawTrex(ctx, u, b.phase * 4, palette.coral, palette.coralLip, u * 0.03);
+		outlined(ctx, palette.sun, () => {
+			const x = -u * 0.44;
+			const y = -u * 0.35;
+			ctx.moveTo(x, y);
+			ctx.lineTo(x - u * 0.04, y - u * 0.22);
+			ctx.lineTo(x + u * 0.07, y - u * 0.1);
+			ctx.lineTo(x + u * 0.13, y - u * 0.26);
+			ctx.lineTo(x + u * 0.19, y - u * 0.1);
+			ctx.lineTo(x + u * 0.3, y - u * 0.22);
+			ctx.lineTo(x + u * 0.26, y);
+			ctx.closePath();
+		});
+		ctx.restore();
+	}
+
+	/** Builds a path with `path`, then fills it and draws its outline in the current ink. */
+	function outlined(ctx: CanvasRenderingContext2D, fill: string, path: () => void) {
+		ctx.fillStyle = fill;
+		ctx.beginPath();
+		path();
+		ctx.fill();
+		ctx.stroke();
+	}
+
+	/** A T-rex facing left, centred on its body: about one sprite wide. */
+	function drawTrex(ctx: CanvasRenderingContext2D, u: number, phase: number, body: string, lip: string, lw = u * 0.05) {
+		ctx.lineJoin = 'round';
+		ctx.lineCap = 'round';
+		ctx.lineWidth = lw;
+		ctx.strokeStyle = palette.ink;
+		const step = Math.sin(phase) * u * 0.06;
+		// Legs, walking.
+		for (const [x, s] of [
+			[0.02, 1],
+			[0.18, -1]
+		]) {
+			outlined(ctx, lip, () => {
+				ctx.moveTo(u * (x - 0.06), u * 0.1);
+				ctx.lineTo(u * (x - 0.06) + step * s, u * 0.43);
+				ctx.lineTo(u * (x + 0.08) + step * s, u * 0.43);
+				ctx.lineTo(u * (x + 0.08), u * 0.1);
+				ctx.closePath();
+			});
+		}
+		// Tail and body.
+		outlined(ctx, body, () => {
+			ctx.moveTo(u * 0.25, -u * 0.12);
+			ctx.quadraticCurveTo(u * 0.5, -u * 0.05, u * 0.62, u * 0.08);
+			ctx.quadraticCurveTo(u * 0.45, u * 0.12, u * 0.25, u * 0.16);
+			ctx.ellipse(u * 0.06, u * 0.02, u * 0.3, u * 0.21, 0, 0.25, Math.PI * 2 - 0.35);
+			ctx.closePath();
+		});
+		// Head, with an open jaw.
+		outlined(ctx, body, () => {
+			ctx.moveTo(-u * 0.12, -u * 0.12);
+			ctx.quadraticCurveTo(-u * 0.12, -u * 0.36, -u * 0.36, -u * 0.36);
+			ctx.quadraticCurveTo(-u * 0.58, -u * 0.36, -u * 0.58, -u * 0.2);
+			ctx.lineTo(-u * 0.32, -u * 0.17);
+			ctx.lineTo(-u * 0.52, -u * 0.08);
+			ctx.quadraticCurveTo(-u * 0.3, u * 0.02, -u * 0.12, -u * 0.02);
+			ctx.closePath();
+		});
+		// A tiny arm, a spot and an eye.
+		ctx.beginPath();
+		ctx.moveTo(-u * 0.16, u * 0.06);
+		ctx.lineTo(-u * 0.26, u * 0.1);
+		ctx.stroke();
+		ctx.fillStyle = lip;
+		ctx.beginPath();
+		ctx.arc(u * 0.12, -u * 0.04, u * 0.05, 0, Math.PI * 2);
+		ctx.arc(u * 0.24, u * 0.04, u * 0.035, 0, Math.PI * 2);
+		ctx.fill();
+		ctx.fillStyle = palette.ink;
+		ctx.beginPath();
+		ctx.arc(-u * 0.33, -u * 0.26, u * 0.04, 0, Math.PI * 2);
+		ctx.fill();
+	}
+
+	/** A sauropod facing left, centred on its body: long neck up, long tail back. */
+	function drawSauropod(ctx: CanvasRenderingContext2D, u: number, phase: number) {
+		ctx.lineJoin = 'round';
+		ctx.lineCap = 'round';
+		ctx.strokeStyle = palette.ink;
+		const step = Math.sin(phase) * u * 0.05;
+		ctx.lineWidth = u * 0.05;
+		for (const [x, s] of [
+			[-0.22, 1],
+			[-0.08, -1],
+			[0.16, -1],
+			[0.3, 1]
+		]) {
+			outlined(ctx, palette.skyLip, () => {
+				ctx.rect(u * (x - 0.06) + step * s * 0.5, u * 0.1, u * 0.12, u * 0.48);
+			});
+		}
+		// Neck and tail: a thick ink line under a thinner coloured one, so they read as outlined.
+		const limb = () => {
+			ctx.beginPath();
+			ctx.moveTo(-u * 0.2, -u * 0.05);
+			ctx.quadraticCurveTo(-u * 0.45, -u * 0.2, -u * 0.52, -u * 0.62);
+			ctx.moveTo(u * 0.35, 0);
+			ctx.quadraticCurveTo(u * 0.65, u * 0.02, u * 0.85, u * 0.18);
+			ctx.stroke();
+		};
+		ctx.lineWidth = u * 0.24;
+		limb();
+		ctx.strokeStyle = palette.sky;
+		ctx.lineWidth = u * 0.14;
+		limb();
+		ctx.strokeStyle = palette.ink;
+		ctx.lineWidth = u * 0.05;
+		outlined(ctx, palette.sky, () => ctx.ellipse(u * 0.06, 0, u * 0.42, u * 0.27, 0, 0, Math.PI * 2));
+		outlined(ctx, palette.sky, () => ctx.ellipse(-u * 0.6, -u * 0.66, u * 0.16, u * 0.1, -0.15, 0, Math.PI * 2));
+		ctx.fillStyle = palette.skyLip;
+		ctx.beginPath();
+		ctx.arc(-u * 0.05, -u * 0.1, u * 0.07, 0, Math.PI * 2);
+		ctx.arc(u * 0.15, -u * 0.14, u * 0.06, 0, Math.PI * 2);
+		ctx.arc(u * 0.3, -u * 0.05, u * 0.05, 0, Math.PI * 2);
+		ctx.fill();
+		ctx.fillStyle = palette.ink;
+		ctx.beginPath();
+		ctx.arc(-u * 0.64, -u * 0.69, u * 0.035, 0, Math.PI * 2);
+		ctx.fill();
+	}
+
+	const BUBBLE: Record<PowerUp, string> = { triple: palette.tangerine, rapid: palette.sun, shield: palette.sky, heart: palette.coral };
+
+	/** A power-up: a white bubble with a coloured ring and a simple picture of what it gives. */
+	function drawBubble(ctx: CanvasRenderingContext2D, kind: PowerUp, x: number, y: number, u: number) {
+		ctx.save();
+		ctx.translate(x, y);
+		ctx.lineJoin = 'round';
+		ctx.strokeStyle = palette.ink;
+		ctx.lineWidth = u * 0.16;
+		ctx.beginPath();
+		ctx.arc(0, 0, u * 0.5, 0, Math.PI * 2);
+		ctx.stroke();
+		ctx.strokeStyle = BUBBLE[kind];
+		ctx.lineWidth = u * 0.08;
+		ctx.fillStyle = palette.surface;
+		ctx.fill();
+		ctx.stroke();
+		ctx.strokeStyle = palette.ink;
+		ctx.lineWidth = u * 0.04;
+		const k = u * 0.28;
+		if (kind === 'heart') {
+			outlined(ctx, palette.coral, () => {
+				ctx.moveTo(0, k * 0.9);
+				ctx.bezierCurveTo(-k * 1.4, 0, -k * 0.8, -k * 1.1, 0, -k * 0.45);
+				ctx.bezierCurveTo(k * 0.8, -k * 1.1, k * 1.4, 0, 0, k * 0.9);
+			});
+		} else if (kind === 'shield') {
+			outlined(ctx, palette.sky, () => {
+				ctx.moveTo(0, -k);
+				ctx.lineTo(k * 0.85, -k * 0.65);
+				ctx.quadraticCurveTo(k * 0.8, k * 0.55, 0, k);
+				ctx.quadraticCurveTo(-k * 0.8, k * 0.55, -k * 0.85, -k * 0.65);
+				ctx.closePath();
+			});
+		} else if (kind === 'rapid') {
+			outlined(ctx, palette.sun, () => {
+				ctx.moveTo(k * 0.25, -k);
+				ctx.lineTo(-k * 0.55, k * 0.1);
+				ctx.lineTo(0, k * 0.1);
+				ctx.lineTo(-k * 0.25, k);
+				ctx.lineTo(k * 0.55, -k * 0.15);
+				ctx.lineTo(0, -k * 0.15);
+				ctx.closePath();
+			});
+		} else {
+			// Triple shot: three bullets fanned out.
+			for (const a of [-0.5, 0, 0.5]) {
+				outlined(ctx, palette.sun, () => ctx.ellipse(Math.cos(a) * k * 0.3, Math.sin(a) * k * 0.9, k * 0.55, k * 0.22, a, 0, Math.PI * 2));
+			}
+		}
 		ctx.restore();
 	}
 
@@ -538,8 +750,18 @@
 			{#if tripleOn}<span aria-label="Triple shot on"><Emoji text="🔱" /></span>{/if}
 			{#if rapidOn}<span aria-label="Rapid fire on"><Emoji text="⚡" /></span>{/if}
 			{#if shield}<span aria-label="Shield on"><Emoji text="🛡️" /></span>{/if}
-			<span><Emoji text="⭐" /> {score}</span>
-			{#snippet below()}<ScoreRow count={score} />{/snippet}
+			<span class="jar" bind:this={jarEl} aria-label="{score} stars">
+				<svg viewBox="0 0 40 48" aria-hidden="true">
+					<defs><clipPath id="jar-inside"><path d="M8 14h24v26a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4Z" /></clipPath></defs>
+					<rect class="fill" clip-path="url(#jar-inside)" x="0" y={44 - (jarred % 10) * 3} width="40" height="48" />
+					<path class="glass" d="M8 14h24v26a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4Z" />
+					<rect class="lid" x="6" y="6" width="28" height="8" rx="3" />
+				</svg>
+				{#if jarred >= 10}
+					{#key Math.floor(jarred / 10)}<span class="big"><Emoji text={'🌟'.repeat(Math.min(5, Math.floor(jarred / 10)))} /></span>{/key}
+				{/if}
+				<small>{score}</small>
+			</span>
 		</Hud>
 	{/snippet}
 	<canvas bind:this={canvas} onpointerdown={aim} onpointermove={aim} aria-label="Dino Jets: drag to fly the jet; it fires by itself"></canvas>
@@ -551,13 +773,9 @@
 	{/if}
 </GameShell>
 {#if over}
-	<Overlay title="Great flying!">
-		{#snippet art()}<Emoji text="🏆" />{/snippet}
+	<Celebrate title="Great flying!" actions={[{ label: 'Play again', emoji: '▶️', onclick: again }]}>
 		<p class="scores"><Emoji text="⭐" /> {score} &nbsp; <Emoji text="🏆" /> {top}</p>
-		{#snippet actions()}
-			<Button onclick={again}><Emoji text="▶️" /> Play again</Button>
-		{/snippet}
-	</Overlay>
+	</Celebrate>
 {/if}
 
 <style>
@@ -599,6 +817,56 @@
 		background: var(--coral);
 		box-shadow: var(--lip);
 		transition: width 0.15s;
+	}
+
+	.jar {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1);
+	}
+
+	.jar svg {
+		width: 40px;
+		height: 48px;
+	}
+
+	.jar .glass {
+		fill: rgb(91 180 229 / 0.15);
+		stroke: var(--ink);
+		stroke-width: 2.5;
+	}
+
+	.jar .fill {
+		fill: var(--sun);
+		transition: y var(--dur-ui) var(--ease-out);
+	}
+
+	.jar .lid {
+		fill: var(--tangerine);
+		stroke: var(--ink);
+		stroke-width: 2.5;
+	}
+
+	.jar .big {
+		display: inline-block;
+		animation: pop 0.5s var(--ease-spring);
+	}
+
+	@keyframes pop {
+		from {
+			scale: 0.2;
+		}
+	}
+
+	.jar small {
+		color: var(--ink-soft);
+		font-size: var(--fs-body);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.jar .big {
+			animation: none;
+		}
 	}
 
 	.scores {

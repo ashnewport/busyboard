@@ -106,6 +106,7 @@ Direction: "calm chrome, vivid toys". Pages, panels and buttons are warm paper a
 18. ✅ **Motion and feedback:** screens fade in; chrome buttons tick and page changes whoosh; three reward tiers (a sparkle for a tap, a burst for a step, a party with a finish overlay offering pictorial Again and Next); an idle ghost hand shows how to drag or hold, after 5 s and then 20 s, until the child has done it.
 19. ✅ **Per-screen polish:** emoji-scene tiles and a toy-letter wordmark on Home; sound families in colour; deeper wells on the 2D board; a warm light, contact shadow and picture picker on the 3D board; a tidy, sized jigsaw tray with a snap glint; moulded shapes with a near-hole glow; a snowy Christmas hub; bigger sticker trays.
 20. ✅ **Xylophone:** eight rainbow bars from C to high C, the long low bar first (side by side in landscape, stacked in portrait). Tap a bar, or slide across for a glissando. Pick ⭐ Twinkle Twinkle, 🐑 Mary Had a Little Lamb, 🦈 Baby Shark, 🚌 The Wheels on the Bus or 🪜 up the scale and the next bar glows until it is played; the end brings the finish overlay with Again and Play freely.
+21. ✅ **Settings and Dino Jets polish:** Settings has toy switches, a volume slider, a test-sound button, hold-to-reset and a version and privacy note. Dino Jets draws every dinosaur, the boss and the power-up bubbles by hand in one flat style, outlines its bullets, sends each popped dinosaur's stars flying into a jar that turns into a big star every 10, and ends with the shared finish overlay.
 
 ## Deferred
 
