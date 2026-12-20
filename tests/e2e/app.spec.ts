@@ -10,6 +10,13 @@ async function hold(page: Page, target: Locator, ms = 800) {
 	await page.mouse.up();
 }
 
+/** Answers the parent gate's sum in front of Settings. */
+async function solveGate(page: Page) {
+	const question = page.getByRole('heading', { name: /^What is \d+ \+ \d+\?$/ });
+	const [, a, b] = (await question.getAttribute('aria-label'))!.match(/(\d+) \+ (\d+)/)!;
+	await page.getByRole('button', { name: String(Number(a) + Number(b)), exact: true }).click();
+}
+
 test('every sound plays without errors', async ({ page }) => {
 	const errors: string[] = [];
 	page.on('pageerror', (e) => errors.push(e.message));
@@ -41,8 +48,13 @@ test('Settings opens with a hold, and settings persist across reloads', async ({
 	const mute = page.getByRole('switch', { name: 'Mute' });
 	await expect(mute).toHaveCount(0);
 	await hold(page, gear);
+	await expect(page.getByRole('heading', { name: 'Grown-ups only' })).toBeVisible();
+	await expect(mute).toHaveCount(0);
+	await solveGate(page);
 	await mute.click();
+	// A reload is a new visit, so the gate asks again.
 	await page.reload();
+	await solveGate(page);
 	await expect(mute).toBeChecked();
 	// Reset needs a hold too.
 	const reset = page.getByRole('button', { name: 'Reset settings' });
@@ -50,6 +62,18 @@ test('Settings opens with a hold, and settings persist across reloads', async ({
 	await expect(mute).toBeChecked();
 	await hold(page, reset);
 	await expect(mute).not.toBeChecked();
+});
+
+test('the parent gate guards #/settings and a wrong answer goes Home', async ({ page }) => {
+	await page.goto('/#/settings');
+	const question = page.getByRole('heading', { name: /^What is/ });
+	const [, a, b] = (await question.getAttribute('aria-label'))!.match(/(\d+) \+ (\d+)/)!;
+	const choices = page.getByRole('main').getByRole('button', { name: /^\d+$/ });
+	await expect(choices).toHaveCount(4);
+	const wrong = (await choices.allTextContents()).find((t) => Number(t) !== Number(a) + Number(b))!;
+	await page.getByRole('button', { name: wrong, exact: true }).click();
+	await expect(page).toHaveURL(/#\/$/);
+	await expect(page.getByRole('button', { name: 'Settings' })).toBeVisible();
 });
 
 test('every busy board widget responds without errors', async ({ page }) => {

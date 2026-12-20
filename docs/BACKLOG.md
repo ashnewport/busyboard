@@ -54,7 +54,7 @@ From the UX and visual review (see REVIEW.md). Foundation first; most per-screen
 
 ## Later
 
-- [ ] Parent gate in front of Settings
+- [x] Parent gate in front of Settings (after the hold on the gear, a sum of two numbers from 3 to 9 with four answers; a wrong one goes Home; also guards a typed #/settings, once per visit)
 - [ ] Style switcher: flat, wooden and low-poly
 - [ ] Real CC0 recordings to replace some synth sounds
 - [ ] Zoom for the Christmas games' scenes, if wanted

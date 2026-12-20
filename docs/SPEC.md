@@ -108,8 +108,9 @@ Direction: "calm chrome, vivid toys". Pages, panels and buttons are warm paper a
 20. ✅ **Xylophone:** eight rainbow bars from C to high C, the long low bar first (side by side in landscape, stacked in portrait). Tap a bar, or slide across for a glissando. Pick ⭐ Twinkle Twinkle, 🐑 Mary Had a Little Lamb, 🦈 Baby Shark, 🚌 The Wheels on the Bus or 🪜 up the scale and the next bar glows until it is played; the end brings the finish overlay with Again and Play freely.
 21. ✅ **Settings and Dino Jets polish:** Settings has toy switches, a volume slider, a test-sound button, hold-to-reset and a version and privacy note. Dino Jets draws every dinosaur, the boss and the power-up bubbles by hand in one flat style, outlines its bullets, sends each popped dinosaur's stars flying into a jar that turns into a big star every 10, and ends with the shared finish overlay.
 
+22. ✅ **Parent gate:** Settings opens behind a sum (two numbers from 3 to 9) with four big answer buttons; a wrong answer goes Home. It guards a typed or bookmarked #/settings too, and asks again on every visit.
+
 ## Deferred
 
-- Parent gate in front of Settings
 - Style switcher: flat, wooden and low-poly
 - Real CC0 recordings
