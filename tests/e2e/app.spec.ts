@@ -409,6 +409,49 @@ test('snowballs stack biggest first, then the snowman can be dressed', async ({ 
 	await expect(page.locator('.placed')).toHaveCount(4);
 });
 
+test('the tree zooms, and stickers still land under the finger when zoomed in', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('pageerror', (e) => errors.push(e.message));
+	await page.goto('/#/christmas/tree');
+	await hold(page, page.getByRole('button', { name: 'Start again' }));
+	await page.getByRole('button', { name: 'Zoom in' }).click();
+	await page.getByRole('button', { name: 'Zoom in' }).click();
+	await expect(page.getByRole('button', { name: 'Zoom in' })).toBeDisabled();
+	// Drop a bauble in the middle of what is on screen: it lands there, not where it would unzoomed.
+	const view = (await page.locator('.scene').boundingBox())!;
+	const [x, y] = [view.x + view.width / 2, view.y + view.height / 2];
+	const t = (await page.getByRole('button', { name: 'Red bauble' }).boundingBox())!;
+	await page.mouse.move(t.x + t.width / 2, t.y + t.height / 2);
+	await page.mouse.down();
+	await page.mouse.move(x, y, { steps: 6 });
+	await page.mouse.up();
+	await expect(page.locator('.placed')).toHaveCount(1);
+	const b = (await page.locator('.placed').boundingBox())!;
+	expect(Math.abs(b.x + b.width / 2 - x)).toBeLessThan(20);
+	expect(Math.abs(b.y + b.height / 2 - y)).toBeLessThan(30);
+	// A drag on the picture itself moves the view.
+	const box = page.locator('.scene .zoomable');
+	const top = await box.evaluate((el) => el.scrollTop);
+	await page.mouse.move(view.x + 40, view.y + 40);
+	await page.mouse.down();
+	await page.mouse.move(view.x + 40, view.y + 140, { steps: 6 });
+	await page.mouse.up();
+	expect(await box.evaluate((el) => el.scrollTop)).toBeLessThan(top);
+	await expect(page.locator('.placed')).toHaveCount(1);
+	// Dragging the bauble onto the tray puts it away, even over a part of the picture out of sight.
+	const placed = (await page.locator('.placed').boundingBox())!;
+	const tray = (await page.getByRole('group', { name: 'Stickers' }).boundingBox())!;
+	await page.mouse.move(placed.x + placed.width / 2, placed.y + placed.height / 2);
+	await page.mouse.down();
+	await page.mouse.move(tray.x + tray.width / 2, tray.y + tray.height / 2, { steps: 6 });
+	await page.mouse.up();
+	await expect(page.locator('.placed')).toHaveCount(0);
+	await page.getByRole('button', { name: 'Zoom out' }).click();
+	await page.getByRole('button', { name: 'Zoom out' }).click();
+	await expect(page.getByRole('button', { name: 'Zoom out' })).toBeDisabled();
+	expect(errors).toEqual([]);
+});
+
 test('catch the presents and Dino Jets run without errors', async ({ page }) => {
 	const errors: string[] = [];
 	page.on('pageerror', (e) => errors.push(e.message));

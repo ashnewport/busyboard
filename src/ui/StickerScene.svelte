@@ -4,10 +4,13 @@
 	import { play } from '../audio/engine.ts';
 	import type { DropRule, Placed } from '../core/stickers.ts';
 	import GhostHand from './kit/GhostHand.svelte';
+	import Zoomable from './Zoomable.svelte';
 	import { buzz } from './state.svelte.ts';
 
 	// A picture to decorate: drag stickers from the tray onto it, move them about, or drag them off
 	// to put them away. The page draws the picture and each sticker, and decides where drops land.
+	// The picture zooms like the other games; pointer maths go through getScreenCTM, so drags still
+	// land under the finger when zoomed in.
 
 	let {
 		stickers,
@@ -39,6 +42,10 @@
 
 	let svg: SVGSVGElement | undefined = $state();
 	let tray: HTMLDivElement | undefined = $state();
+	let view: HTMLDivElement | undefined = $state();
+	let root: HTMLDivElement | undefined = $state();
+	/** Maps scene units onto the whole area, for the sticker being dragged (see the markup). */
+	let lift = $state('');
 	const centre = (el: Element | null | undefined): [number, number] | undefined => {
 		if (!el) return;
 		const r = el.getBoundingClientRect();
@@ -57,6 +64,9 @@
 		if (drag || !svg) return;
 		e.preventDefault();
 		drag = { item, fromTray, start: { x: item.x, y: item.y }, pointer: e.pointerId };
+		const m = svg.getScreenCTM()!;
+		const o = root!.getBoundingClientRect();
+		lift = `matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e - o.left} ${m.f - o.top})`;
 		void play('click-high');
 		buzz();
 		addEventListener('pointermove', move);
@@ -85,12 +95,16 @@
 
 	function end(e: PointerEvent) {
 		if (!drag || e.pointerId !== drag.pointer) return;
+		const box = view!.getBoundingClientRect();
+		const seen = e.clientX > box.left && e.clientX < box.right && e.clientY > box.top && e.clientY < box.bottom;
 		removeEventListener('pointermove', move);
 		removeEventListener('pointerup', end);
 		removeEventListener('pointercancel', end);
 		const { item } = drag;
 		drag = undefined;
-		const inside = item.x > 0 && item.x < W && item.y > 0 && item.y < H;
+		// When zoomed in, parts of the picture are scrolled out of sight, under the tray or off screen:
+		// a drop there is a drop off the picture.
+		const inside = seen && item.x > 0 && item.x < W && item.y > 0 && item.y < H;
 		const others = placed.filter((p) => p !== item);
 		const spot = inside ? rule(item.id, item.x, item.y, others) : undefined;
 		if (!spot) {
@@ -114,26 +128,34 @@
 	}
 </script>
 
-<div class="stickers">
-<div class="scene">
+<div class="stickers" bind:this={root}>
+<div class="scene" bind:this={view}>
+	<Zoomable fill>
 	<svg bind:this={svg} viewBox="0 0 {W} {H}" aria-hidden="true">
 		<!-- The backdrop is clipped to rounded corners; stickers may still hang over the edge. -->
 		<clipPath id="scene-corners"><rect width={W} height={H} rx={W * 0.05} /></clipPath>
 		<g clip-path="url(#scene-corners)">{@render scene()}</g>
 		{#each placed as p (p.uid)}
-			{#if byId[p.id]}
-				<g class="placed" class:locked={locked(p)} transform="translate({p.x} {p.y})" onpointerdown={(e) => pick(e, p)} role="presentation">
+			{#if byId[p.id] && drag?.item !== p}
+				<g class="placed" data-nopan={!locked(p) || undefined} class:locked={locked(p)} transform="translate({p.x} {p.y})" onpointerdown={(e) => pick(e, p)} role="presentation">
 					<g use:landed>{@render sticker(byId[p.id], p)}</g>
 				</g>
 			{/if}
 		{/each}
-		{#if drag?.fromTray}
-			<g class="dragging" transform="translate({drag.item.x} {drag.item.y})">
-				{@render sticker(byId[drag.item.id], undefined)}
-			</g>
-		{/if}
 	</svg>
+	</Zoomable>
 </div>
+<!-- The sticker being dragged floats above everything, so it stays under the finger over the tray
+     or past the edge of a zoomed-in picture, which clips what is inside it. -->
+{#if drag}
+	<svg class="lift" aria-hidden="true">
+		<g transform={lift}>
+			<g class="dragging" transform="translate({drag.item.x} {drag.item.y})">
+				{@render sticker(byId[drag.item.id], drag.fromTray ? undefined : drag.item)}
+			</g>
+		</g>
+	</svg>
+{/if}
 <div class="tray" role="group" aria-label="Stickers" bind:this={tray}>
 	{#each stickers as s (s.id)}
 		<button aria-label={s.label} disabled={!available(s.id)} onpointerdown={(e) => fromTray(e, s)}>
@@ -146,7 +168,7 @@
 	active={placed.length === 0}
 	where={() => {
 		const from = centre(tray?.querySelector('button:not(:disabled)'));
-		const to = centre(svg);
+		const to = centre(view);
 		return from && to ? { from, to } : undefined;
 	}}
 />
@@ -172,6 +194,9 @@
 	.scene {
 		min-width: 0;
 		min-height: 0;
+		/* Without this, zoomed content would stretch the box instead of scrolling inside it. */
+		overflow: hidden;
+		border-radius: var(--r-md);
 	}
 
 	/* The picture keeps its shape inside whatever space the page gives it. */
@@ -190,6 +215,16 @@
 
 	.placed.locked {
 		cursor: default;
+	}
+
+	.lift {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+		pointer-events: none;
 	}
 
 	.dragging {

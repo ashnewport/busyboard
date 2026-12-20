@@ -57,7 +57,7 @@ From the UX and visual review (see REVIEW.md). Foundation first; most per-screen
 - [x] Parent gate in front of Settings (after the hold on the gear, a sum of two numbers from 3 to 9 with four answers; a wrong one goes Home; also guards a typed #/settings, once per visit)
 - [ ] Style switcher: flat, wooden and low-poly
 - [ ] Real CC0 recordings to replace some synth sounds
-- [ ] Zoom for the Christmas games' scenes, if wanted
+- [x] Zoom for the Christmas games' scenes (tree and snowman use the shared zoom; stickers still drag under the finger, and a dragged sticker floats above the clipped scene)
 - [ ] Kiosk mode on Android: hide the top status bar and bottom navigation so a child can't close the app or press Back by accident
 - [ ] Words and stories: hear a word read aloud (text-to-speech) while seeing it, plus a few short, simple stories
 - [ ] Steel drums for older children: two pans for a calypso sound, with a few play-along songs (such as Under the Sea)
