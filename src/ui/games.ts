@@ -54,6 +54,8 @@ export const GAMES: Game[] = [
 		tone: 'sky',
 		load: () => import('./SteelPans.svelte')
 	},
+	{ id: 'words', label: 'Words', scene: ['🔤', '🐱', '🍎'], tone: 'mint', load: () => import('./Words.svelte') },
+	{ id: 'stories', label: 'Stories', scene: ['📖', '🐷', '🌙'], tone: 'lilac', load: () => import('./Stories.svelte') },
 	{ id: 'jets', label: 'Dino Jets', scene: ['✈️', '🦖', '💥'], tone: 'blush', load: () => import('./Jets.svelte') }
 ];
 

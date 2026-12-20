@@ -32,6 +32,8 @@ Home (big buttons, scrolls as the list grows)
  ├─ Christmas      decorate the tree, catch the presents, build a snowman
  ├─ Xylophone      eight rainbow bars; slide for a glissando; play-along songs
  ├─ Steel Drums    two chromatic pans; slide across notes; calypso play-along songs
+ ├─ Words          picture word cards read aloud; spell a word letter by letter
+ ├─ Stories        picture stories read aloud, word by word
  ├─ Dino Jets      side-scrolling shooter
  └─ ⚙ Settings     volume, mute, vibration, reset
 ```
@@ -112,6 +114,7 @@ Direction: "calm chrome, vivid toys". Pages, panels and buttons are warm paper a
 22. ✅ **Parent gate:** Settings opens behind a sum (two numbers from 3 to 9) with four big answer buttons; a wrong answer goes Home. It guards a typed or bookmarked #/settings too, and asks again on every visit.
 23. ✅ **Steel drums:** two chrome pans, low (C4 to B4) and a smaller high one (C5 to B5), each with all twelve notes in a ring, C at the bottom rising clockwise; plain notes in colour, sharps in steel. Each note is a real recording of a hand-made Trinidad steel pan (public domain; see docs/CREDITS.md). Tap or slide. Play-along songs: 🐠 Under the Sea (chorus, included at the rights holder's request for their demo while approval is sought), and the traditional 🍌 Day-O, 🥭 Mango Walk and 💃 Brown Girl in the Ring, plus 🪜 up the scale.
 24. ✅ **Kiosk mode:** a Full screen switch in Settings (where the browser supports it) hides the phone's status bar and buttons, and any tap puts full screen back if a swipe brought them out. Settings explains Android App pinning and iPhone Guided Access, which lock the app until a grown-up unlocks it.
+25. ✅ **Words and stories:** read aloud by the device's own voice (offline on most phones; nothing is said where there is none). Words: picture cards in five themes (animals, food, colours, things that go, at home); a tap says the word and lights each letter in turn; in Spell it (grown-up pill), the child taps jumbled letters in order, each letter said as it is tapped, and the finished word is read out. Stories: three originals (Pip and the Red Hat, The Little Blue Bus, Where Is the Moon?) and three traditional tales retold (The Three Little Pigs, Goldilocks, The Gingerbread Man); each page is read as it opens with the word being said lit up, any word can be tapped to hear it, and the last page brings The end.
 
 ## Deferred
 

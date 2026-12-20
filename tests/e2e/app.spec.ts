@@ -573,3 +573,61 @@ test('the steel drums play, slide and finish a play-along song', async ({ page }
 	await expect(page.getByRole('dialog')).toHaveCount(0);
 	expect(errors).toEqual([]);
 });
+
+/** Records what would be said, in place of the device's voice. */
+async function stubSpeech(page: Page) {
+	await page.addInitScript(() => {
+		const said: string[] = ((window as unknown as { said: string[] }).said = []);
+		speechSynthesis.speak = (u: SpeechSynthesisUtterance) => {
+			said.push(u.text);
+			setTimeout(() => u.onend?.(new Event('end') as SpeechSynthesisEvent), 50);
+		};
+	});
+}
+const said = (page: Page) => page.evaluate(() => (window as unknown as { said: string[] }).said);
+
+test('word cards are read aloud, and a word can be spelled letter by letter', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('pageerror', (e) => errors.push(e.message));
+	await stubSpeech(page);
+	await page.goto('/');
+	await page.getByRole('link', { name: 'Words' }).click();
+	await page.getByRole('button', { name: 'cat', exact: true }).click();
+	await expect.poll(() => said(page)).toContain('cat');
+	await page.getByRole('button', { name: 'Spell it' }).click();
+	// Tap the letters: a wrong one stays put, the right one moves into place. Try each until done.
+	const next = page.getByRole('button', { name: 'Next word' });
+	const open = page.locator('.tile:not(:disabled)');
+	const filled = page.locator('.slot.filled');
+	while (!(await next.isVisible())) {
+		const before = await filled.count();
+		for (let i = 0; i < (await open.count()); i++) {
+			await open.nth(i).click();
+			if ((await filled.count()) > before) break;
+		}
+	}
+	await expect(page.getByRole('button', { name: 'Next word' })).toBeVisible();
+	await page.getByRole('button', { name: 'Next word' }).click();
+	await expect(page.getByRole('button', { name: /^Letter / }).first()).toBeEnabled();
+	expect(errors).toEqual([]);
+});
+
+test('a story reads each page aloud and ends with The end', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('pageerror', (e) => errors.push(e.message));
+	await stubSpeech(page);
+	await page.goto('/');
+	await page.getByRole('link', { name: 'Stories' }).click();
+	await page.getByRole('link', { name: 'Where Is the Moon?' }).click();
+	await expect(page.getByLabel('Page 1 of 6')).toBeVisible();
+	await page.getByRole('button', { name: 'Next page' }).click();
+	await expect.poll(() => said(page)).toContain('Is the moon in the tree? No!');
+	// Tapping a word says just that word.
+	await page.getByRole('button', { name: 'tree?', exact: true }).click();
+	await expect.poll(() => said(page)).toContain('tree');
+	for (let i = 2; i <= 6; i++) await page.getByRole('button', { name: 'Next page' }).click();
+	await expect(page.getByRole('heading', { name: 'The end!' })).toBeVisible();
+	await page.getByRole('button', { name: 'Another story' }).click();
+	await expect(page.getByRole('link', { name: 'The Three Little Pigs' })).toBeVisible();
+	expect(errors).toEqual([]);
+});
