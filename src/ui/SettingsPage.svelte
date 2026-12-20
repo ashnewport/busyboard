@@ -1,41 +1,44 @@
 <script lang="ts">
+	import { play } from '../audio/engine.ts';
+	import IconButton from './kit/IconButton.svelte';
 	import Page from './kit/Page.svelte';
+	import Slider from './kit/Slider.svelte';
+	import Switch from './kit/Switch.svelte';
 	import { resetSettings, settings, updateSettings } from './state.svelte.ts';
 </script>
 
 <Page title="Settings" back="#/" width={600}>
-
 	<section>
-		<h2><label for="volume">Volume</label></h2>
-		<input
-			id="volume"
-			type="range"
-			min="0"
-			max="1"
-			step="0.05"
-			value={settings.volume}
-			oninput={(e) => updateSettings({ volume: e.currentTarget.valueAsNumber })}
-		/>
+		<h2>Sound</h2>
+		<div class="row">
+			<Slider label="Volume" value={settings.volume} disabled={settings.muted} oninput={(volume) => updateSettings({ volume })} />
+			<IconButton label="Play a test sound" icon="speaker" size="parent" onclick={() => void play('bell')} />
+		</div>
+		<Switch label="Mute" checked={settings.muted} onchange={(muted) => updateSettings({ muted })} />
+		<p class="tip">No sound on an iPhone or iPad? Check that the silent switch is off.</p>
 	</section>
 
 	<section>
-		<label class="toggle">
-			<input type="checkbox" checked={settings.muted} onchange={(e) => updateSettings({ muted: e.currentTarget.checked })} />
-			Mute
-		</label>
-		<label class="toggle">
-			<input type="checkbox" checked={settings.haptics} onchange={(e) => updateSettings({ haptics: e.currentTarget.checked })} />
-			Vibrate on tap <small>(Android only)</small>
-		</label>
+		<Switch label="Vibrate on tap" hint="Android only" checked={settings.haptics} onchange={(haptics) => updateSettings({ haptics })} />
 	</section>
 
-	<p class="tip">No sound on an iPhone or iPad? Check that the silent switch is off.</p>
+	<section>
+		<div class="row">
+			<span>Reset settings <small>Hold the button. Drawings are kept.</small></span>
+			<IconButton label="Reset settings" icon="restart" size="parent" hold onclick={resetSettings} />
+		</div>
+	</section>
 
-	<button class="reset" onclick={resetSettings}>Reset to defaults</button>
+	<p class="about">
+		Busy Board {__APP_VERSION__}<br />
+		Works offline. No ads, no accounts, no tracking: nothing leaves this device.
+	</p>
 </Page>
 
 <style>
 	section {
+		display: grid;
+		gap: var(--space-2);
 		margin-bottom: var(--space-5);
 		padding: var(--space-4) var(--space-5);
 		border-radius: var(--r-md);
@@ -45,41 +48,34 @@
 	}
 
 	h2 {
-		margin: 0 0 var(--space-2);
+		margin: 0;
 		font-size: var(--fs-body);
 		font-weight: 600;
 	}
 
-	input[type='range'] {
-		width: 100%;
-		height: 40px;
-		accent-color: var(--accent);
-	}
-
-	.toggle {
+	.row {
 		display: flex;
 		align-items: center;
-		gap: var(--space-3);
-		min-height: var(--hit-parent);
+		justify-content: space-between;
+		gap: var(--space-4);
 	}
 
-	.toggle input {
-		width: 28px;
-		height: 28px;
-		accent-color: var(--accent);
+	small {
+		display: block;
+		color: var(--ink-soft);
+		font-size: 0.85em;
 	}
 
 	.tip {
+		margin: 0;
 		color: var(--ink-soft);
+		font-size: 0.9em;
 	}
 
-	.reset {
-		min-height: var(--hit-parent);
-		padding: 0 var(--space-5);
-		border: none;
-		border-radius: var(--r-pill);
-		background: var(--bg-deep);
-		color: var(--ink);
-		font: inherit;
+	.about {
+		color: var(--ink-soft);
+		text-align: center;
+		font-size: 0.9em;
+		line-height: 1.5;
 	}
 </style>

@@ -1,9 +1,11 @@
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
+import pkg from './package.json' with { type: 'json' };
 
 export default defineConfig({
 	base: './',
+	define: { __APP_VERSION__: JSON.stringify(pkg.version) },
 	plugins: [
 		svelte(),
 		VitePWA({

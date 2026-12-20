@@ -38,11 +38,18 @@ test('Settings opens with a hold, and settings persist across reloads', async ({
 	await page.goto('/');
 	const gear = page.getByRole('button', { name: 'Settings' });
 	await gear.click();
-	await expect(page.getByLabel('Mute')).toHaveCount(0);
+	const mute = page.getByRole('switch', { name: 'Mute' });
+	await expect(mute).toHaveCount(0);
 	await hold(page, gear);
-	await page.getByLabel('Mute').check();
+	await mute.click();
 	await page.reload();
-	await expect(page.getByLabel('Mute')).toBeChecked();
+	await expect(mute).toBeChecked();
+	// Reset needs a hold too.
+	const reset = page.getByRole('button', { name: 'Reset settings' });
+	await reset.click();
+	await expect(mute).toBeChecked();
+	await hold(page, reset);
+	await expect(mute).not.toBeChecked();
 });
 
 test('every busy board widget responds without errors', async ({ page }) => {
