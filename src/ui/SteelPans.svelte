@@ -9,7 +9,7 @@
 	import { squash } from './motion.ts';
 	import { buzz } from './state.svelte.ts';
 
-	// Two steel pans, low on the left and high on the right (low on top in portrait). Each has all
+	// Two steel pans (real recordings, see docs/CREDITS.md), low on the left and high on the right (low on top in portrait). Each has all
 	// twelve notes in a ring, C at the bottom and rising clockwise: the plain notes in colour, the
 	// sharps in steel. Tap a note, or slide across; pick a song and the next note glows.
 	const TONES: Toy[] = ['coral', 'tangerine', 'sun', 'mint', 'sky', 'ocean', 'lilac'];

@@ -110,7 +110,7 @@ Direction: "calm chrome, vivid toys". Pages, panels and buttons are warm paper a
 21. ✅ **Settings and Dino Jets polish:** Settings has toy switches, a volume slider, a test-sound button, hold-to-reset and a version and privacy note. Dino Jets draws every dinosaur, the boss and the power-up bubbles by hand in one flat style, outlines its bullets, sends each popped dinosaur's stars flying into a jar that turns into a big star every 10, and ends with the shared finish overlay.
 
 22. ✅ **Parent gate:** Settings opens behind a sum (two numbers from 3 to 9) with four big answer buttons; a wrong answer goes Home. It guards a typed or bookmarked #/settings too, and asks again on every visit.
-23. ✅ **Steel drums:** two chrome pans, low (C4 to B4) and a smaller high one (C5 to B5), each with all twelve notes in a ring, C at the bottom rising clockwise; plain notes in colour, sharps in steel. Tap or slide. Play-along songs: 🐠 Under the Sea (chorus, included at the rights holder's request for their demo while approval is sought), and the traditional 🍌 Day-O, 🥭 Mango Walk and 💃 Brown Girl in the Ring, plus 🪜 up the scale.
+23. ✅ **Steel drums:** two chrome pans, low (C4 to B4) and a smaller high one (C5 to B5), each with all twelve notes in a ring, C at the bottom rising clockwise; plain notes in colour, sharps in steel. Each note is a real recording of a hand-made Trinidad steel pan (public domain; see docs/CREDITS.md). Tap or slide. Play-along songs: 🐠 Under the Sea (chorus, included at the rights holder's request for their demo while approval is sought), and the traditional 🍌 Day-O, 🥭 Mango Walk and 💃 Brown Girl in the Ring, plus 🪜 up the scale.
 
 ## Deferred
 
