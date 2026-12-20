@@ -64,6 +64,20 @@ test('Settings opens with a hold, and settings persist across reloads', async ({
 	await expect(mute).not.toBeChecked();
 });
 
+test('the full-screen switch goes full screen and comes back after leaving it', async ({ page }) => {
+	await page.goto('/#/settings');
+	await solveGate(page);
+	await page.getByRole('switch', { name: 'Full screen' }).click();
+	await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true);
+	// Leaving full screen (as a swipe on the phone's bars would) is undone by the next tap.
+	await page.evaluate(() => document.exitFullscreen());
+	await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false);
+	await page.getByRole('heading', { name: 'Sound' }).click();
+	await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true);
+	await page.getByRole('switch', { name: 'Full screen' }).click();
+	await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false);
+});
+
 test('the parent gate guards #/settings and a wrong answer goes Home', async ({ page }) => {
 	await page.goto('/#/settings');
 	const question = page.getByRole('heading', { name: /^What is/ });

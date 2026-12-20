@@ -21,6 +21,13 @@ export function setView(game: string, view: View) {
 	updateSettings({ views: { ...settings.views, [game]: view } });
 }
 
+/** Goes full screen if the setting is on and the browser allows it. Call from a tap. */
+export function keepFullscreen() {
+	if (settings.fullscreen && document.fullscreenEnabled && !document.fullscreenElement) {
+		document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+	}
+}
+
 export function buzz() {
 	if (settings.haptics) navigator.vibrate?.(15);
 }

@@ -4,7 +4,7 @@
 	import Home from './Home.svelte';
 	import Lazy from './kit/Lazy.svelte';
 	import SettingsPage from './SettingsPage.svelte';
-	import { route, settings } from './state.svelte.ts';
+	import { keepFullscreen, route, settings } from './state.svelte.ts';
 
 	// Audio may only start after a user gesture, so start it on the first touch anywhere.
 	function firstGesture() {
@@ -15,7 +15,9 @@
 	const game = $derived(find(route.path));
 </script>
 
-<svelte:window onpointerdown={firstGesture} oncontextmenu={(e) => e.preventDefault()} />
+<!-- Full screen needs a finished tap (pointerup), so a swipe that brings the phone's bars back is
+     undone by the next tap. -->
+<svelte:window onpointerup={keepFullscreen} onpointerdown={firstGesture} oncontextmenu={(e) => e.preventDefault()} />
 
 {#if game}
 	{#key game.id}

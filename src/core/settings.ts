@@ -5,11 +5,13 @@ export interface Settings {
 	volume: number;
 	muted: boolean;
 	haptics: boolean;
+	/** Keep the app full screen, hiding the phone's status bar and buttons where the browser allows. */
+	fullscreen: boolean;
 	/** The 2D or 3D choice for each game that has both, by game id. */
 	views: Record<string, View>;
 }
 
-export const DEFAULTS: Settings = { volume: 0.8, muted: false, haptics: true, views: {} };
+export const DEFAULTS: Settings = { volume: 0.8, muted: false, haptics: true, fullscreen: false, views: {} };
 
 const KEY = 'busyboard.settings';
 
@@ -29,6 +31,7 @@ export function loadSettings(storage: Pick<Storage, 'getItem'>): Settings {
 		volume: typeof raw.volume === 'number' ? Math.min(1, Math.max(0, raw.volume)) : DEFAULTS.volume,
 		muted: typeof raw.muted === 'boolean' ? raw.muted : DEFAULTS.muted,
 		haptics: typeof raw.haptics === 'boolean' ? raw.haptics : DEFAULTS.haptics,
+		fullscreen: typeof raw.fullscreen === 'boolean' ? raw.fullscreen : DEFAULTS.fullscreen,
 		views
 	};
 }

@@ -5,7 +5,15 @@
 	import ParentGate from './ParentGate.svelte';
 	import Slider from './kit/Slider.svelte';
 	import Switch from './kit/Switch.svelte';
-	import { resetSettings, settings, updateSettings } from './state.svelte.ts';
+	import { keepFullscreen, resetSettings, settings, updateSettings } from './state.svelte.ts';
+
+	const canFullscreen = document.fullscreenEnabled;
+
+	function setFullscreen(fullscreen: boolean) {
+		updateSettings({ fullscreen });
+		if (fullscreen) keepFullscreen();
+		else if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+	}
 
 	// The gate lives here rather than on Home's gear so a typed or bookmarked #/settings is guarded
 	// too. Solved once per visit: leaving Settings asks again next time.
@@ -28,6 +36,17 @@
 
 		<section>
 			<Switch label="Vibrate on tap" hint="Android only" checked={settings.haptics} onchange={(haptics) => updateSettings({ haptics })} />
+		</section>
+
+		<section>
+			<h2>Keep little hands in the app</h2>
+			{#if canFullscreen}
+				<Switch label="Full screen" hint="Hides the phone's top bar and buttons" checked={settings.fullscreen} onchange={setFullscreen} />
+			{/if}
+			<p class="tip">
+				<strong>Android:</strong> to lock the app until you unlock it, turn on App pinning in the phone's Settings (search for “pinning”). Then open Recent apps, tap the Busy Board icon at the top of its card and choose Pin. To unpin, hold Back and Recent apps together (with gestures, swipe up and hold).
+			</p>
+			<p class="tip"><strong>iPhone and iPad:</strong> Guided Access does the same: Settings, Accessibility, Guided Access, then triple-click the side or Home button in the app.</p>
 		</section>
 
 		<section>
@@ -77,6 +96,7 @@
 
 	.tip {
 		margin: 0;
+		line-height: 1.45;
 		color: var(--ink-soft);
 		font-size: 0.9em;
 	}
