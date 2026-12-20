@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 
 	// A white pill for a game's status: hearts, score, power-ups on one line, and optionally a
-	// picture row (ScoreRow) below.
+	// row below.
 	let { children, below }: { children: Snippet; below?: Snippet } = $props();
 </script>
 
