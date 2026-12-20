@@ -273,7 +273,7 @@
 		overflow: hidden;
 		border: var(--space-2) solid var(--surface);
 		border-radius: var(--r-lg);
-		background: var(--surface);
+		background: var(--texture), var(--surface);
 		box-shadow: var(--shadow-2);
 	}
 
@@ -302,7 +302,7 @@
 	.ghost {
 		position: absolute;
 		border-radius: var(--r-sm);
-		background: var(--surface);
+		background: var(--texture), var(--surface);
 		box-shadow: var(--shadow-2);
 		transition: opacity 0.5s;
 	}

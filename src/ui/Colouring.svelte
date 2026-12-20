@@ -202,7 +202,7 @@
 		overflow: hidden;
 		border: var(--space-2) solid var(--surface);
 		border-radius: var(--r-lg);
-		background: var(--surface);
+		background: var(--texture), var(--surface);
 		box-shadow: var(--shadow-2);
 	}
 
@@ -235,7 +235,7 @@
 		/* Without this, zoomed content would stretch the box instead of scrolling inside it. */
 		overflow: hidden;
 		border-radius: var(--r-md);
-		background: var(--surface);
+		background: var(--texture), var(--surface);
 		box-shadow: var(--shadow-2);
 		touch-action: none;
 	}

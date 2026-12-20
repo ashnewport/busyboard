@@ -64,6 +64,21 @@ test('Settings opens with a hold, and settings persist across reloads', async ({
 	await expect(mute).not.toBeChecked();
 });
 
+test('the Look setting restyles the app and is kept', async ({ page }) => {
+	await page.goto('/#/settings');
+	await solveGate(page);
+	const html = page.locator('html');
+	await expect(html).toHaveAttribute('data-style', 'flat');
+	await page.getByRole('radio', { name: 'Wooden' }).click();
+	await expect(html).toHaveAttribute('data-style', 'wooden');
+	await page.reload();
+	await expect(html).toHaveAttribute('data-style', 'wooden');
+	await solveGate(page);
+	await page.getByRole('radio', { name: 'Low-poly' }).click();
+	await expect(page.getByRole('radio', { name: 'Low-poly' })).toBeChecked();
+	await expect(html).toHaveAttribute('data-style', 'lowpoly');
+});
+
 test('the full-screen switch goes full screen and comes back after leaving it', async ({ page }) => {
 	await page.goto('/#/settings');
 	await solveGate(page);

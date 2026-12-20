@@ -243,7 +243,7 @@
 		overflow: auto;
 		padding: var(--space-3);
 		border-radius: var(--r-lg);
-		background: var(--surface);
+		background: var(--texture), var(--surface);
 		box-shadow: var(--shadow-2);
 		touch-action: none;
 	}

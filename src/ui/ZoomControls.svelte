@@ -66,7 +66,7 @@
 		grid-template-areas: '. up .' 'left . right' '. down .';
 		padding: 6px;
 		border-radius: var(--r-md);
-		background: var(--surface);
+		background: var(--texture), var(--surface);
 		box-shadow: var(--shadow-2);
 	}
 

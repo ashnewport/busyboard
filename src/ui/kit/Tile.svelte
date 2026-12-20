@@ -26,7 +26,7 @@
 		gap: var(--space-2);
 		padding: var(--space-2);
 		border-radius: var(--r-lg);
-		background: var(--surface);
+		background: var(--texture), var(--surface);
 		box-shadow: var(--shadow-2);
 		color: var(--ink);
 		text-decoration: none;
@@ -43,7 +43,7 @@
 		aspect-ratio: 4 / 3;
 		overflow: hidden;
 		border-radius: calc(var(--r-lg) - var(--space-2));
-		background: var(--tone);
+		background: var(--texture), var(--tone);
 		box-shadow: var(--lip);
 		font-size: clamp(64px, 10vw, 104px);
 		line-height: 1;

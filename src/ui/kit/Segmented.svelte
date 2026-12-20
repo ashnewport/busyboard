@@ -39,7 +39,7 @@
 		gap: var(--space-1);
 		padding: 6px;
 		border-radius: var(--r-pill);
-		background: var(--surface);
+		background: var(--texture), var(--surface);
 		box-shadow: var(--shadow-2);
 	}
 

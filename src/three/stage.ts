@@ -4,7 +4,7 @@ import gsap from 'gsap';
 import * as THREE from 'three';
 import { track, type GestureKind, type Tracker } from '../core/gesture.ts';
 import { palette } from '../core/palette.ts';
-import { mat } from './parts.ts';
+import { facet, mat, style } from './parts.ts';
 
 export const BOARD_SIZE = 4.7;
 
@@ -51,6 +51,7 @@ export function createStage(container: HTMLElement): Stage {
 	container.append(canvas);
 
 	const scene = new THREE.Scene();
+	const lowpoly = style() === 'lowpoly';
 	const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
 	// A warm key light from the top left over a soft sky fill.
 	scene.add(new THREE.HemisphereLight('#fff8ee', palette.wood, 1.5));
@@ -159,6 +160,8 @@ export function createStage(container: HTMLElement): Stage {
 		timer.update();
 		const dt = Math.min(timer.getDelta(), 0.1);
 		for (const fn of frames) fn(dt, timer.getElapsed());
+		// Low-poly: facet anything new before it is first drawn (boards add parts as they build).
+		if (lowpoly) facet(scene);
 		renderer.render(scene, camera);
 		const now = performance.now();
 		if (gsap.globalTimeline.getChildren(false).length || busy.some((fn) => fn())) awakeUntil = Math.max(awakeUntil, now + 500);

@@ -20,7 +20,7 @@
 		min-height: var(--hit-parent);
 		padding: var(--space-2) var(--space-5);
 		border-radius: var(--r-lg);
-		background: var(--surface);
+		background: var(--texture), var(--surface);
 		box-shadow: var(--shadow-2);
 		font-size: 1.5rem;
 		font-weight: 600;

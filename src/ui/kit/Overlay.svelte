@@ -34,7 +34,7 @@
 		min-width: min(100%, 340px);
 		padding: var(--space-6) var(--space-6) var(--space-5);
 		border-radius: var(--r-lg);
-		background: var(--surface);
+		background: var(--texture), var(--surface);
 		box-shadow: var(--shadow-3);
 		text-align: center;
 		font-size: var(--fs-label);

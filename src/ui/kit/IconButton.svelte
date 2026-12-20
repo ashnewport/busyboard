@@ -72,8 +72,8 @@
 		height: var(--hit);
 		padding: 0;
 		border: none;
-		border-radius: 50%;
-		background: var(--surface);
+		border-radius: var(--r-round);
+		background: var(--texture), var(--surface);
 		box-shadow: var(--shadow-2);
 		color: var(--ink);
 		font: inherit;
@@ -90,7 +90,7 @@
 	}
 
 	.btn.toned {
-		background: var(--tone);
+		background: var(--texture), var(--tone);
 		box-shadow: var(--lip), var(--shadow-1);
 		color: var(--ink);
 	}

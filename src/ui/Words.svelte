@@ -161,7 +161,7 @@
 		padding: var(--space-4) var(--space-2);
 		border: none;
 		border-radius: var(--r-lg);
-		background: var(--surface);
+		background: var(--texture), var(--surface);
 		box-shadow: var(--shadow-2);
 		color: var(--ink);
 		font: inherit;
@@ -205,7 +205,7 @@
 		padding: var(--space-4);
 		border: none;
 		border-radius: 50%;
-		background: var(--surface);
+		background: var(--texture), var(--surface);
 		box-shadow: var(--shadow-2);
 		font-size: clamp(5rem, 18vmin, 9rem);
 		cursor: pointer;

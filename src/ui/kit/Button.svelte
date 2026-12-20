@@ -15,7 +15,7 @@
 		padding: 0 var(--space-6);
 		border: none;
 		border-radius: var(--r-pill);
-		background: var(--tone);
+		background: var(--texture), var(--tone);
 		box-shadow: var(--lip), var(--shadow-1);
 		color: var(--ink);
 		font: inherit;

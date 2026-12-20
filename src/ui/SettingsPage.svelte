@@ -5,7 +5,10 @@
 	import ParentGate from './ParentGate.svelte';
 	import Slider from './kit/Slider.svelte';
 	import Switch from './kit/Switch.svelte';
+	import { STYLES, type Style } from '../core/settings.ts';
 	import { keepFullscreen, resetSettings, settings, updateSettings } from './state.svelte.ts';
+
+	const LOOKS: Record<Style, string> = { flat: 'Flat', wooden: 'Wooden', lowpoly: 'Low-poly' };
 
 	const canFullscreen = document.fullscreenEnabled;
 
@@ -32,6 +35,23 @@
 			</div>
 			<Switch label="Mute" checked={settings.muted} onchange={(muted) => updateSettings({ muted })} />
 			<p class="tip">No sound on an iPhone or iPad? Check that the silent switch is off.</p>
+		</section>
+
+		<section>
+			<h2 id="look">Look</h2>
+			<div class="looks" role="radiogroup" aria-labelledby="look">
+				{#each STYLES as style (style)}
+					<button role="radio" aria-checked={settings.style === style} class="look" onclick={() => updateSettings({ style })}>
+						<!-- A tiny page in that style; low-poly sits inside flat, as it only changes shapes. -->
+						<span data-style={style === 'lowpoly' ? 'flat' : style}>
+							<span class="mini" data-style={style}>
+								<span class="mini-panel"><span class="mini-toy" style:--tone="var(--coral)"></span><span class="mini-toy" style:--tone="var(--mint)"></span><span class="mini-toy" style:--tone="var(--sky)"></span></span>
+							</span>
+						</span>
+						{LOOKS[style]}
+					</button>
+				{/each}
+			</div>
 		</section>
 
 		<section>
@@ -70,7 +90,7 @@
 		margin-bottom: var(--space-5);
 		padding: var(--space-4) var(--space-5);
 		border-radius: var(--r-md);
-		background: var(--surface);
+		background: var(--texture), var(--surface);
 		box-shadow: var(--shadow-1);
 		font-size: var(--fs-body);
 	}
@@ -99,6 +119,58 @@
 		line-height: 1.45;
 		color: var(--ink-soft);
 		font-size: 0.9em;
+	}
+
+	.looks {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: var(--space-3);
+	}
+
+	.look {
+		display: grid;
+		gap: var(--space-2);
+		justify-items: center;
+		padding: var(--space-2);
+		border: 3px solid transparent;
+		border-radius: var(--r-md);
+		background: none;
+		color: var(--ink);
+		font: inherit;
+		cursor: pointer;
+	}
+
+	.look[aria-checked='true'] {
+		border-color: var(--accent);
+	}
+
+	.mini {
+		display: grid;
+		place-items: center;
+		width: 100%;
+		aspect-ratio: 4 / 3;
+		min-width: 88px;
+		border-radius: var(--r-md);
+		background: var(--page);
+		background-attachment: scroll;
+		box-shadow: var(--shadow-1);
+	}
+
+	.mini-panel {
+		display: flex;
+		gap: 6px;
+		padding: 8px;
+		border-radius: var(--r-sm);
+		background: var(--texture), var(--surface);
+		box-shadow: var(--shadow-1);
+	}
+
+	.mini-toy {
+		width: 18px;
+		height: 22px;
+		border-radius: var(--r-sm);
+		background: var(--texture), var(--tone);
+		box-shadow: var(--lip);
 	}
 
 	.about {

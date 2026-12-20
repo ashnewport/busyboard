@@ -34,7 +34,7 @@
 		gap: var(--space-3);
 		padding: var(--space-6) var(--space-5);
 		border-radius: var(--r-md);
-		background: var(--surface);
+		background: var(--texture), var(--surface);
 		box-shadow: var(--shadow-1);
 		text-align: center;
 	}

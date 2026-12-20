@@ -13,6 +13,11 @@
 	}
 
 	const game = $derived(find(route.path));
+
+	// The chosen style swaps the design tokens (styles/tokens.css) and the 3D materials.
+	$effect(() => {
+		document.documentElement.dataset.style = settings.style;
+	});
 </script>
 
 <!-- Full screen needs a finished tap (pointerup), so a swipe that brings the phone's bars back is

@@ -17,7 +17,7 @@ test('defaults when storage is corrupt', () => {
 
 test('round-trips and cleans values', () => {
 	const store = memory();
-	saveSettings(store, { volume: 0.3, muted: true, haptics: false, fullscreen: true, views: { board: '3d' } });
-	expect(loadSettings(store)).toEqual({ volume: 0.3, muted: true, haptics: false, fullscreen: true, views: { board: '3d' } });
+	saveSettings(store, { volume: 0.3, muted: true, haptics: false, fullscreen: true, style: 'wooden', views: { board: '3d' } });
+	expect(loadSettings(store)).toEqual({ volume: 0.3, muted: true, haptics: false, fullscreen: true, style: 'wooden', views: { board: '3d' } });
 	expect(loadSettings(memory('{"volume":7,"views":{"board":"4d","sorter":"2d"}}'))).toMatchObject({ volume: 1, views: { sorter: '2d' } });
 });

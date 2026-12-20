@@ -178,7 +178,7 @@
 		height: var(--length);
 		padding: 18% 0;
 		border-radius: var(--r-md);
-		background: var(--tone);
+		background: var(--texture), var(--tone);
 		box-shadow: inset 0 -6px 0 var(--tone-lip), var(--shadow-1);
 		pointer-events: none;
 	}

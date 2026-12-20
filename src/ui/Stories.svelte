@@ -143,7 +143,7 @@
 		height: 100%;
 		padding: var(--space-5);
 		border-radius: var(--r-lg);
-		background: var(--surface);
+		background: var(--texture), var(--surface);
 		box-shadow: var(--shadow-2);
 		text-align: center;
 	}

@@ -55,7 +55,7 @@ From the UX and visual review (see REVIEW.md). Foundation first; most per-screen
 ## Later
 
 - [x] Parent gate in front of Settings (after the hold on the gear, a sum of two numbers from 3 to 9 with four answers; a wrong one goes Home; also guards a typed #/settings, once per visit)
-- [ ] Style switcher: flat, wooden and low-poly
+- [x] Style switcher: flat, wooden and low-poly (a Look choice in Settings with previews; painted wood grain or faceted panels and a triangle page, all from design tokens; the 3D board and shape sorter get wood-grain or flat-faceted materials)
 - [x] Real CC0 recordings to replace some synth sounds (drum, clap, cymbal and bell, from Sonic Pi's samples and sfzinstruments body percussion; about 60 KB, credited in docs/CREDITS.md; the synth plays until a sample is decoded or if it fails)
 - [x] Zoom for the Christmas games' scenes (tree and snowman use the shared zoom; stickers still drag under the finger, and a dragged sticker floats above the clipped scene)
 - [x] Kiosk mode on Android: hide the top status bar and bottom navigation so a child can't close the app or press Back by accident (a Full screen switch in Settings, re-applied on the next tap if the bars come back; a how-to for Android App pinning and iPhone Guided Access, which truly lock the app; a web app cannot block Back itself)

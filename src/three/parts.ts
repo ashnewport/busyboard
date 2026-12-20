@@ -27,10 +27,87 @@ export class Ease {
 	}
 }
 
-const materials = new Map<string, THREE.MeshToonMaterial>();
+/** The style chosen in Settings (set on <html> by App), read when a board is built. */
+export const style = () => document.documentElement.dataset.style ?? 'flat';
+
+let grain: THREE.CanvasTexture | undefined;
+/** A pale wood-grain texture, tinted by each material's colour, for the wooden style. */
+function woodGrain() {
+	if (grain) return grain;
+	const canvas = document.createElement('canvas');
+	canvas.width = canvas.height = 256;
+	const g = canvas.getContext('2d')!;
+	g.fillStyle = 'rgb(255 255 255)';
+	g.fillRect(0, 0, 256, 256);
+	// Wavy rings of darker grain, a few strong and many faint.
+	for (let i = 0; i < 46; i++) {
+		const y0 = (i / 46) * 256 + Math.sin(i * 12.9) * 3;
+		g.strokeStyle = `rgb(150 110 70 / ${i % 7 === 0 ? 0.35 : 0.12 + (i % 3) * 0.05})`;
+		g.lineWidth = i % 7 === 0 ? 2.5 : 1;
+		g.beginPath();
+		for (let x = 0; x <= 256; x += 8) g.lineTo(x, y0 + Math.sin(x / 40 + i) * 2.5 + Math.sin(x / 13 + i * 3) * 0.8);
+		g.stroke();
+	}
+	grain = new THREE.CanvasTexture(canvas);
+	grain.colorSpace = THREE.SRGBColorSpace;
+	grain.wrapS = grain.wrapT = THREE.RepeatWrapping;
+	return grain;
+}
+
+const materials = new Map<string, THREE.Material>();
+/** A plain material in a colour: toon-shaded when flat, grained wood when wooden, matte for low-poly. */
 export function mat(color: string): THREE.MeshToonMaterial {
-	if (!materials.has(color)) materials.set(color, new THREE.MeshToonMaterial({ color }));
-	return materials.get(color)!;
+	const key = `${style()}:${color}`;
+	if (!materials.has(key)) {
+		const m =
+			style() === 'wooden'
+				? new THREE.MeshStandardMaterial({ color, map: woodGrain(), roughness: 0.7, metalness: 0 })
+				: style() === 'lowpoly'
+					? new THREE.MeshLambertMaterial({ color })
+					: new THREE.MeshToonMaterial({ color });
+		materials.set(key, m);
+	}
+	// Callers only set colour and emissive, which every one of these materials has.
+	return materials.get(key) as THREE.MeshToonMaterial;
+}
+
+function sameBounds(a: THREE.BufferGeometry, b: THREE.BufferGeometry) {
+	a.computeBoundingBox();
+	b.computeBoundingBox();
+	const [p, q] = [a.boundingBox!, b.boundingBox!];
+	const size = p.getSize(new THREE.Vector3()).length() || 1;
+	return p.min.distanceTo(q.min) < size * 0.08 && p.max.distanceTo(q.max) < size * 0.08;
+}
+
+/**
+ * Low-poly: rebuilds round shapes with few segments and gives every face its own flat normal,
+ * so everything reads as cut facets. Done once per mesh, the first time it is drawn.
+ */
+export function facet(root: THREE.Object3D) {
+	root.traverse((o) => {
+		if (!(o instanceof THREE.Mesh) || o.userData.faceted) return;
+		o.userData.faceted = true;
+		const g = o.geometry as THREE.BufferGeometry & { parameters?: Record<string, number> };
+		const p = g.parameters;
+		let next: THREE.BufferGeometry = g;
+		if (g instanceof THREE.SphereGeometry && p) next = new THREE.SphereGeometry(p.radius, 8, 6);
+		else if (g instanceof THREE.CylinderGeometry && p) next = new THREE.CylinderGeometry(p.radiusTop, p.radiusBottom, p.height, Math.min(p.radialSegments, 8), 1, p.openEnded as unknown as boolean, p.thetaStart, p.thetaLength);
+		else if (g instanceof THREE.TorusGeometry && p) next = new THREE.TorusGeometry(p.radius, p.tube, 5, Math.min(p.tubularSegments, 10), p.arc);
+		else if (g instanceof THREE.CapsuleGeometry && p) next = new THREE.CapsuleGeometry(p.radius, p.height, 2, 8);
+		if (g instanceof THREE.PlaneGeometry) return;
+		// Some shapes are moved or squashed after they are made, which their parameters don't record:
+		// keep those as they are (they still get flat faces below).
+		if (next !== g && !sameBounds(g, next)) {
+			next.dispose();
+			next = g;
+		}
+		const flat = next.index ? next.toNonIndexed() : next;
+		flat.computeVertexNormals();
+		if (flat !== g) {
+			o.geometry = flat;
+			if (next !== g && next !== flat) next.dispose();
+		}
+	});
 }
 
 export function mesh(geo: THREE.BufferGeometry, material: THREE.Material, x = 0, y = 0, z = 0): THREE.Mesh {

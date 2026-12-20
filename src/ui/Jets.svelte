@@ -786,7 +786,7 @@
 		width: min(70vw, 420px);
 		padding: var(--space-2) var(--space-4);
 		border-radius: var(--r-pill);
-		background: var(--surface);
+		background: var(--texture), var(--surface);
 		box-shadow: var(--shadow-2);
 		font-size: 1.5rem;
 		translate: -50% 0;
