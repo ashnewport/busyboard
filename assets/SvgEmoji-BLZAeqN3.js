@@ -1,0 +1,1 @@
+import{F as e,G as t,J as n,_t as r,gt as i,j as a,l as o,nt as s}from"./index-DiOxJXIx.js";var c=n(`<image></image>`);function l(n,l){r(l,!0);let u=a(l,`x`,3,0),d=a(l,`y`,3,0);var f=c();s(t=>{e(f,`href`,t),e(f,`x`,u()-l.size/2),e(f,`y`,d()-l.size/2),e(f,`width`,l.size),e(f,`height`,l.size)},[()=>o(l.char)]),t(n,f),i()}export{l as t};
