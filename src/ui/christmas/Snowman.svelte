@@ -97,7 +97,7 @@
 			{:else if s.id === 'coal'}
 				<circle r="8" fill={palette.ink} />
 			{:else if s.id === 'scarf'}
-				<path d="M-48 -10Q0 6 48 -10L50 6Q0 22 -50 6Z M18 4L30 44L14 46L6 8Z" fill={palette.coral} stroke="#b5304f" stroke-width="2" stroke-linejoin="round" />
+				<path class="scarf" d="M-48 -10Q0 6 48 -10L50 6Q0 22 -50 6Z M18 4L30 44L14 46L6 8Z" fill={palette.coral} stroke="#b5304f" stroke-width="2" stroke-linejoin="round" />
 			{:else if s.id === 'twig-left' || s.id === 'twig-right'}
 				<g transform="scale({s.id === 'twig-left' ? -1 : 1} 1)" stroke="#7a4b2a" stroke-width="5" stroke-linecap="round" fill="none">
 					<path d="M-34 14L34 -14M14 -6L22 -24M2 0L-4 -16" />
@@ -111,6 +111,12 @@
 
 <style>
 	/* Tray buttons draw stickers in a 100-unit box, so big snowballs shrink to fit there. */
+	/* The scarf is wider than a tray tile, so it shrinks and centres there too. */
+	:global(.tray) .scarf {
+		translate: 0 -11px;
+		scale: 0.62;
+	}
+
 	:global(.tray) .ball {
 		scale: var(--tray-scale);
 	}
