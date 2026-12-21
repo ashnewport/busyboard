@@ -5,7 +5,7 @@ test('serves a valid manifest', async ({ request }) => {
 	expect(res.ok()).toBe(true);
 	const manifest = await res.json();
 	expect(manifest.name).toBe('Busyboard');
-	expect(manifest.display).toBe('standalone');
+	expect(manifest.display).toBe('fullscreen');
 	for (const icon of manifest.icons) {
 		expect((await request.get(icon.src)).ok(), icon.src).toBe(true);
 	}

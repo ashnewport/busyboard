@@ -17,7 +17,7 @@ export default defineConfig({
 				description: 'A digital busy board and soundboard for small children.',
 				start_url: './',
 				scope: './',
-				display: 'standalone',
+				display: 'fullscreen',
 				orientation: 'any',
 				background_color: '#fbf5ec',
 				theme_color: '#f7963f',

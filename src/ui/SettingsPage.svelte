@@ -10,7 +10,8 @@
 
 	const LOOKS: Record<Style, string> = { flat: 'Flat', wooden: 'Wooden', lowpoly: 'Low-poly' };
 
-	const canFullscreen = document.fullscreenEnabled;
+	// The installed app opens full screen by itself (manifest), so the switch is for the browser.
+	const canFullscreen = document.fullscreenEnabled && !matchMedia('(display-mode: fullscreen)').matches;
 
 	function setFullscreen(fullscreen: boolean) {
 		updateSettings({ fullscreen });
