@@ -74,31 +74,37 @@ test('every screen leaves by a hold on its Home or Back button, with the ring, a
 	}
 });
 
-test('back button returns to home', async ({ page }) => {
+test('the phone back button never leaves a screen or the app; only a hold does', async ({ page }) => {
+	// From Home, a game, Settings and a game opened straight from a link, Back again and again
+	// stays put, with or without a tap between.
+	for (const [start, heading] of [
+		['/', null],
+		['/#/sounds', 'Sounds'],
+		['/#/xylophone', null],
+		['/#/settings', 'Grown-ups only']
+	] as const) {
+		// A fresh load each time: a hash-only goto would be a same-page push.
+		await page.goto('about:blank');
+		await page.goto(start);
+		const url = page.url();
+		for (let i = 0; i < 3; i++) {
+			await page.goBack();
+			await page.waitForTimeout(100);
+			expect(page.url()).toBe(url);
+			if (heading) await expect(page.getByRole('heading', { name: heading })).toBeVisible();
+			if (i) await page.mouse.click(5, 400);
+		}
+	}
+	// Into a game by a tile and out by a hold, then Back on Home still stays.
 	await page.goto('/');
 	await page.getByRole('link', { name: 'Sounds' }).click();
 	await page.goBack();
+	await expect(page.getByRole('heading', { name: 'Sounds' })).toBeVisible();
+	await hold(page, page.getByRole('button', { name: 'Home', exact: true }));
 	await expect(page.getByRole('link', { name: 'Busy Board' })).toBeVisible();
-});
-
-test('back on Home never leaves the app, so a pinned app never sticks', async ({ page }) => {
-	const home = page.getByRole('link', { name: 'Busy Board' });
-	// From Home, and from a game opened straight from a link, Back again and again stays on Home.
-	for (const start of ['/', '/#/xylophone']) {
-		await page.goto(start);
-		await page.mouse.click(5, 400);
-		for (let i = 0; i < 3; i++) {
-			await page.goBack();
-			await expect(home).toBeVisible();
-			expect(new URL(page.url()).origin).toBe('http://localhost:4178');
-			await page.mouse.click(5, 400);
-		}
-	}
-	// Into a game and back out, then Back once more on Home.
-	await home.click();
 	await page.goBack();
-	await page.goBack();
-	await expect(home).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Busy Board' })).toBeVisible();
+	expect(new URL(page.url()).origin).toBe('http://localhost:4178');
 });
 
 test('Settings opens with a hold, and settings persist across reloads', async ({ page }) => {

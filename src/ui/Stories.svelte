@@ -8,7 +8,7 @@
 	import Scene from './kit/Scene.svelte';
 	import Tile from './kit/Tile.svelte';
 	import TileGrid from './kit/TileGrid.svelte';
-	import { route } from './state.svelte.ts';
+	import { go, route } from './state.svelte.ts';
 
 	// Picture stories read aloud. Each page is read as it opens, the word being said lights up, and
 	// tapping a word says it again. #/stories lists them; #/stories/<id> reads one.
@@ -113,7 +113,7 @@
 			title="The end!"
 			actions={[
 				{ label: 'Read again', emoji: '🔁', tone: 'sun', onclick: () => ((page = 0), (finished = false)) },
-				{ label: 'Another story', emoji: '📚', onclick: () => (location.hash = '#/stories') }
+				{ label: 'Another story', emoji: '📚', onclick: () => go('#/stories') }
 			]}
 		/>
 	{/if}

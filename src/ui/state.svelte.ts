@@ -38,26 +38,46 @@ export function tick() {
 	void play('tick');
 }
 
-// Hash routes (#/sounds, #/settings) keep the browser and Android back buttons working.
+// Hash routes (#/sounds, #/settings).
 export const route = $state({ path: location.hash.slice(2) });
 addEventListener('hashchange', () => {
-	route.path = location.hash.slice(2);
+	const path = location.hash.slice(2);
+	if (path === route.path) return;
+	route.path = path;
 	void play('whoosh');
 });
 
-// Back on Home must never leave the app: in a pinned app (Android App pinning, Guided Access)
-// leaving is blocked, so the phone sticks on the splash screen. A guard entry sits behind the
-// first page; landing on it goes straight back to Home. Chrome skips entries added without a tap
-// when Back is pressed, so the guard is re-armed on every tap as well.
+/** Goes to a route, replacing the current history entry: see the guard below. */
+export function go(hash: string) {
+	location.replace(hash.startsWith('#') ? hash : `#${hash}`);
+}
+
+// In-app links replace, never push, so history is always [guard, current page].
+addEventListener('click', (e) => {
+	const a = (e.target as Element).closest?.('a[href^="#"]');
+	if (!a || e.defaultPrevented) return;
+	e.preventDefault();
+	go(a.getAttribute('href')!);
+});
+
+// The phone's Back must never leave a screen in one press: leaving is always a hold on Home or
+// Back. Back lands on a guard entry behind the page; it puts the page straight back and wiggles
+// the leave button as a hint. This also stops a pinned app (Android App pinning, Guided Access)
+// from leaving and sticking on the splash screen. Chrome skips entries added without a tap when
+// Back is pressed, so the page entry is re-pushed on every tap as well.
 if (!history.state?.guard) {
 	const start = location.hash || '#/';
-	history.replaceState({ guard: true }, '', '#/');
+	history.replaceState({ guard: true }, '', start);
 	history.pushState({}, '', start);
 }
 
 function rearm() {
-	if (history.state?.guard) history.pushState({}, '', '#/');
+	if (history.state?.guard) history.pushState({}, '', `#/${route.path}`);
 }
 
-addEventListener('popstate', rearm);
+addEventListener('popstate', () => {
+	if (!history.state?.guard) return;
+	rearm();
+	if (route.path) for (const el of document.querySelectorAll('[data-leave]')) el.dispatchEvent(new Event('hint'));
+});
 addEventListener('pointerdown', rearm, { capture: true });

@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { RAINBOW, SPECIALS } from '../core/paints.ts';
 
+	/** Twinkle only when a shown picture uses a special paint: idle animations cost every frame. */
+	let { animate = false }: { animate?: boolean } = $props();
+
 	// Shared paint definitions, drawn once for the whole app. Metal and rainbow fills stretch over
 	// each region; brush strokes in those paints are coloured along their length instead (bands()).
 	// Patterns use the 400 × 400 space of the pictures.
@@ -23,11 +26,11 @@
 		<pattern id="paint-flecks" patternUnits="userSpaceOnUse" width="50" height="50">
 			{#each flecks as f, i (i)}
 				<circle cx={f.x} cy={f.y} r={f.r} fill={i % 4 ? '#fff' : '#fff6c8'}>
-					<animate attributeName="opacity" values="0.9;0.2;0.9" dur="1.4s" begin="{f.delay}s" repeatCount="indefinite" />
+					{#if animate}<animate attributeName="opacity" values="0.9;0.2;0.9" dur="1.4s" begin="{f.delay}s" repeatCount="indefinite" />{/if}
 				</circle>
 			{/each}
 			<path d="M25 21L26 24L29 25L26 26L25 29L24 26L21 25L24 24Z" fill="#fff">
-				<animate attributeName="opacity" values="1;0;1" dur="2.2s" repeatCount="indefinite" />
+				{#if animate}<animate attributeName="opacity" values="1;0;1" dur="2.2s" repeatCount="indefinite" />{/if}
 			</path>
 		</pattern>
 		{#each SPECIALS as s (s.id)}
@@ -48,7 +51,7 @@
 					<rect width="40" height="40" fill={s.base} />
 					{#each twinkles as [x, y, delay], i (i)}
 						<path d="M{x} {y - 3}L{x + 1} {y - 1}L{x + 3} {y}L{x + 1} {y + 1}L{x} {y + 3}L{x - 1} {y + 1}L{x - 3} {y}L{x - 1} {y - 1}Z" fill="#fff">
-							<animate attributeName="opacity" values="1;0.15;1" dur="1.8s" begin="{delay}s" repeatCount="indefinite" />
+							{#if animate}<animate attributeName="opacity" values="1;0.15;1" dur="1.8s" begin="{delay}s" repeatCount="indefinite" />{/if}
 						</path>
 					{/each}
 				</pattern>

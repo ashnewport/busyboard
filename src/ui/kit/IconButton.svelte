@@ -3,7 +3,7 @@
 	import { SAFE_HOLD_MS } from '../../core/gesture.ts';
 	import type { Toy } from '../../core/palette.ts';
 	import { pressable } from '../pressable.ts';
-	import { buzz, tick } from '../state.svelte.ts';
+	import { buzz, go, tick } from '../state.svelte.ts';
 	import Icon, { type IconName } from './Icon.svelte';
 
 	// The round button for chrome (home, back, restart, lights, settings). White by default, or a
@@ -37,7 +37,7 @@
 		// Leaving makes its own whoosh.
 		if (href) {
 			buzz();
-			location.hash = href.slice(1);
+			go(href);
 		} else tick();
 		onclick?.();
 	}
@@ -48,7 +48,7 @@
 {/snippet}
 
 {#if hold}
-	<button class="btn {size}" class:toned={tone} style:--tone={tone && `var(--${tone})`} aria-label={label} aria-pressed={pressed} style:--hold="{SAFE_HOLD_MS}ms" use:pressable={{ kind: 'hold', holdMs: SAFE_HOLD_MS, fire }}>
+	<button class="btn {size}" class:toned={tone} style:--tone={tone && `var(--${tone})`} aria-label={label} aria-pressed={pressed} data-leave={href ? '' : undefined} style:--hold="{SAFE_HOLD_MS}ms" use:pressable={{ kind: 'hold', holdMs: SAFE_HOLD_MS, fire }}>
 		<span class="face">{@render face()}</span>
 		<svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" pathLength="1" /></svg>
 	</button>

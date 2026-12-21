@@ -66,6 +66,8 @@ export function pressable(el: HTMLElement, options: PressOptions) {
 	el.addEventListener('pointerup', up);
 	el.addEventListener('pointercancel', cancel);
 	el.addEventListener('click', click);
+	// The phone's Back asks the leave button for a hint (state.svelte.ts).
+	el.addEventListener('hint', hint);
 	el.style.touchAction = options.kind === 'x' ? 'pan-y' : options.kind === 'y' ? 'pan-x' : options.kind === 'any' ? 'none' : 'manipulation';
 
 	return {
@@ -79,6 +81,7 @@ export function pressable(el: HTMLElement, options: PressOptions) {
 			el.removeEventListener('pointerup', up);
 			el.removeEventListener('pointercancel', cancel);
 			el.removeEventListener('click', click);
+			el.removeEventListener('hint', hint);
 		}
 	};
 }

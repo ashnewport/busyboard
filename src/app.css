@@ -17,7 +17,7 @@ body,
 }
 
 body {
-	background: var(--page);
+	background: var(--bg);
 	color: var(--ink);
 	font-family: var(--font);
 	/* Kid-proofing: no text selection, long-press menus or tap flashes. */
@@ -26,6 +26,16 @@ body {
 	-webkit-touch-callout: none;
 	-webkit-tap-highlight-color: transparent;
 	overscroll-behavior: none;
+}
+
+/* The page sits on its own fixed layer: a fixed background repaints the whole screen on every
+	scroll frame on phones; a layer is painted once. */
+body::before {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	background: var(--page);
 }
 
 /* Pages and games fade in, so moving around feels like one app. */

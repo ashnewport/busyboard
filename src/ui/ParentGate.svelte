@@ -2,6 +2,7 @@
 	import { makeQuestion } from '../core/gate.ts';
 	import Button from './kit/Button.svelte';
 	import Page from './kit/Page.svelte';
+	import { go } from './state.svelte.ts';
 
 	// Shown in place of Settings until a grown-up answers a sum. A wrong answer goes straight Home,
 	// so a child can't keep guessing.
@@ -11,7 +12,7 @@
 
 	function choose(n: number) {
 		if (n === q.answer) onpass();
-		else location.hash = '#/';
+		else go('#/');
 	}
 </script>
 

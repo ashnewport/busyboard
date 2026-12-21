@@ -13,7 +13,7 @@
 	import Segmented from './kit/Segmented.svelte';
 	import TileGrid from './kit/TileGrid.svelte';
 	import Picture from './Picture.svelte';
-	import { buzz, route } from './state.svelte.ts';
+	import { buzz, go, route } from './state.svelte.ts';
 	import Zoomable from './Zoomable.svelte';
 	import GhostHand from './kit/GhostHand.svelte';
 
@@ -209,6 +209,8 @@
 				>
 					<clipPath id="piece-{i}"><path {d} /></clipPath>
 					<g class="body" style:transform-origin="{piece.col + 0.5}px {piece.row + 0.5}px">
+					<!-- A drawn lift shadow: far cheaper to repaint while dragging than a CSS filter. -->
+					<path class="shade" {d} transform="translate(0 0.05)" fill={palette.ink} />
 					<g
 						class="grab"
 						data-nopan
@@ -226,7 +228,7 @@
 							{/each}
 						</g>
 					</g>
-					<path {d} fill="none" stroke={palette.ink} stroke-width="0.025" />
+					<path class="rim" {d} fill="none" stroke={palette.ink} />
 					</g>
 				</svg>
 			{/each}
@@ -250,7 +252,7 @@
 		<Celebrate
 			actions={[
 				{ label: 'Again', emoji: '🔁', tone: 'sun', onclick: start },
-				{ label: 'Next', emoji: '➡️', onclick: () => (location.hash = `/jigsaw/${pictures[(pictures.indexOf(picture) + 1) % pictures.length].id}`) }
+				{ label: 'Next', emoji: '➡️', onclick: () => (go(`/jigsaw/${pictures[(pictures.indexOf(picture) + 1) % pictures.length].id}`)) }
 			]}
 		/>
 	{/if}
@@ -341,13 +343,24 @@
 		left: 0;
 		overflow: visible;
 		pointer-events: none;
-		/* A dark rim and a lift shadow, so pieces piled on each other read as separate. */
-		filter: drop-shadow(0 0 1.5px rgb(46 42 59 / 0.6)) drop-shadow(0 6px 4px rgb(46 42 59 / 0.3));
 		transition: opacity 0.6s 0.3s;
 	}
 
-	.piece.placed {
-		filter: none;
+	/* A dark rim and a lift shadow, so pieces piled on each other read as separate. */
+	.shade {
+		opacity: 0.25;
+	}
+
+	.rim {
+		stroke-width: 0.04;
+	}
+
+	.placed .shade {
+		display: none;
+	}
+
+	.placed .rim {
+		stroke-width: 0.025;
 	}
 
 	.grab {

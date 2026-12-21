@@ -14,7 +14,7 @@
 	import Paints from './Paints.svelte';
 	import Picture from './Picture.svelte';
 	import Zoomable from './Zoomable.svelte';
-	import { buzz, route } from './state.svelte.ts';
+	import { buzz, go, route } from './state.svelte.ts';
 	import Emoji from './kit/Emoji.svelte';
 
 	const fills: Fills = $state(loadFills(localStorage));
@@ -38,6 +38,11 @@
 	const paints = [...PALETTE, ...SPECIALS.map((s) => s.id), BLANK];
 	const picture = $derived(colourables.find((p) => route.path === `colour/${p.id}`));
 	const finished = $derived(!!picture && finishedId === picture.id);
+	const sparkly = $derived(
+		!!picture &&
+			(Object.values(fills[picture.id] ?? {}).some((p) => special(p)) ||
+				(strokes[picture.id] ?? []).some((s) => special(s.paint)))
+	);
 
 	function save() {
 		saveFillsSoon(() => $state.snapshot(fills));
@@ -126,9 +131,9 @@
 	}
 </script>
 
-<!-- The special paints' gradients and glitter live only on this page, so their animations
-	do not run elsewhere. -->
-<Paints />
+<!-- The special paints' gradients and glitter live only on this page. They twinkle only in the
+	editor, and only once the picture uses one: a still picker opens and scrolls faster. -->
+<Paints animate={sparkly} />
 {#if picture}
 	<GameShell back="#/colour">
 		{#snippet controls()}
@@ -175,7 +180,7 @@
 					emoji: '➡️',
 					onclick: () => {
 						finishedId = undefined;
-						location.hash = `/colour/${pictureList[(pictureList.indexOf(picture) + 1) % pictureList.length].id}`;
+						go(`/colour/${pictureList[(pictureList.indexOf(picture) + 1) % pictureList.length].id}`);
 					}
 				}
 			]}
